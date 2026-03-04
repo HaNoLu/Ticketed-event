@@ -6,7 +6,7 @@
 
 \### Thành viên:
 
-1\. Nguyễn Thanh Mẫn 
+1\. Nguyễn Thanh Mẫn
 
 2\. Trần Minh Ánh
 
@@ -19,6 +19,10 @@
 \- Tuần 1: Khởi tạo dự án.
 
 \- Tuần 2: Xác định các actor, use case chính.
+
+\- Tuần 3: C4 Diagrams, ADRs
+
+
 
 
 
