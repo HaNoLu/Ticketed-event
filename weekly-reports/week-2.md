@@ -52,7 +52,7 @@
 
 \## 3. Kế hoạch tuần tới (Tuần 3)
 
-\*Mục tiêu: Hoàn thành phân tích các yêu cầu, thiết kế kiến trúc hệ thống (C4 Model) và Database Schema.\*
+\*Mục tiêu: Hoàn thành phân tích các yêu cầu, thiết kế kiến trúc hệ thống (C4 Model) và ADRs\*
 
 
 
@@ -60,11 +60,11 @@
 
 |------------|-------------------|
 
-| Nguyễn Thanh Mẫn | Vẽ sơ đồ C4 (Context \& Container Diagram), Viết ADR chọn Tech Stack |
+| Nguyễn Thanh Mẫn | Viết ADR chọn Tech Stack,Cơ sở dữ liệu, chỉnh sửa các Use Case|
 
-| Trần Minh Ánh | Thiết kế Database Schema (ERD) cho User, Event, Ticket |
+| Trần Minh Ánh |Thiết kế Level 3: C4 Diagrams,ADRS cho các quyết định |
 
-| Hoàng Ngọc Luyến | Thiết kế API Specification (Swagger/OpenAPI) sơ bộ |
+| Hoàng Ngọc Luyến | Thiết kế level 1,2 :C4 Diagrams,ADRS cho các quyết định |
 
 
 
