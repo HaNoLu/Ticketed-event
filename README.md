@@ -4,15 +4,21 @@
 
 
 
-\### Thành viên:
+\### Thành viên: 	Vai trò:	
 
-1\. Nguyễn Thanh Mẫn
+1\. Nguyễn Thanh Mẫn -  Trưởng nhóm
 
-2\. Trần Minh Ánh
+2\. Trần Minh Ánh -	Thành viên
 
-3\. Hoàng Ngọc Luyến
+3\. Hoàng Ngọc Luyến -   Thành viên
 
+\## Công nghệ sử dụng
 
+\- \*\*Backend:\*\* Python (Flask)
+
+\- \*\*Frontend:\*\* HTML/CSS/JS thuần kết hợp Bootstrap 5 (Jinja2 Template)
+
+\- \*\*Database:\*\* MySQL 
 
 \### Trạng thái:
 
@@ -21,14 +27,4 @@
 \- Tuần 2: Xác định các actor, use case chính.
 
 \- Tuần 3: C4 Diagrams, ADRs
-
-
-
-
-
-
-
-
-
-
 
