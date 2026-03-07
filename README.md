@@ -1,30 +1,102 @@
 \# Đồ án Kiến trúc Phần mềm - Nhóm 10
 
+
+
 \## Đề tài A3: Hệ thống bán vé sự kiện (Event Ticketing)
 
 
 
-\### Thành viên: 	Vai trò:	
+---
 
-1\. Nguyễn Thanh Mẫn -  Trưởng nhóm
 
-2\. Trần Minh Ánh -	Thành viên
 
-3\. Hoàng Ngọc Luyến -   Thành viên
+\## Thành viên
+
+
+
+| STT | Họ và tên | Vai trò |
+
+|-----|-----------|---------|
+
+| 1 | Nguyễn Thanh Mẫn | Trưởng nhóm |
+
+| 2 | Trần Minh Ánh | Thành viên |
+
+| 3 | Hoàng Ngọc Luyến | Thành viên |
+
+
+
+---
+
+
 
 \## Công nghệ sử dụng
 
-\- \*\*Backend:\*\* Python (Flask)
 
-\- \*\*Frontend:\*\* HTML/CSS/JS thuần kết hợp Bootstrap 5 (Jinja2 Template)
 
-\- \*\*Database:\*\* MySQL 
+| Thành phần | Công nghệ |
 
-\### Trạng thái:
+|-----------|-----------|
 
-\- Tuần 1: Khởi tạo dự án.
+| Backend | Python (Flask) |
 
-\- Tuần 2: Xác định các actor, use case chính.
+| Frontend | HTML / CSS / JavaScript thuần kết hợp Bootstrap 5 (Jinja2 Template) |
 
-\- Tuần 3: C4 Diagrams, ADRs
+| Database | MySQL |
+
+
+
+---
+
+
+
+\## Trạng thái dự án
+
+
+
+| Tuần | Nội dung |
+
+|-----|----------|
+
+| Tuần 1 | Khởi tạo dự án |
+
+| Tuần 2 | Xác định các actor và use case chính |
+
+| Tuần 3 | C4 Diagrams, ADRs |
+
+
+
+---
+
+
+
+\## Mô tả ngắn gọn
+
+
+
+Dự án xây dựng hệ thống bán vé sự kiện cho phép người dùng tìm kiếm sự kiện, đặt vé và quản lý vé đã mua.  
+
+Ban tổ chức có thể tạo sự kiện, quản lý vé và theo dõi tình trạng bán vé.
+
+
+
+---
+
+
+
+\## Kiến trúc hệ thống
+
+
+
+Hệ thống được phát triển với các thành phần chính:
+
+
+
+\- Backend API sử dụng Flask
+
+\- Frontend sử dụng HTML/CSS/JavaScript và Bootstrap
+
+\- Database MySQL để lưu trữ dữ liệu
+
+\- Sử dụng các sơ đồ C4 và tài liệu ADR để mô tả kiến trúc
 
