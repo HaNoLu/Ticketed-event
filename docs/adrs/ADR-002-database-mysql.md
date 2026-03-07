@@ -1,4 +1,4 @@
-\# ADR-003: Lựa chọn Cơ sở dữ liệu (MySQL)
+\# ADR-002: Lựa chọn Cơ sở dữ liệu (MySQL)
 
 
 
@@ -16,14 +16,17 @@ Nghiệp vụ cốt lõi của hệ thống là đặt vé và giữ chỗ. Đi�
 
 \## Quyết định
 
-Sử dụng hệ quản trị Cơ sở dữ liệu quan hệ MySQL 
+Sử dụng hệ quản trị Cơ sở dữ liệu quan hệ MySQL.
 
 
 
 \## Lý do
 
-1. Có kinh nghiệm làm việc với MYSQL trong các môn học trước.
-2. Dễ quản lý, triển khai công cụ.
+1\. Có kinh nghiệm làm việc với MySQL trong các môn học trước.
+
+2\. Dễ quản lý, triển khai công cụ.
+
+
 
 \## Hệ quả
 
