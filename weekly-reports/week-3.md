@@ -11,9 +11,9 @@
 
 | Thành viên | MSSV | Công việc | Link Commit/PR |
 |------------|------|-----------|----------------|
-| Nguyễn Thanh Mẫn | 2351050100 | Xác định danh sách các ADRS cơ bản | ..... |
-| Trần Minh Ánh | 2351010012 | Đặc tả chi tiết nhóm chức năng Khách hàng (Tìm kiếm, Đặt vé), tiến hành thực hiện ADRS,vẽ C4 diagrams | ......|
-| Hoàng Ngọc Luyến | 2351010120 | Đặc tả chi tiết nhóm chức năng Ban tổ chức & Admin (Quản lý sự kiện, Check-in) ,tiến hành thực hiện ADRS,vẽ C4 diagrams | .... |
+| Nguyễn Thanh Mẫn | 2351050100 | Xác định danh sách các ADRS cơ bản |https://github.com/mantks0803/EventTicketing_A3/commit/87591f3bb3b583f8378d7867bb7b0d3fb0c630a8 |
+| Trần Minh Ánh | 2351010012 | Đặc tả chi tiết nhóm chức năng Khách hàng (Tìm kiếm, Đặt vé), tiến hành thực hiện ADRS,vẽ C4 diagrams | https://github.com/mantks0803/EventTicketing_A3/commit/aed541fef1ada1733fc3b46431715ca4f8b20d6d|
+| Hoàng Ngọc Luyến | 2351010120 | Đặc tả chi tiết nhóm chức năng Ban tổ chức & Admin (Quản lý sự kiện, Check-in) ,tiến hành thực hiện ADRS,vẽ C4 diagrams | https://github.com/mantks0803/EventTicketing_A3/commit/419dba012f5f73440947f1bb0a8df84d5bd10543 |
 
 ---
 
