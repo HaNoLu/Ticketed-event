@@ -1,4 +1,4 @@
-# ADR-004: Xử lý bất đồng bộ bằng Message Queue (RabbitMQ)
+# ADR-003: Xử lý bất đồng bộ bằng Message Queue (RabbitMQ)
 
 ## Trạng thái
 **Accepted**
