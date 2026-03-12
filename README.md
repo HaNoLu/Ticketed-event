@@ -18,7 +18,7 @@
 
 | Thành phần | Công nghệ |
 |-----------|-----------|
-| Backend | Python (Flask) |
+| Backend | Python (Flask API) |
 | Frontend | HTML / CSS / JavaScript, Bootstrap 5 |
 | Database | MySQL |
 
