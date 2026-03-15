@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - TicketHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg tickethub-header">
+        <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+            <a class="navbar-brand tickethub-logo" href="/">ticketHub <span style="font-size: 14px; font-weight: 400; color: #ffeb3b;">| ADMIN</span></a>
+
+            <div class="d-flex align-items-center">
+                <a href="/login" class="nav-link header-btn me-3 fw-bold">Đăng nhập</a>
+                <a href="/register" class="btn bg-white" style="color: #00b14f; font-weight: 600; border-radius: 20px; padding: 6px 20px;">Đăng ký</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-layout">
+
+        <div class="admin-sidebar d-flex flex-column">
+            <a href="#" class="nav-link active"><i class="fas fa-chart-pie"></i><span>Tổng Quan</span></a>
+            <a href="#" class="nav-link"><i class="fas fa-calendar-check"></i><span>Duyệt Sự Kiện</span></a>
+            <a href="#" class="nav-link"><i class="fas fa-users-cog"></i><span>Quản Lý Người Dùng</span></a>
+            <a href="#" class="nav-link"><i class="fas fa-file-invoice-dollar"></i><span>Báo Cáo Doanh Thu</span></a>
+            <a href="#" class="nav-link" style="margin-top: auto;"><i class="fas fa-cog"></i><span>Cài Đặt Hệ Thống</span></a>
+        </div>
+
+        <div class="admin-main-content">
+            <h3 class="fw-bold mb-4 text-dark">Tổng Quan Hệ Thống</h3>
+
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
+                        <div>
+                            <h6 class="text-muted mb-1" style="font-size: 13px;">TỔNG DOANH THU</h6>
+                            <h4 class="fw-bold text-dark mb-0">125.5Tr</h4>
+                        </div>
+                        <i class="fas fa-wallet stat-icon"></i>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
+                        <div>
+                            <h6 class="text-muted mb-1" style="font-size: 13px;">SỰ KIỆN CHỜ DUYỆT</h6>
+                            <h4 class="fw-bold text-dark mb-0">12</h4>
+                        </div>
+                        <i class="fas fa-clipboard-check stat-icon text-warning"></i>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
+                        <div>
+                            <h6 class="text-muted mb-1" style="font-size: 13px;">NGƯỜI DÙNG MỚI</h6>
+                            <h4 class="fw-bold text-dark mb-0">340</h4>
+                        </div>
+                        <i class="fas fa-users stat-icon text-primary"></i>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
+                        <div>
+                            <h6 class="text-muted mb-1" style="font-size: 13px;">VÉ ĐÃ BÁN (THÁNG)</h6>
+                            <h4 class="fw-bold text-dark mb-0">1,250</h4>
+                        </div>
+                        <i class="fas fa-ticket-alt stat-icon text-danger"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card admin-card p-4">
+                <h5 class="fw-bold mb-3">Yêu cầu tạo sự kiện mới nhất</h5>
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tên Sự Kiện</th>
+                            <th>Ban Tổ Chức</th>
+                            <th>Thời Gian</th>
+                            <th>Trạng Thái</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold">EDM Festival 2026</td>
+                            <td>SpaceSpeakers</td>
+                            <td>31/12/2026</td>
+                            <td><span class="badge bg-warning text-dark">Pending</span></td>
+                            <td><button class="btn btn-outline-success btn-sm">Xem chi tiết</button></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Khóa Học AI & Data</td>
+                            <td>Đại học Mở HCM</td>
+                            <td>15/06/2026</td>
+                            <td><span class="badge bg-warning text-dark">Pending</span></td>
+                            <td><button class="btn btn-outline-success btn-sm">Xem chi tiết</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-center text-muted mt-5 pt-3 border-top" style="font-size: 25px;">
+                © 2026 TicketHub Admin Dashboard.
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

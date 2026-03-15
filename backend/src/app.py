@@ -1,16 +1,19 @@
 import os
-from flask import Flask, render_template
+from flask import Flask
 
+# nap blueprint admin
+from routes.admin_routes import admin_bp
+
+# set up duong dan thu muc
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-FRONTEND_DIR = os.path.join(BASE_DIR, '../../frontend/src')
+TEMPLATE_DIR = os.path.join(BASE_DIR, '../../frontend/src/templates')
+STATIC_DIR = os.path.join(BASE_DIR, '../../frontend/src')
 
-app = Flask(__name__, template_folder=FRONTEND_DIR)
+# khoi tao flask, tro duong dan cho static va template
+app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR, static_url_path='')
 
-
-@app.route('/')
-def home():
-
-    return render_template('index.html')
+# dang ky blueprint vao app chinh
+app.register_blueprint(admin_bp)
 
 if __name__ == '__main__':
     app.run(debug=True, port=8000)
