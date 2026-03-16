@@ -31,6 +31,7 @@
 | Tuần 1 | Khởi tạo dự án |
 | Tuần 2 | Xác định các actor và use case chính |
 | Tuần 3 | C4 Diagrams, ADRs |
+| Tuần 4 | FONT - END |
 
 ---
 
@@ -38,7 +39,7 @@
 
 Dự án xây dựng hệ thống bán vé sự kiện cho phép người dùng tìm kiếm sự kiện, đặt vé và quản lý vé đã mua.  
 Ban tổ chức có thể tạo sự kiện, quản lý vé và theo dõi tình trạng bán vé.
-
+Quản trị viên có thể xem doanh thu tổng thể, duyệt các sự kiện.
 ---
 
 ## Kiến trúc hệ thống
