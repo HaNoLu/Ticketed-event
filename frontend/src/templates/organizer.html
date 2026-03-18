@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sự kiện - BTC TicketHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar p-0 shadow">
+                <div class="p-4 text-center">
+                    <h4 class="fw-bold">TICKET HUB</h4>
+                    <span class="badge bg-light text-dark">Portal BTC</span>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_nav == 'dashboard' or not active_nav %}active{% endif %}" href="{{ url_for('organizer_page') }}"><i class="bi bi-speedometer2 me-2"></i> Tổng quan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_nav == 'events' %}active{% endif %}" href="{{ url_for('organizer_events') }}"><i class="bi bi-calendar-event me-2"></i> Quản lý sự kiện</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_nav == 'tickets' %}active{% endif %}" href="{{ url_for('organizer_tickets') }}"><i class="bi bi-ticket-perforated me-2"></i> Vé & Sơ đồ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_nav == 'checkin' %}active{% endif %}" href="{{ url_for('organizer_checkin') }}"><i class="bi bi-qr-code-scan me-2"></i> Check-in</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if active_nav == 'revenue' %}active{% endif %}" href="{{ url_for('organizer_revenue') }}"><i class="bi bi-graph-up-arrow me-2"></i> Báo cáo doanh thu</a>
+                    </li>
+                    <hr class="mx-3">
+                    <li class="nav-item">
+                        <a class="nav-link text-warning" href="{{ url_for('index') }}"><i class="bi bi-house me-2"></i> Về trang chủ</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="h3 fw-bold text-navy">Bảng điều khiển BTC</h2>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> BTC: Music Group
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Hồ sơ công ty</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#">Đăng xuất</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                {% if page %}
+                    {% include page %}
+                {% else %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card card-stat p-3">
+                                <small class="text-muted">Doanh thu tạm tính (PAID)</small>
+                                <h3 class="fw-bold text-navy">150.000.000đ</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card card-stat p-3" style="border-left-color: #28a745;">
+                                <small class="text-muted">Vé đã bán</small>
+                                <h3 class="fw-bold" style="color: #28a745;">850 / 1.000</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card card-stat p-3" style="border-left-color: #ffc107;">
+                                <small class="text-muted">Sự kiện đang chờ duyệt</small>
+                                <h3 class="fw-bold text-warning">02</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                            <h5 class="mb-0 fw-bold">Sự kiện của tôi</h5>
+                            <button class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Thêm sự kiện</button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Tên sự kiện</th>
+                                            <th>Thời gian</th>
+                                            <th>Trạng thái (Enum)</th>
+                                            <th>Vé bán ra</th>
+                                            <th>Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Live Concert: Đêm Mùa Xuân</strong></td>
+                                            <td>15/04/2026</td>
+                                            <td><span class="badge badge-custom badge-published">PUBLISHED</span></td>
+                                            <td>500/500</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-light text-navy"><i class="bi bi-pencil"></i></button>
+                                                <button class="btn btn-sm btn-light text-danger"><i class="bi bi-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Workshop: Lập trình Python</strong></td>
+                                            <td>20/05/2026</td>
+                                            <td><span class="badge badge-custom badge-pending">PENDING</span></td>
+                                            <td>--</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-light text-navy"><i class="bi bi-pencil"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

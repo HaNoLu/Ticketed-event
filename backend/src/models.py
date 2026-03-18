@@ -1,9 +1,9 @@
 import enum
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, DECIMAL, ForeignKey, Enum as SAEnum
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, DECIMAL, ForeignKey, Enum as SAEnum,DateTime,DATE,Date
 from sqlalchemy.sql import func
-
+import  datetime
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -47,7 +47,7 @@ class User(db.Model):
     password = Column(String(255), nullable=False)
     status = Column(Boolean, default=True)  # True: Active, False: Inactive
     avatar = Column(String(500), default="https://default-avatar.com/user.png")
-
+    dob = Column(Date, nullable=False)
     type = Column(String(50)) # Cột phân loại Kế thừa
 
     __mapper_args__ = {
