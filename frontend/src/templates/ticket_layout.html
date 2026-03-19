@@ -1,0 +1,40 @@
+<h3 class="fw-bold mb-4" style="color: var(--navy);">Cấu hình Vé & Sơ đồ</h3>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3">Hạng vé (TicketTypes)</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div><strong>VIP</strong><br><small class="text-muted">1.500.000 VNĐ</small></div>
+                    <span class="badge bg-primary rounded-pill">50 vé</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div><strong>Standard</strong><br><small class="text-muted">500.000 VNĐ</small></div>
+                    <span class="badge bg-primary rounded-pill">200 vé</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3">Sơ đồ chỗ ngồi (Seat Map)</h5>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                <small><i class="bi bi-square-fill text-secondary opacity-25"></i> Trống</small>
+                <small><i class="bi bi-square-fill text-danger"></i> Đã bán</small>
+                <small><i class="bi bi-square-fill text-warning"></i> Đang giữ</small>
+            </div>
+            <div class="d-flex flex-wrap justify-content-center gap-2 mx-auto" style="max-width: 500px;">
+                {% for i in range(50) %}
+                <div class="rounded-1 text-center shadow-sm" 
+                     style="width: 35px; height: 35px; font-size: 0.6rem; line-height: 35px; cursor: pointer;
+                            background-color: {{ 'rgba(0,0,0,0.05)' if i % 7 != 0 else '#dc3545' }}; 
+                            color: {{ 'black' if i % 7 != 0 else 'white' }};">
+                    A{{ i+1 }}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 bg-dark text-white text-center py-2 rounded-5 mx-auto" style="width: 70%; font-size: 0.8rem;">SÂN KHẤU</div>
+        </div>
+    </div>
+</div>

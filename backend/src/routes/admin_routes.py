@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template
 
+# khoi tao blueprint cho admin
 admin_bp = Blueprint('admin', __name__)
 
 @admin_bp.route('/')
@@ -14,7 +15,6 @@ def login():
 def register():
     return render_template('register.html')
 
-# them route moi cho chuc nang quan ly nguoi dung
 @admin_bp.route('/manage-users')
 def manage_users():
     return render_template('manage_users.html')
