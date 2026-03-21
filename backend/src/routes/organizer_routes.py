@@ -27,3 +27,5 @@ def organizer_checkin():
 @organizer_bp.route('/organizer/revenue')
 def organizer_revenue():
     return render_template('organizer.html', page='revenue.html', active_nav='revenue')
+
+

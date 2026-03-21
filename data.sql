@@ -1,74 +1,148 @@
-USE event;
+-- =======================================================================
 
--- 1. CHÈN BẢNG GỐC USER (10 người - da them dob)
-INSERT INTO user (id, name, email, phone_number, username, password, type, dob) VALUES
-(1, 'Luyến Admin', 'luyen@admin.com', '0901111111', 'admin_luyen', 'hashed123', 'admin', '2001-01-01'),
-(2, 'Ánh Entertainment', 'anh@btc.com', '0902222222', 'btc_anh', 'hashed123', 'organizer', '2002-02-02'),
-(3, 'Thanh Mẫn', 'man@gmail.com', '0903333333', 'man_customer', 'hashed123', 'customer', '2005-03-08'),
-(4, 'Kim Thư', 'thu@gmail.com', '0904444444', 'thu_customer', 'hashed123', 'customer', '2005-05-01'),
-(5, 'Khách VVIP 1', 'vvip1@gmail.com', '0905555555', 'khach_vvip1', 'hashed123', 'customer', '1998-10-10'),
-(6, 'Khách VIP 1', 'vip1@gmail.com', '0906666666', 'khach_vip1', 'hashed123', 'customer', '1999-11-11'),
-(7, 'Khách Thường 1', 'thuong1@gmail.com', '0907777777', 'khach_thuong1', 'hashed123', 'customer', '2000-12-12'),
-(8, 'Khách Thường 2', 'thuong2@gmail.com', '0908888888', 'khach_thuong2', 'hashed123', 'customer', '2003-04-04'),
-(9, 'SpaceSpeakers', 'space@btc.com', '0909999999', 'btc_space', 'hashed123', 'organizer', '2010-10-10'),
-(10, 'Admin Phụ', 'admin2@tickethub.com', '0910000000', 'admin2', 'hashed123', 'admin', '1995-05-05');
+-- CÔNG DỤNG: Xóa sạch data cũ, tự động nạp hàng ngàn dòng data liên kết
+-- HƯỚNG DẪN: Mở bằng MySQL Workbench, bôi đen toàn bộ và bấm chạy (⚡)
+-- =======================================================================
 
--- 2. CHÈN VÀO CÁC BẢNG KẾ THỪA
-INSERT INTO admin (id, access_level) VALUES (1, 0), (10, 1);
+USE event; -- Sửa lại chữ 'event' nếu database khác
 
-INSERT INTO organizer (id, company_name, bank_account) VALUES
-(2, 'Ánh Production', 'VCB-1122334455'),
-(9, 'SpaceSpeakers Group', 'TCB-9988776655');
+-- 1. Xóa sạch dữ liệu cũ (Tắt check khóa ngoại để không bị lỗi)
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE tickets;
+TRUNCATE TABLE orders;
+TRUNCATE TABLE seats;
+TRUNCATE TABLE ticket_types;
+TRUNCATE TABLE events;
+TRUNCATE TABLE admin;
+TRUNCATE TABLE organizer;
+TRUNCATE TABLE customer;
+TRUNCATE TABLE user;
+SET FOREIGN_KEY_CHECKS = 1;
 
-INSERT INTO customer (id, tier) VALUES
-(3, 'VIP'),
-(4, 'MEMBER'),
-(5, 'VVIP'),
-(6, 'VIP'),
-(7, 'MEMBER'),
-(8, 'MEMBER');
+-- 2. Đổi Delimiter để viết vòng lặp tự động (Stored Procedure)
+DELIMITER $$
 
--- 3. CHÈN SỰ KIỆN
-INSERT INTO events (id, organizer_id, title, description, location, start_time, status) VALUES
-(1, 2, 'KOSMIK Live Concert 2026', 'Đêm nhạc kỉ niệm 15 năm SpaceSpeakers', 'SVĐ Quân Khu 7', '2026-11-20 20:00:00', 'PUBLISHED'),
-(2, 2, 'Workshop Lập trình AI', 'Hướng dẫn ứng dụng AI vào học tập', 'ĐH Mở TP.HCM', '2026-05-15 08:30:00', 'PUBLISHED'),
-(3, 9, 'Chill in Dalat', 'Acoustic nhẹ nhàng giữa rừng thông', 'Đà Lạt', '2026-12-25 19:00:00', 'PENDING');
+DROP PROCEDURE IF EXISTS GenerateTicketHubData$$
 
--- 4. CHÈN LOẠI VÉ
-INSERT INTO ticket_types (id, event_id, name, price, total_quantity) VALUES
-(1, 1, 'VVIP Zone', 3500000.00, 20),
-(2, 1, 'GA - Đứng', 1000000.00, 30),
-(3, 2, 'Vé Sinh viên', 0.00, 50);
+CREATE PROCEDURE GenerateTicketHubData()
+BEGIN
+    DECLARE i INT DEFAULT 1;
+    DECLARE current_event_id INT;
+    DECLARE current_order_id INT;
+    
+    -- =================================================
+    -- A. TẠO 200 KHÁCH HÀNG (Customer ID: 1001 -> 1200)
+    -- =================================================
+    SET i = 1001;
+    WHILE i <= 1200 DO
+        INSERT INTO user (id, name, email, phone_number, username, password, status, avatar, dob, type)
+        VALUES (i, CONCAT('Khách Hàng ', i), CONCAT('customer', i, '@gmail.com'), CONCAT('090', i, '1111'), CONCAT('khachhang', i), 'scrypt:32768:8:1$mockhash', 1, '', '2005-03-08', 'customer');
+        INSERT INTO customer (id, tier) VALUES (i, 'MEMBER');
+        SET i = i + 1;
+    END WHILE;
 
--- 5. CHÈN SƠ ĐỒ GHẾ
-INSERT INTO seats (event_id, ticket_type_id, seat_name, status) VALUES
-(1, 1, 'VVIP-01', 'SOLD'), (1, 1, 'VVIP-02', 'SOLD'), (1, 1, 'VVIP-03', 'AVAILABLE'), (1, 1, 'VVIP-04', 'AVAILABLE'), (1, 1, 'VVIP-05', 'AVAILABLE'),
-(1, 1, 'VVIP-06', 'AVAILABLE'), (1, 1, 'VVIP-07', 'AVAILABLE'), (1, 1, 'VVIP-08', 'AVAILABLE'), (1, 1, 'VVIP-09', 'AVAILABLE'), (1, 1, 'VVIP-10', 'AVAILABLE'),
-(1, 1, 'VVIP-11', 'AVAILABLE'), (1, 1, 'VVIP-12', 'AVAILABLE'), (1, 1, 'VVIP-13', 'AVAILABLE'), (1, 1, 'VVIP-14', 'AVAILABLE'), (1, 1, 'VVIP-15', 'AVAILABLE'),
-(1, 1, 'VVIP-16', 'AVAILABLE'), (1, 1, 'VVIP-17', 'AVAILABLE'), (1, 1, 'VVIP-18', 'AVAILABLE'), (1, 1, 'VVIP-19', 'AVAILABLE'), (1, 1, 'VVIP-20', 'AVAILABLE');
+    -- =================================================
+    -- B. TẠO 200 BAN TỔ CHỨC (Organizer ID: 2001 -> 2200)
+    -- =================================================
+    SET i = 2001;
+    WHILE i <= 2200 DO
+        INSERT INTO user (id, name, email, phone_number, username, password, status, avatar, dob, type)
+        VALUES (i, CONCAT('Ban Tổ Chức ', i), CONCAT('org', i, '@gmail.com'), CONCAT('091', i, '2222'), CONCAT('btc', i), 'scrypt:32768:8:1$mockhash', 1, '', '1995-01-01', 'organizer');
+        INSERT INTO organizer (id, company_name, bank_account) VALUES (i, CONCAT('Công ty Sự Kiện ', i), CONCAT('VCB', i));
+        SET i = i + 1;
+    END WHILE;
 
-INSERT INTO seats (event_id, ticket_type_id, seat_name, status) VALUES
-(1, 2, 'GA-01', 'SOLD'), (1, 2, 'GA-02', 'SOLD'), (1, 2, 'GA-03', 'SOLD'), (1, 2, 'GA-04', 'SOLD'), (1, 2, 'GA-05', 'LOCKED'),
-(1, 2, 'GA-06', 'AVAILABLE'), (1, 2, 'GA-07', 'AVAILABLE'), (1, 2, 'GA-08', 'AVAILABLE'), (1, 2, 'GA-09', 'AVAILABLE'), (1, 2, 'GA-10', 'AVAILABLE'),
-(1, 2, 'GA-11', 'AVAILABLE'), (1, 2, 'GA-12', 'AVAILABLE'), (1, 2, 'GA-13', 'AVAILABLE'), (1, 2, 'GA-14', 'AVAILABLE'), (1, 2, 'GA-15', 'AVAILABLE'),
-(1, 2, 'GA-16', 'AVAILABLE'), (1, 2, 'GA-17', 'AVAILABLE'), (1, 2, 'GA-18', 'AVAILABLE'), (1, 2, 'GA-19', 'AVAILABLE'), (1, 2, 'GA-20', 'AVAILABLE'),
-(1, 2, 'GA-21', 'AVAILABLE'), (1, 2, 'GA-22', 'AVAILABLE'), (1, 2, 'GA-23', 'AVAILABLE'), (1, 2, 'GA-24', 'AVAILABLE'), (1, 2, 'GA-25', 'AVAILABLE'),
-(1, 2, 'GA-26', 'AVAILABLE'), (1, 2, 'GA-27', 'AVAILABLE'), (1, 2, 'GA-28', 'AVAILABLE'), (1, 2, 'GA-29', 'AVAILABLE'), (1, 2, 'GA-30', 'AVAILABLE');
+    -- =================================================
+    -- C. TẠO 10 ADMIN (Admin ID: 3001 -> 3010)
+    -- =================================================
+    SET i = 3001;
+    WHILE i <= 3010 DO
+        INSERT INTO user (id, name, email, phone_number, username, password, status, avatar, dob, type)
+        VALUES (i, CONCAT('Admin ', i), CONCAT('admin', i, '@gmail.com'), CONCAT('098', i, '3333'), CONCAT('admin', i), 'scrypt:32768:8:1$mockhash', 1, '', '2000-10-10', 'admin');
+        INSERT INTO admin (id, access_level) VALUES (i, 1);
+        SET i = i + 1;
+    END WHILE;
 
--- 6. CHÈN ĐƠN HÀNG
-INSERT INTO orders (id, customer_id, event_id, total_amount, status) VALUES
-(1, 3, 1, 7000000.00, 'PAID');
+    -- =================================================
+    -- D. TẠO 200 SỰ KIỆN (Event ID: 4001 -> 4200)
+    -- =================================================
+    SET i = 4001;
+    WHILE i <= 4200 DO
+        INSERT INTO events (id, organizer_id, title, thumbnail, description, location, start_time, status)
+        VALUES (
+            i, 
+            FLOOR(2001 + RAND() * 199), -- Gán đại 1 ông BTC bất kỳ (2001-2200)
+            CONCAT('Đại Nhạc Hội TicketHub Vol.', i),
+            CASE -- Gắn 2 cái link ảnh Cloudinary 
+                WHEN i = 4001 THEN 'https://res.cloudinary.com/dmhnfoc9i/image/upload/v1774104712/1_lnmafr.jpg'
+                WHEN i = 4002 THEN 'https://res.cloudinary.com/dmhnfoc9i/image/upload/v1774104712/2_lupigx.jpg'
+                ELSE ''
+            END,
+            CONCAT('Chi tiết sự kiện cực kỳ hoành tráng số ', i),
+            'Hội trường Đại học Mở TP.HCM',
+            DATE_ADD(NOW(), INTERVAL FLOOR(5 + RAND() * 30) DAY),
+            'PUBLISHED'
+        );
+        SET i = i + 1;
+    END WHILE;
 
-INSERT INTO orders (id, customer_id, event_id, total_amount, status) VALUES
-(2, 5, 1, 4000000.00, 'PAID');
+    -- =================================================
+    -- E. TẠO HẠNG VÉ & GHẾ (Liên kết Sự kiện -> Hạng vé -> Ghế)
+    -- =================================================
+    SET current_event_id = 4001;
+    WHILE current_event_id <= 4050 DO -- Cấp ghế cho 50 sự kiện đầu tiên
+        -- 1. Loại vé VIP
+        INSERT INTO ticket_types (event_id, name, price, total_quantity) VALUES (current_event_id, 'VIP', 1000000, 5);
+        SET @vip_type_id = LAST_INSERT_ID();
+        -- Sinh 5 ghế VIP
+        INSERT INTO seats (event_id, ticket_type_id, seat_name, status) VALUES 
+        (current_event_id, @vip_type_id, 'V1', 'AVAILABLE'), (current_event_id, @vip_type_id, 'V2', 'AVAILABLE'),
+        (current_event_id, @vip_type_id, 'V3', 'AVAILABLE'), (current_event_id, @vip_type_id, 'V4', 'AVAILABLE'),
+        (current_event_id, @vip_type_id, 'V5', 'AVAILABLE');
 
--- 7. CHÈN VÉ ĐIỆN TỬ
-INSERT INTO tickets (order_id, seat_id, ticket_code, is_checked_in) VALUES
-(1, 1, 'QR-VVIP-01-M', FALSE),
-(1, 2, 'QR-VVIP-02-M', FALSE);
+        -- 2. Loại vé Thường (Standard)
+        INSERT INTO ticket_types (event_id, name, price, total_quantity) VALUES (current_event_id, 'Standard', 300000, 10);
+        SET @std_type_id = LAST_INSERT_ID();
+        -- Sinh 5 ghế thường
+        INSERT INTO seats (event_id, ticket_type_id, seat_name, status) VALUES 
+        (current_event_id, @std_type_id, 'N1', 'AVAILABLE'), (current_event_id, @std_type_id, 'N2', 'AVAILABLE'),
+        (current_event_id, @std_type_id, 'N3', 'AVAILABLE'), (current_event_id, @std_type_id, 'N4', 'AVAILABLE'),
+        (current_event_id, @std_type_id, 'N5', 'AVAILABLE');
+        
+        SET current_event_id = current_event_id + 1;
+    END WHILE;
 
-INSERT INTO tickets (order_id, seat_id, ticket_code, is_checked_in) VALUES
-(2, 21, 'QR-GA-01-V', TRUE),
-(2, 22, 'QR-GA-02-V', FALSE),
-(2, 23, 'QR-GA-03-V', FALSE),
-(2, 24, 'QR-GA-04-V', FALSE);
+    -- =================================================
+    -- F. TẠO ĐƠN HÀNG VÀ VÉ (Liên kết Customer -> Order -> Ticket -> Seat)
+    -- =================================================
+    -- Đơn hàng 1: Khách 1001 mua vé VIP sự kiện 4001
+    INSERT INTO orders (customer_id, event_id, total_amount, status, created_at, updated_at) 
+    VALUES (1001, 4001, 1000000, 'PAID', NOW(), NOW());
+    SET current_order_id = LAST_INSERT_ID();
+    
+    -- Cập nhật ghế V1 thành Đã Bán
+    UPDATE seats SET status = 'SOLD' WHERE event_id = 4001 AND seat_name = 'V1';
+    
+    -- Phát hành vé cho Khách 1001
+    SET @seat_v1_id = (SELECT id FROM seats WHERE event_id = 4001 AND seat_name = 'V1');
+    INSERT INTO tickets (order_id, seat_id, ticket_code, is_checked_in) 
+    VALUES (current_order_id, @seat_v1_id, 'TICKET-4001-V1-1001', 0);
+
+    -- Đơn hàng 2: Khách 1002 mua vé Thường sự kiện 4002
+    INSERT INTO orders (customer_id, event_id, total_amount, status, created_at, updated_at) 
+    VALUES (1002, 4002, 300000, 'PAID', NOW(), NOW());
+    SET current_order_id = LAST_INSERT_ID();
+    
+    UPDATE seats SET status = 'SOLD' WHERE event_id = 4002 AND seat_name = 'N1';
+    SET @seat_n1_id = (SELECT id FROM seats WHERE event_id = 4002 AND seat_name = 'N1');
+    
+    INSERT INTO tickets (order_id, seat_id, ticket_code, is_checked_in) 
+    VALUES (current_order_id, @seat_n1_id, 'TICKET-4002-N1-1002', 0);
+
+END$$
+
+DELIMITER ;
+
+-- 3. Gọi thủ tục chạy 1 phát tự động nhồi ngàn dòng data
+CALL GenerateTicketHubData();
+

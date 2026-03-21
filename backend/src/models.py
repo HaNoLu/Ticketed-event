@@ -1,17 +1,19 @@
 import enum
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, DECIMAL, ForeignKey, Enum as SAEnum,DateTime,DATE,Date
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, DECIMAL, ForeignKey, Enum as SAEnum, Date
 from sqlalchemy.sql import func
-import  datetime
+
 app = Flask(__name__)
+# Nhớ đổi mật khẩu và tên database cho khớp với máy ông nha
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
 
-
+# ==========================================
 # 1. KHAI BÁO ENUM CHO CÁC TRẠNG THÁI & HẠNG
+# ==========================================
 
 class EventStatusEnum(enum.Enum):
     PENDING = 0    # Chờ Admin duyệt
@@ -34,7 +36,9 @@ class CustomerTierEnum(enum.Enum):
     VVIP = 2       # Khách sộp
 
 
+# ==========================================
 # 2. CẤP ĐỘ 1: LỚP BASE USER
+# ==========================================
 
 class User(db.Model):
     __tablename__ = 'user'
@@ -46,7 +50,7 @@ class User(db.Model):
     username = Column(String(50), nullable=False, unique=True)
     password = Column(String(255), nullable=False)
     status = Column(Boolean, default=True)  # True: Active, False: Inactive
-    avatar = Column(String(500), default="https://default-avatar.com/user.png")
+    avatar = Column(String(500), default="https://default-avatar.com/user.png") # Cột avatar ông đã có sẵn nè
     dob = Column(Date, nullable=False)
     type = Column(String(50)) # Cột phân loại Kế thừa
 
@@ -56,12 +60,13 @@ class User(db.Model):
     }
 
 
+# ==========================================
 # 3. CẤP ĐỘ 2: CÁC ACTOR KẾ THỪA TỪ USER
+# ==========================================
 
 class Customer(User):
     __tablename__ = 'customer'
     id = Column(Integer, ForeignKey('user.id'), primary_key=True)
-
 
     tier = Column(SAEnum(CustomerTierEnum), default=CustomerTierEnum.MEMBER)
 
@@ -95,13 +100,16 @@ class Admin(User):
     }
 
 
+# ==========================================
 # 4. CÁC BẢNG NGHIỆP VỤ (Sự kiện, Vé, Đơn hàng)
+# ==========================================
 
 class Event(db.Model):
     __tablename__ = 'events'
     id = Column(Integer, primary_key=True, autoincrement=True)
     organizer_id = Column(Integer, ForeignKey('organizer.id'), nullable=False)
     title = Column(String(200), nullable=False)
+    thumbnail = Column(String(500), nullable=True)
     description = Column(db.Text, nullable=True)
     location = Column(String(255), nullable=False)
     start_time = Column(DateTime, nullable=False)
@@ -160,5 +168,7 @@ class Ticket(db.Model):
 
 if __name__ == '__main__':
     with app.app_context():
+        # Xóa bảng cũ và tạo lại bảng mới
         db.drop_all()
         db.create_all()
+        print("Đã tạo Database thành công!")
