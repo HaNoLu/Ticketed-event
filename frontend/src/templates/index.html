@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicketWeb - Nền tảng bán vé sự kiện</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"/>
+    <link rel="stylesheet" href="../css/index.css">
+</head>
+<body class="bg-light">
+
+<header class="header py-2 sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand text-light header-logo fw-bold fs-3" href="index.html">
+                TICKETWEB
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <form class="d-flex mx-auto w-50 my-3 my-lg-0 header-search-form">
+                    <div class="input-group">
+                        <input type="text" class="form-control rounded-start-pill ps-4 py-2 border-end-0"
+                               placeholder="Tìm kiếm sự kiện, nghệ sĩ, địa điểm...">
+                        <button class="btn header-search-btn rounded-end-pill px-4 fw-semibold" type="submit">
+                            <i class="bi bi-search me-1"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-lg-3">
+                        <a class="nav-link header-nav-link fw-semibold" href="#">Tạo Sự Kiện</a>
+                    </li>
+                    <li class="nav-item me-lg-3">
+                        <a class="nav-link header-nav-link fw-semibold" href="login.html">Đăng Nhập</a>
+                    </li>
+                    <li class="nav-item mt-2 mt-lg-0">
+                        <a class="btn header-register-btn rounded-pill px-4 py-2 fw-semibold" href="register.html">Đăng
+                            Ký</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<div class="container-fluid bg-black px-4 py-2">
+    <nav>
+        <ul class="nav justify-content-center">
+            <li class="nav-item">
+                <a class="nav-link opt fw-semibold" href="#">Nhạc sống</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link opt fw-semibold" href="#">Sân khấu & Nghệ thuật</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link opt fw-semibold" href="#">Nhạc sống</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link opt fw-semibold" href="#">Nhạc sống</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link opt fw-semibold" href="#">Nhạc sống</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<main class="container mt-4">
+    <div class="banner-swiper swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide">
+                <a href="#">
+                    <img src="../images/pic1.png" class="w-100 rounded shadow-sm" width="1500" height="857"
+                         alt="Banner 1">
+                </a>
+            </div>
+            <div class="swiper-slide">
+                <a href="#">
+                    <img src="../images/pic2.png" class="w-100 rounded shadow-sm" alt="Banner 2">
+                </a>
+            </div>
+            <div class="swiper-slide">
+                <a href="#">
+                    <img src="../images/pic3.png" class="w-100 rounded shadow-sm" alt="Banner 3">
+                </a>
+            </div>
+        </div>
+        <div class="swiper-button-next button-swiper"></div>
+        <div class="swiper-button-prev button-swiper"></div>
+        <div class="swiper-pagination"></div>
+    </div>
+
+    <div class="special-event">
+        <h5>Sự kiện đặc biệt</h5>
+        <div class="special-swiper swiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <a href="#">
+                        <img src="../images/pic1.png" class="rounded-4 shadow-sm event-poster" alt="Event 1">
+                    </a>
+                </div>
+                <div class="swiper-slide">
+                    <a href="#">
+                        <img src="../images/pic2.png" class="rounded-4 event-poster" alt="Event 2">
+                    </a>
+                </div>
+                <div class="swiper-slide">
+                    <a href="#">
+                        <img src="../images/pic3.png" class="rounded-4 event-poster" alt="Event 3">
+                    </a>
+                </div>
+                <div class="swiper-slide">
+                    <a href="#">
+                        <img src="../images/pic3.png" class="rounded-4 event-poster" alt="Event 4">
+                    </a>
+                </div>
+                <div class="swiper-slide">
+                    <a href="#">
+                        <img src="../images/pic3.png" class="rounded-4 event-poster" alt="Event 5">
+                    </a>
+                </div>
+            </div>
+            <div class="swiper-button-next button-swiper"></div>
+            <div class="swiper-button-prev button-swiper"></div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </div>
+
+    <div class="fu-section">
+        <h5>Dành cho bạn</h5>
+        <div class="fu-swiper swiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-button-next button-swiper"></div>
+            <div class="swiper-button-prev button-swiper"></div>
+        </div>
+    </div>
+    <div class="workshop">
+        <h5>Hội thảo</h5>
+        <div class="workshop-swiper swiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-button-next button-swiper"></div>
+            <div class="swiper-button-prev button-swiper"></div>
+        </div>
+    </div>
+    <div class="concert">
+        <h5>Hòa nhạc</h5>
+        <div class="concert-swiper swiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="card h-100 w-100">
+                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="#" class="text-dark text-decoration-none stretched-link">
+                                    Sự kiện 1
+                                </a>
+                            </h5>
+                            <div class="event-meta">
+                                <div class="event-price fw-bold mb-2">Từ 300.000đ</div>
+
+                                <div class="event-date d-flex align-items-center">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    <span>12 tháng 04, 2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-button-next button-swiper"></div>
+            <div class="swiper-button-prev button-swiper"></div>
+        </div>
+    </div>
+</main>
+
+<footer></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+<script src="../js/index.js"></script>
+</body>
+</html>
