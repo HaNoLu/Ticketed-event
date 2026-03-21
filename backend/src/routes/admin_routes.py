@@ -18,3 +18,10 @@ def register():
 @admin_bp.route('/manage-users')
 def manage_users():
     return render_template('manage_users.html')
+@admin_bp.route('/approve-events')
+def approve_events():
+    return render_template('approve_events.html')
+
+@admin_bp.route('/revenue-report')
+def revenue_report():
+    return render_template('revenue_report.html')
