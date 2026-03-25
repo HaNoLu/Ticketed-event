@@ -1,15 +1,12 @@
 import enum
-from flask import Flask
+
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, DECIMAL, ForeignKey, Enum as SAEnum, Date
 from sqlalchemy.sql import func
 
-app = Flask(__name__)
-# Nhớ đổi mật khẩu và tên database cho khớp với máy ông nha
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-db = SQLAlchemy(app)
+
+db = SQLAlchemy()
 
 # ==========================================
 # 1. KHAI BÁO ENUM CHO CÁC TRẠNG THÁI & HẠNG
@@ -43,7 +40,7 @@ class CustomerTierEnum(enum.Enum):
 class User(db.Model):
     __tablename__ = 'user'
 
-    id = Column(Integer, primary_key=True, autoincrement=True)
+    id = Column(Integer, primary_key=True, autoincrement=False)
     name = Column(String(250), nullable=False)
     email = Column(String(100), nullable=False, unique=True)
     phone_number = Column(String(15), unique=True)
@@ -166,9 +163,4 @@ class Ticket(db.Model):
     ticket_code = Column(String(100), nullable=False, unique=True)
     is_checked_in = Column(Boolean, default=False)
 
-if __name__ == '__main__':
-    with app.app_context():
-        # Xóa bảng cũ và tạo lại bảng mới
-        db.drop_all()
-        db.create_all()
-        print("Đã tạo Database thành công!")
+
