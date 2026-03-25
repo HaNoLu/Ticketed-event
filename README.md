@@ -26,12 +26,14 @@
 
 ## Trạng thái dự án
 
-| Tuần | Nội dung |
-|-----|----------|
-| Tuần 1 | Khởi tạo dự án |
+| Tuần   | Nội dung                             |
+|--------|--------------------------------------|
+| Tuần 1 | Khởi tạo dự án                       |
 | Tuần 2 | Xác định các actor và use case chính |
-| Tuần 3 | C4 Diagrams, ADRs |
-| Tuần 4 | FONT - END |
+| Tuần 3 | C4 Diagrams, ADRs                    |
+| Tuần 4 | FONT - END                           |
+| Tuần 5 | FONT - END + BACK END                |
+
 
 ---
 

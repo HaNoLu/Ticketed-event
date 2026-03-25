@@ -25,3 +25,4 @@ def approve_events():
 @admin_bp.route('/revenue-report')
 def revenue_report():
     return render_template('revenue_report.html')
+
