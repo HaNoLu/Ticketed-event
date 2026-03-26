@@ -121,7 +121,7 @@ class TicketType(db.Model):
     id = Column(Integer, primary_key=True, autoincrement=True)
     event_id = Column(Integer, ForeignKey('events.id'), nullable=False)
     name = Column(String(50), nullable=False)
-    price = Column(DECIMAL(10, 2), nullable=False)
+    price = Column(DECIMAL(20, 2), nullable=False)
     total_quantity = Column(Integer, nullable=False)
 
     __table_args__ = (
@@ -146,7 +146,7 @@ class Order(db.Model):
     id = Column(Integer, primary_key=True, autoincrement=True)
     customer_id = Column(Integer, ForeignKey('customer.id'), nullable=False)
     event_id = Column(Integer, ForeignKey('events.id'), nullable=False)
-    total_amount = Column(DECIMAL(10, 2), nullable=False)
+    total_amount = Column(DECIMAL(20, 2), nullable=False)
 
     status = Column(SAEnum(OrderStatusEnum), default=OrderStatusEnum.PENDING)
 

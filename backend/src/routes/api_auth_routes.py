@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from backend.src.services.auth_service import register_new_user
+from services.auth_service import register_new_user
 
 api_auth_bp = Blueprint('api_auth', __name__, url_prefix='/api/v1/auth')
 

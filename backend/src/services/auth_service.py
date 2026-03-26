@@ -1,11 +1,11 @@
-from backend.src.models import db, Customer, Organizer
+from models import db, Customer, Organizer
 from werkzeug.security import generate_password_hash
-from backend.src.utils import upload_avatar_to_cloudinary
+from utils import upload_avatar_to_cloudinary
 import datetime
 
 
 def register_new_user(data, avatar_file):
-    from backend.src.models import User
+    from models import User
 
     # 1. Kiểm tra xem email hoặc username đã tồn tại chưa
     if User.query.filter_by(email=data['email']).first():

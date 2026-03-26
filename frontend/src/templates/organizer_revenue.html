@@ -1,0 +1,144 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <!-- Tổng quan doanh thu Cards -->
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100 border-start border-success border-4">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1" style="font-size: 13px;">TỔNG DOANH THU</h6>
+                    <h4 class="fw-bold text-success mb-0">{{ '{:,.0f} đ'.format(revenue.total_revenue|default(0)) | replace(',', '.') }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1" style="font-size: 13px;">THỰC NHẬN</h6>
+                    <h4 class="fw-bold text-primary mb-0">{{ '{:,.0f} đ'.format(revenue.net_revenue|default(0)) | replace(',', '.') }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100 border-start border-warning border-4">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1" style="font-size: 13px;">PHÍ NỀN TẢNG (10%)</h6>
+                    <h4 class="fw-bold text-warning mb-0">{{ '{:,.0f} đ'.format(revenue.platform_fee|default(0)) | replace(',', '.') }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm h-100 border-start border-info border-4">
+                <div class="card-body">
+                    <h6 class="text-muted mb-1" style="font-size: 13px;">TỔNG VÉ BÁN RA</h6>
+                    <h4 class="fw-bold text-info mb-0">{{ '{:,.0f}'.format(revenue.tickets_sold|default(0)) }} Vé</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Biểu đồ tỷ lệ danh thu và phí -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="mb-0 fw-bold">Tỷ lệ phí & lợi nhuận</h5>
+                </div>
+                <div class="card-body d-flex justify-content-center align-items-center">
+                    <div style="width: 300px; height: 300px;">
+                        <canvas id="ratioPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Biểu đồ doanh thu theo sự kiện -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="mb-0 fw-bold">Doanh thu theo Sự kiện</h5>
+                </div>
+                <div class="card-body d-flex justify-content-center align-items-center">
+                    {% if revenue.revenue_by_event and revenue.revenue_by_event|length > 0 %}
+                    <div style="width: 300px; height: 300px;">
+                        <canvas id="eventPieChart"></canvas>
+                    </div>
+                    {% else %}
+                    <p class="text-muted my-auto">Chưa có dữ liệu doanh thu sự kiện nào.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const netRevenue = {{ revenue.net_revenue|default(0) }};
+        const platformFee = {{ revenue.platform_fee|default(0) }};
+
+        // Pie chart 1: Ratio between net revenue and platform fee
+        const ctxRatio = document.getElementById('ratioPieChart');
+        if(ctxRatio) {
+            new Chart(ctxRatio, {
+                type: 'pie',
+                data: {
+                    labels: ['Thực nhận (90%)', 'Phí nền tảng (10%)'],
+                    datasets: [{
+                        data: [netRevenue, platformFee],
+                        backgroundColor: ['#0d6efd', '#ffc107'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // Pie chart 2: Revenue by Event
+        const ctxEvent = document.getElementById('eventPieChart');
+        if(ctxEvent) {
+            const eventLabels = [];
+            const eventData = [];
+            
+            {% if revenue.revenue_by_event %}
+                {% for evt in revenue.revenue_by_event %}
+                    eventLabels.push("{{ evt.event_name }}");
+                    eventData.push({{ evt.revenue }});
+                {% endfor %}
+            {% endif %}
+
+            if(eventData.length > 0) {
+                // Generate some distinct colors
+                const generateColors = (num) => {
+                    const colors = ['#28a745', '#17a2b8', '#fd7e14', '#e83e8c', '#6f42c1', '#20c997', '#dc3545', '#6610f2'];
+                    return eventData.map((_, i) => colors[i % colors.length]);
+                };
+
+                new Chart(ctxEvent, {
+                    type: 'pie', // using doughnut or pie
+                    data: {
+                        labels: eventLabels,
+                        datasets: [{
+                            data: eventData,
+                            backgroundColor: generateColors(),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            }
+        }
+    });
+</script>

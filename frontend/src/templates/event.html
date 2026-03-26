@@ -1,6 +1,6 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="fw-bold" style="color: var(--navy);">Sự kiện của tôi</h3>
-    <button class="btn btn-primary shadow-sm"><i class="bi bi-plus-circle me-2"></i>Tạo sự kiện mới</button>
+    <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#eventModal"><i class="bi bi-plus-circle me-2"></i>Tạo sự kiện mới</button>
 </div>
 
 <div class="card p-3">
@@ -16,17 +16,64 @@
                 </tr>
             </thead>
             <tbody>
+                {% for evt in events %}
                 <tr>
-                    <td class="fw-bold">Đại nhạc hội EDM 2026</td>
-                    <td>15/03/2026 18:00</td>
-                    <td>Sân vận động Quân khu 7</td>
-                    <td><span class="badge bg-success status-badge">PUBLISHED</span></td>
+                    <td class="fw-bold">{{ evt.title }}</td>
+                    <td>{{ evt.start_time }}</td>
+                    <td>{{ evt.location }}</td>
+                    <td><span class="badge {{ 'bg-success' if evt.status == 'PUBLISHED' else 'bg-danger' if evt.status == 'CANCELLED' else 'bg-warning text-dark' }}">{{ evt.status }}</span></td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary border-0"><i class="bi bi-pencil-square"></i></button>
-                        <button class="btn btn-sm btn-outline-danger border-0"><i class="bi bi-trash"></i></button>
+                        <div class="d-flex gap-1">
+                            {% if evt.status == 'PUBLISHED' %}
+                            <a href="{{ url_for('organizer.organizer_tickets', event_id=evt.id) }}" class="btn btn-sm btn-outline-success border-0" title="Cấu hình vé"><i class="bi bi-ticket-perforated"></i></a>
+                            {% else %}
+                            <button class="btn btn-sm btn-outline-secondary border-0" disabled title="Chỉ sự kiện đã PUBLISHED mới cấu hình vé được"><i class="bi bi-ticket-perforated"></i></button>
+                            {% endif %}
+                            
+                            <!-- Delete form -->
+                            <form action="{{ url_for('organizer.delete_event', event_id=evt.id) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa/hủy sự kiện này?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger border-0"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted">Chưa có sự kiện nào</td></tr>
+                {% endfor %}
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Modal Tạo / Cập nhật sự kiện -->
+<div class="modal fade" id="eventModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="eventModalLabel">Tạo sự kiện mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('organizer.add_event') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên sự kiện <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Thời gian <span class="text-danger">*</span></label>
+                        <input type="datetime-local" name="start_time" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Địa điểm <span class="text-danger">*</span></label>
+                        <input type="text" name="location" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Mô tả</label>
+                        <textarea name="description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Lưu thông tin</button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
