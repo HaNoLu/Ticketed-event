@@ -25,16 +25,16 @@
     <div class="container auth-wrapper">
         <div class="card auth-card p-4 p-md-5">
             <h3 class="auth-title">Đăng Nhập</h3>
-            <form>
+            <form id="loginForm">
                 <div class="mb-3">
                     <label class="form-label text-muted">Tên đăng nhập hoặc Email</label>
-                    <input type="text" class="form-control" placeholder="Nhập username hoặc email" required>
+                    <input type="text" name="username" class="form-control" placeholder="Nhập username hoặc email" required>
                 </div>
                 <div class="mb-4">
                     <label class="form-label text-muted">Mật khẩu</label>
-                    <input type="password" class="form-control" placeholder="Nhập mật khẩu" required>
+                    <input type="password" name="password" class="form-control" placeholder="Nhập mật khẩu" required>
                 </div>
-                <button type="submit" class="btn btn-tickethub mb-3">Đăng Nhập</button>
+                <button type="submit" class="btn btn-tickethub mb-3 w-100 py-2 fw-bold" style="background-color: #00b14f; color: white;">Đăng Nhập</button>
 
                 <div class="text-center">
                     <a href="#" class="text-decoration-none text-muted" style="font-size: 14px;">Quên mật khẩu?</a>

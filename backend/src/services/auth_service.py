@@ -1,13 +1,15 @@
-from backend.src.models import db, Customer, Organizer
-from werkzeug.security import generate_password_hash
-from backend.src.utils import upload_avatar_to_cloudinary
 import datetime
+
+from flask_jwt_extended import create_access_token
+from werkzeug.security import generate_password_hash, check_password_hash
+
+from backend.src.models import db, Customer, Organizer,User
+from backend.src.utils import upload_avatar_to_cloudinary
 
 
 def register_new_user(data, avatar_file):
     from backend.src.models import User
 
-    # 1. Kiểm tra xem email hoặc username đã tồn tại chưa
     if User.query.filter_by(email=data['email']).first():
         return {"status": "error", "message": "Email đã được sử dụng!"}, 400
 
@@ -22,20 +24,18 @@ def register_new_user(data, avatar_file):
     # 3. Mã hóa mật khẩu
     hashed_password = generate_password_hash(data['password'])
 
-    # 4. Tự động sinh ID và Lưu xuống Database
+    # 4. Tự động sinh ID và Lưu
     try:
-        # THUẬT TOÁN SINH ID 8 CHỮ SỐ Ở ĐÂY
+
         prefix = 20000000 if data['role'] == 'organizer' else 10000000
 
-        # Quét xem trong MySQL, thằng user nào đang có ID lớn nhất trong phân khúc này
         last_user = User.query.filter(User.id >= prefix, User.id < prefix + 10000000).order_by(User.id.desc()).first()
 
-        # Nếu đã có người, lấy ID đó + 1. Nếu chưa có ai, lấy 10000001 hoặc 20000001
         new_id = (last_user.id + 1) if last_user else (prefix + 1)
 
         if data['role'] == 'organizer':
             new_user = Organizer(
-                id=new_id,  # ÉP CÁI ID TỰ CHẾ VÀO ĐÂY
+                id=new_id,
                 name=data['name'],
                 email=data['email'],
                 phone_number=data.get('phone_number', ''),
@@ -49,7 +49,7 @@ def register_new_user(data, avatar_file):
         else:
             # Mặc định là Customer
             new_user = Customer(
-                id=new_id,  # ÉP CÁI ID TỰ CHẾ VÀO ĐÂY LUÔN
+                id=new_id,
                 name=data['name'],
                 email=data['email'],
                 phone_number=data.get('phone_number', ''),
@@ -66,3 +66,36 @@ def register_new_user(data, avatar_file):
     except Exception as e:
         db.session.rollback()
         return {"status": "error", "message": f"Lỗi hệ thống: {str(e)}"}, 500
+
+
+##-----login
+
+def verify_login(username, password):
+    from backend.src.models import User
+
+    user = User.query.filter_by(username=username).first()
+
+    if not user or not check_password_hash(user.password, password):
+        return {"status": "error", "message": "Sai tên đăng nhập hoặc mật khẩu!"}, 401
+
+    if not user.status:
+        return {"status": "error", "message": "Tài khoản của bạn đã bị khóa!"}, 403
+
+    user_identity = {
+        "id": user.id,
+        "username": user.username,
+        "role": user.type,  # Cột 'type' chứa 'customer', 'organizer', hoặc 'admin'
+        "name": user.name,
+        "avatar": user.avatar
+    }
+
+    # hết tg tồn tại của token ->login lại
+    access_token = create_access_token(identity=user_identity, expires_delta=datetime.timedelta(days=1))
+
+    # 5. Trả về Token kèm thông tin user
+    return {
+        "status": "success",
+        "message": "Đăng nhập thành công!",
+        "access_token": access_token,
+        "user": user_identity
+    }, 200

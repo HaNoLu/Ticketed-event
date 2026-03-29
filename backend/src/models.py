@@ -1,9 +1,9 @@
 import enum
 
+from flask import app
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, DECIMAL, ForeignKey, Enum as SAEnum, Date
 from sqlalchemy.sql import func
-
 
 
 db = SQLAlchemy()
@@ -30,7 +30,7 @@ class OrderStatusEnum(enum.Enum):
 class CustomerTierEnum(enum.Enum):
     MEMBER = 0     # Thành viên mới
     VIP = 1        # Khách quen
-    VVIP = 2       # Khách sộp
+    VVIP = 2       # Khách vvip
 
 
 # ==========================================
@@ -164,3 +164,21 @@ class Ticket(db.Model):
     is_checked_in = Column(Boolean, default=False)
 
 
+def create_db():
+
+    from backend.src.__init__ import create_app
+
+    app = create_app()
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+        print("database tao thanhcong")
+
+
+if __name__ == "__main__":
+    print("xoa toan bo csdl ?")
+    confirm = input("tiếp tục không (y/n): ")
+    if confirm.lower() == 'y':
+        create_db()
+    else:
+        print("Đã hủy thao tác.")
