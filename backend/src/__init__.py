@@ -25,7 +25,7 @@ def create_app():
 
     with app.app_context():
         # tránh loop  error
-        from backend.src.routes.admin_routes import admin_bp
+        from backend.src.routes.admin_routes import admin_bp, admin_api_bp
         from backend.src.routes.organizer_routes import organizer_bp
         from backend.src.routes.api_auth_routes import api_auth_bp
         from backend.src.routes.main_routes import  main_bp
@@ -33,5 +33,6 @@ def create_app():
         app.register_blueprint(organizer_bp)
         app.register_blueprint(api_auth_bp)
         app.register_blueprint(main_bp)
+        app.register_blueprint(admin_api_bp)
 
     return app
