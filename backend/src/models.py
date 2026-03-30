@@ -47,7 +47,7 @@ class User(db.Model):
     username = Column(String(50), nullable=False, unique=True)
     password = Column(String(255), nullable=False)
     status = Column(Boolean, default=True)  # True: Active, False: Inactive
-    avatar = Column(String(500), default="https://default-avatar.com/user.png") # Cột avatar ông đã có sẵn nè
+    avatar = Column(String(500), default="https://default-avatar.com/user.png") # Cột avatar
     dob = Column(Date, nullable=False)
     type = Column(String(50)) # Cột phân loại Kế thừa
 
@@ -181,4 +181,4 @@ if __name__ == "__main__":
     if confirm.lower() == 'y':
         create_db()
     else:
-        print("Đã hủy thao tác.")
+        print(" hủy thao tác.")
