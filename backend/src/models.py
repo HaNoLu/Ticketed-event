@@ -3,12 +3,9 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, DECIMAL, ForeignKey, Enum as SAEnum,DateTime,DATE,Date
 from sqlalchemy.sql import func
-import  datetime
-app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:Admin%40123@localhost/dbticket'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-db = SQLAlchemy(app)
+from flask_sqlalchemy import SQLAlchemy
+db = SQLAlchemy()
 
 
 # 1. KHAI BÁO ENUM CHO CÁC TRẠNG THÁI & HẠNG
@@ -105,7 +102,7 @@ class Event(db.Model):
     description = Column(db.Text, nullable=True)
     location = Column(String(255), nullable=False)
     start_time = Column(DateTime, nullable=False)
-
+    thumbnail = Column(db.Text, nullable=True)  # Thêm cột thumbnail để lưu URL ảnh
     status = Column(SAEnum(EventStatusEnum), default=EventStatusEnum.PENDING)
 
     ticket_types = db.relationship('TicketType', backref='event', lazy=True)

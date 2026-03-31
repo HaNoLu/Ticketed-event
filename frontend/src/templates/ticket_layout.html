@@ -1,0 +1,174 @@
+<h3 class="fw-bold mb-4" style="color: var(--navy);">Cấu hình Vé & Sơ đồ {% if event %}(Sự kiện: {{ event.title }}){% endif %}</h3>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-4">
+            {% if event %}
+            <h6 class="fw-bold">Hạng vé hiện tại:</h6>
+            <ul class="list-group list-group-flush mb-4" id="ticket-type-list">
+                {% for tt in event.ticket_types %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div><strong>{{ tt.name }}</strong><br><small class="text-muted">{{ '{:,.0f}'.format(tt.price) }} VNĐ</small></div>
+                    <span class="badge bg-primary rounded-pill me-2">{{ tt.total_quantity }} vé</span>
+                </li>
+                {% else %}
+                <li class="list-group-item text-center text-muted">Chưa có hạng vé</li>
+                {% endfor %}
+            </ul>
+            <hr>
+            <div class="d-grid gap-2">
+                <form action="{{ url_for('organizer.generate_default_tickets', event_id=event.id) }}" method="POST">
+                    <button type="submit" class="btn btn-primary w-100 mb-2" onclick="return confirm('Hành động này sẽ xóa cấu hình hiện tại và tạo sơ đồ 100 ghế TIÊU CHUẨN (Khách mời, VVIP, VIP, Member). Bạn chắc chắn chứ?')">
+                        <i class="bi bi-magic me-2"></i>Thiết lập sơ đồ mặc định
+                    </button>
+                </form>
+                <form action="{{ url_for('organizer.simulate_sales', event_id=event.id) }}" method="POST">
+                    <button type="submit" class="btn btn-warning w-100 mb-2">
+                        <i class="bi bi-cart-check me-2"></i>Bán sạch vé trống (Để Test)
+                    </button>
+                </form>
+                <form action="{{ url_for('organizer.reset_tickets', event_id=event.id) }}" method="POST">
+                    <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Bạn có chắc chắn muốn xóa toàn bộ cấu hình vé và ghế?')">
+                        <i class="bi bi-trash me-2"></i>Xóa sạch sơ đồ
+                    </button>
+                </form>
+                <a href="{{ url_for('organizer.organizer_tickets') }}" class="btn btn-link btn-sm text-muted mt-2">← Quay lại chọn sự kiện</a>
+            </div>
+            {% else %}
+            <h6 class="fw-bold mb-3">Chọn sự kiện để cấu hình:</h6>
+            <div class="list-group list-group-flush">
+                {% for evt in events %}
+                <a href="{{ url_for('organizer.organizer_tickets', event_id=evt.id) }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3">
+                    <img src="{{ evt.thumbnail }}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.src='https://placehold.co/50x50?text=Event'">
+                    <div class="overflow-hidden">
+                        <div class="fw-bold text-truncate">{{ evt.title }}</div>
+                        <small class="text-muted"><i class="bi bi-calendar-event me-1"></i> {{ evt.start_time[:10] }}</small>
+                    </div>
+                </a>
+                {% else %}
+                <p class="text-muted text-center py-4">Bạn chưa có sự kiện nào.</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3">Sơ đồ chỗ ngồi (Seat Map)</h5>
+            {% if event %}
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                <small><i class="bi bi-square-fill text-secondary"></i> Trống (Available)</small>
+                <small><i class="bi bi-square-fill text-warning"></i> Chờ (Locked)</small>
+                <small><i class="bi bi-square-fill text-danger"></i> Đã đặt (Sold)</small>
+            </div>
+            
+            <div class="mb-4 bg-dark text-white text-center py-2 rounded-5 mx-auto shadow-sm" style="width: 70%; font-size: 0.9rem; letter-spacing: 5px;">SÂN KHẤU / STAGE</div>
+
+            <div id="seat-map-container" class="mx-auto" style="min-height: 200px; padding: 20px; background: #fff; border-radius: 15px; border: 1px solid #dee2e6; box-shadow: inset 0 0 10px rgba(0,0,0,0.05);">
+                <!-- Ghế sẽ được fill bởi JS theo từng hàng -->
+            </div>
+            
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const rowLabels = {
+                        "A": "A - KHÁCH MỜI",
+                        "B": "B - VVIP",
+                        "C": "C - VVIP",
+                        "D": "D - VIP",
+                        "E": "E - VIP",
+                        "F": "F - VIP",
+                        "G": "G - MEMBER",
+                        "H": "H - MEMBER",
+                        "I": "I - MEMBER",
+                        "J": "J - MEMBER"
+                    };
+
+                    function fetchSeats() {
+                        fetch("{{ url_for('organizer.get_seats', event_id=event.id) }}")
+                            .then(response => response.json())
+                            .then(data => {
+                                const container = document.getElementById('seat-map-container');
+                                if(data.status === 'success' && data.seats.length > 0) {
+                                    container.innerHTML = '';
+                                    
+                                    // Group 
+                                    const rows = {};
+                                    data.seats.forEach(seat => {
+                                        const rowName = seat.seat_name.match(/^[A-Z]+/)[0];
+                                        if (!rows[rowName]) rows[rowName] = [];
+                                        rows[rowName].push(seat);
+                                    });
+                                    
+                                    // Row labels mapping
+                                    
+                                    // Render rows
+                                    Object.keys(rows).sort().forEach(rowKey => {
+                                        const rowDiv = document.createElement('div');
+                                        rowDiv.className = 'd-flex justify-content-center align-items-center gap-2 mb-3';
+                                        
+                                        // Row Label with Rank
+                                        const labelText = rowLabels[rowKey] || rowKey;
+                                        const label = document.createElement('div');
+                                        label.className = 'fw-bold me-3 text-muted text-end';
+                                        label.style.width = '120px'; // Wider for rank names
+                                        label.style.fontSize = '0.75rem';
+                                        label.innerText = labelText;
+                                        rowDiv.appendChild(label);
+                                        
+                                        rows[rowKey].forEach(seat => {
+                                            const seatDiv = document.createElement('div');
+                                            let bgClass = 'bg-secondary';
+                                            if (seat.status === 'LOCKED') bgClass = 'bg-warning text-dark';
+                                            if (seat.status === 'SOLD') {
+                                                bgClass = seat.is_checked_in ? 'bg-success' : 'bg-danger';
+                                            }
+                                            
+                                            seatDiv.className = `p-1 text-white rounded text-center fw-bold ${bgClass} shadow-sm`;
+                                            seatDiv.style.width = '35px';
+                                            seatDiv.style.height = '35px';
+                                            seatDiv.style.display = 'flex';
+                                            seatDiv.style.alignItems = 'center';
+                                            seatDiv.style.justifyContent = 'center';
+                                            seatDiv.style.fontSize = '0.65rem';
+                                            seatDiv.style.cursor = 'pointer';
+                                            seatDiv.innerText = seat.seat_name;
+                                            
+                                            seatDiv.onclick = function() {
+                                                let info = `Ghế: ${seat.seat_name}\nTrạng thái: ${seat.status}`;
+                                                if (seat.ticket_code) {
+                                                    info += `\nMã vé: ${seat.ticket_code}`;
+                                                    info += `\nCheck-in: ${seat.is_checked_in ? 'ĐÃ ĐẾN' : 'CHƯA ĐẾN'}`;
+                                                }
+                                                alert(info);
+                                            };
+                                            
+                                            rowDiv.appendChild(seatDiv);
+                                        });
+                                        
+                                        // Right side label for balance (Optional)
+                                        const labelRight = document.createElement('div');
+                                        labelRight.className = 'text-muted ms-3';
+                                        labelRight.style.width = '20px';
+                                        labelRight.style.fontSize = '0.7rem';
+                                        labelRight.innerText = rowKey;
+                                        rowDiv.appendChild(labelRight);
+
+                                        container.appendChild(rowDiv);
+                                    });
+                                } else if (data.status === 'success' && data.seats.length === 0) {
+                                    container.innerHTML = '<div class="text-center py-5"><p class="text-muted mb-0">Chưa có sơ đồ ghế.</p><small>Vui lòng nhấn <b>Thiết lập mặc định</b>.</small></div>';
+                                }
+                            })
+                            .catch(err => console.error("Lỗi cập nhật ghế:", err));
+                    }
+                    
+                    fetchSeats();
+                    setInterval(fetchSeats, 5000); 
+                });
+            </script>
+            {% else %}
+            <p class="text-muted">Hãy chọn một sự kiện để xem sơ đồ ghế ngồi.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>

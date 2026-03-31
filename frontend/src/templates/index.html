@@ -11,8 +11,7 @@
     <link rel="stylesheet" href="../css/index.css">
 </head>
 <body class="bg-light">
-
-<header class="header py-2 sticky-top">
+<header class="header py-2 ">
     <nav class="navbar navbar-expand-lg navbar-light">
         <div class="container">
             <a class="navbar-brand text-light header-logo fw-bold fs-3" href="index.html">
@@ -41,11 +40,40 @@
                         <a class="nav-link header-nav-link fw-semibold" href="#">Tạo Sự Kiện</a>
                     </li>
                     <li class="nav-item me-lg-3">
-                        <a class="nav-link header-nav-link fw-semibold" href="login.html">Đăng Nhập</a>
+                        <a class="nav-link header-nav-link fw-semibold" style="cursor: pointer;" onclick="goToPage('/login')">Đăng Nhập</a>
                     </li>
                     <li class="nav-item mt-2 mt-lg-0">
-                        <a class="btn header-register-btn rounded-pill px-4 py-2 fw-semibold" href="register.html">Đăng
-                            Ký</a>
+                        <a class="btn header-register-btn rounded-pill px-4 py-2 fw-semibold" style="cursor: pointer;" onclick="goToPage('/register')">Đăng Ký</a>
+                    </li>
+                    <li class="nav-item dropdown profile-hover-dropdown d-none align-items-center" id="auth-menu">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center fw-semibold text-light" href="#"
+                           id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="https://ui-avatars.com/api/?name=User&background=random" alt="Avatar"
+                                 class="rounded-circle me-2 border" width="38" height="38" id="header-avatar">
+                            <span id="header-username">Chào bạn</span>
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-1"
+                            aria-labelledby="userDropdown">
+                            <li>
+                                <a class="dropdown-item py-2" href="profile.html">
+                                    <i class="bi bi-person me-2 text-primary"></i>Hồ sơ cá nhân
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="history.html">
+                                    <i class="bi bi-ticket-detailed me-2 text-success"></i>Lịch sử đặt vé
+                                </a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2 text-danger" href="#" id="btn-logout">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
                     </li>
                 </ul>
             </div>
@@ -65,12 +93,7 @@
             <li class="nav-item">
                 <a class="nav-link opt fw-semibold" href="#">Nhạc sống</a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link opt fw-semibold" href="#">Nhạc sống</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link opt fw-semibold" href="#">Nhạc sống</a>
-            </li>
+
         </ul>
     </nav>
 </div>
@@ -78,22 +101,6 @@
 <main class="container mt-4">
     <div class="banner-swiper swiper">
         <div class="swiper-wrapper">
-            <div class="swiper-slide">
-                <a href="#">
-                    <img src="../images/pic1.png" class="w-100 rounded shadow-sm" width="1500" height="857"
-                         alt="Banner 1">
-                </a>
-            </div>
-            <div class="swiper-slide">
-                <a href="#">
-                    <img src="../images/pic2.png" class="w-100 rounded shadow-sm" alt="Banner 2">
-                </a>
-            </div>
-            <div class="swiper-slide">
-                <a href="#">
-                    <img src="../images/pic3.png" class="w-100 rounded shadow-sm" alt="Banner 3">
-                </a>
-            </div>
         </div>
         <div class="swiper-button-next button-swiper"></div>
         <div class="swiper-button-prev button-swiper"></div>
