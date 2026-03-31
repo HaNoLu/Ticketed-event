@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, jsonify, request
-from backend.src.services import event_service
+from backend.src.services import event_service,user_service
 
 # bp cho html
 admin_bp = Blueprint('admin', __name__)
@@ -43,4 +43,36 @@ def update_admin_event_status(event_id):
         return jsonify({"status": "error", "message": "Thiếu hành động!"}), 400
 
     result, status_code = event_service.update_event_status_by_id(event_id, action)
+    return jsonify(result), status_code
+
+#---user manage
+@admin_api_bp.route('/users', methods=['GET'])
+def get_admin_users():
+    result, status_code = user_service.get_all_users()
+    return jsonify(result), status_code
+
+@admin_api_bp.route('/users', methods=['POST'])
+def add_admin_user():
+    data = request.get_json()
+    if not all(k in data for k in ("name", "email", "username", "password", "role", "dob")):
+        return jsonify({"status": "error", "message": "Vui lòng điền đủ thông tin"}), 400
+    result, status_code = user_service.add_new_user_by_admin(data)
+    return jsonify(result), status_code
+
+@admin_api_bp.route('/users/<int:user_id>/status', methods=['PUT'])
+def toggle_user_status_api(user_id):
+    result, status_code = user_service.toggle_user_status(user_id)
+    return jsonify(result), status_code
+
+@admin_api_bp.route('/users/<int:user_id>/role', methods=['PUT'])
+def change_user_role_api(user_id):
+    data = request.get_json()
+    new_role = data.get('role')
+    if not new_role:
+        return jsonify({"status": "error", "message": "thiếu role mới"}), 400
+    result, status_code = user_service.change_user_role(user_id, new_role)
+    return jsonify(result), status_code
+@admin_api_bp.route('/users/<int:user_id>', methods=['DELETE'])
+def delete_admin_user(user_id):
+    result, status_code = user_service.delete_user(user_id)
     return jsonify(result), status_code
