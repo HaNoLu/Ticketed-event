@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"/>
-    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="/css/index.css">
 </head>
 <body class="bg-light">
 <header class="header py-2 ">
@@ -39,10 +39,10 @@
                     <li class="nav-item me-lg-3">
                         <a class="nav-link header-nav-link fw-semibold" href="#">Tạo Sự Kiện</a>
                     </li>
-                    <li class="nav-item me-lg-3">
+                    <li class="nav-item me-lg-3" id="nav-login-item">
                         <a class="nav-link header-nav-link fw-semibold" style="cursor: pointer;" onclick="goToPage('/login')">Đăng Nhập</a>
                     </li>
-                    <li class="nav-item mt-2 mt-lg-0">
+                    <li class="nav-item mt-2 mt-lg-0" id="nav-register-item">
                         <a class="btn header-register-btn rounded-pill px-4 py-2 fw-semibold" style="cursor: pointer;" onclick="goToPage('/register')">Đăng Ký</a>
                     </li>
                     <li class="nav-item dropdown profile-hover-dropdown d-none align-items-center" id="auth-menu">
@@ -55,13 +55,18 @@
 
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-1"
                             aria-labelledby="userDropdown">
+                             <li class="px-3 py-2 text-center border-bottom">
+                                <div class="fw-bold text-dark" id="header-user-fullname">Chào bạn</div>
+                                <div class="small text-muted" id="header-user-username">@username</div>
+                                <span class="badge bg-primary mt-1" id="header-user-type">Khách Hàng</span>
+                            </li>
                             <li>
-                                <a class="dropdown-item py-2" href="profile.html">
+                                <a class="dropdown-item py-2 mt-1" style="cursor: pointer;" onclick="goToPage('/profile')">
                                     <i class="bi bi-person me-2 text-primary"></i>Hồ sơ cá nhân
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item py-2" href="history.html">
+                                <a class="dropdown-item py-2" style="cursor: pointer;" onclick="goToPage('/history')">
                                     <i class="bi bi-ticket-detailed me-2 text-success"></i>Lịch sử đặt vé
                                 </a>
                             </li>
@@ -149,7 +154,7 @@
             <div class="swiper-wrapper">
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -169,7 +174,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -189,7 +194,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -209,7 +214,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -229,7 +234,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -249,7 +254,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -269,7 +274,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -298,7 +303,7 @@
             <div class="swiper-wrapper">
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -318,7 +323,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -338,7 +343,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -358,7 +363,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -378,7 +383,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -398,7 +403,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -418,7 +423,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -447,7 +452,7 @@
             <div class="swiper-wrapper">
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -467,7 +472,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -487,7 +492,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -507,7 +512,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -527,7 +532,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -547,7 +552,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -567,7 +572,7 @@
                 </div>
                 <div class="swiper-slide">
                     <div class="card h-100 w-100">
-                        <img src="../images/pic1.png" class="card-img-top" alt="Event 1">
+                        <img src="/images/pic1.png" class="card-img-top" alt="Event 1">
                         <div class="card-body">
                             <h5 class="card-title">
                                 <a href="#" class="text-dark text-decoration-none stretched-link">
@@ -596,6 +601,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
-<script src="../js/index.js"></script>
+<script src="/js/index.js"></script>
 </body>
 </html>

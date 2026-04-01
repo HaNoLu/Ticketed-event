@@ -1,27 +1,75 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, jsonify, request
+from services import event_service,user_service
 
-# khoi tao blueprint cho admin
+# bp cho html
 admin_bp = Blueprint('admin', __name__)
 
-@admin_bp.route('/')
+
+@admin_bp.route('/admin')
 def admin_dashboard():
     return render_template('index_administrator.html')
 
-@admin_bp.route('/login')
-def login():
-    return render_template('login.html')
-
-@admin_bp.route('/register')
-def register():
-    return render_template('register.html')
 
 @admin_bp.route('/manage-users')
 def manage_users():
     return render_template('manage_users.html')
+
+
 @admin_bp.route('/approve-events')
 def approve_events():
     return render_template('approve_events.html')
 
+
 @admin_bp.route('/revenue-report')
 def revenue_report():
     return render_template('revenue_report.html')
+admin_api_bp = Blueprint('admin_api', __name__, url_prefix='/api/v1/admin')
+
+
+@admin_api_bp.route('/events', methods=['GET'])
+def get_admin_events():
+    events, status_code = event_service.get_all_events_for_admin()
+    return jsonify(events), status_code
+
+
+@admin_api_bp.route('/events/<int:event_id>/status', methods=['PUT'])
+def update_admin_event_status(event_id):
+    data = request.get_json()
+    action = data.get('action')
+    if not action:
+        return jsonify({"status": "error", "message": "Thiếu hành động!"}), 400
+
+    result, status_code = event_service.update_event_status_by_id(event_id, action)
+    return jsonify(result), status_code
+
+#---user manage
+@admin_api_bp.route('/users', methods=['GET'])
+def get_admin_users():
+    result, status_code = user_service.get_all_users()
+    return jsonify(result), status_code
+
+@admin_api_bp.route('/users', methods=['POST'])
+def add_admin_user():
+    data = request.get_json()
+    if not all(k in data for k in ("name", "email", "username", "password", "role", "dob")):
+        return jsonify({"status": "error", "message": "Vui lòng điền đủ thông tin"}), 400
+    result, status_code = user_service.add_new_user_by_admin(data)
+    return jsonify(result), status_code
+
+@admin_api_bp.route('/users/<int:user_id>/status', methods=['PUT'])
+def toggle_user_status_api(user_id):
+    result, status_code = user_service.toggle_user_status(user_id)
+    return jsonify(result), status_code
+
+@admin_api_bp.route('/users/<int:user_id>/role', methods=['PUT'])
+def change_user_role_api(user_id):
+    data = request.get_json()
+    new_role = data.get('role')
+    if not new_role:
+        return jsonify({"status": "error", "message": "thiếu role mới"}), 400
+    result, status_code = user_service.change_user_role(user_id, new_role)
+    return jsonify(result), status_code
+@admin_api_bp.route('/users/<int:user_id>', methods=['DELETE'])
+def delete_admin_user(user_id):
+    result, status_code = user_service.delete_user(user_id)
+    return jsonify(result), status_code

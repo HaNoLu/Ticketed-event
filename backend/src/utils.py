@@ -296,7 +296,8 @@ class EventController:
                     "thumbnail": event.thumbnail,
                     "location": event.location,
                     "start_time": event.start_time.isoformat() if event.start_time else None,
-                    "min_price": min_price
+                    "min_price": min_price,
+                    "category": event.category.name if hasattr(event, 'category') and event.category else 'MUSIC'
                 })
             return {"status": "success", "data": events_data}, 200
 
@@ -387,7 +388,8 @@ class OrganizerController:
                     "thumbnail": event.thumbnail,
                     "location": event.location,
                     "start_time": event.start_time.isoformat() if event.start_time else None,
-                    "status": event.status.name if event.status else None
+                    "status": event.status.name if hasattr(event, 'status') and event.status else None,
+                    "category": event.category.name if hasattr(event, 'category') and event.category else 'MUSIC'
                 })
             return {"data": result}, 200
         except Exception as e:
@@ -422,6 +424,12 @@ class OrganizerController:
             start_time_str = data.get('start_time')
             thumbnail = data.get('thumbnail')
             description = data.get('description')
+            from models import EventCategoryEnum
+            category_str = data.get('category', 'MUSIC').upper()
+            try:
+                category_enum = EventCategoryEnum[category_str]
+            except KeyError:
+                category_enum = EventCategoryEnum.MUSIC
 
             start_time = datetime.fromisoformat(start_time_str) if start_time_str else datetime.now()
 
@@ -432,6 +440,7 @@ class OrganizerController:
                 start_time=start_time,
                 thumbnail=thumbnail,
                 description=description,
+                category=category_enum,
                 status=EventStatusEnum.PENDING
             )
             db.session.add(new_event)
@@ -464,7 +473,8 @@ class OrganizerController:
                 "description": event.description,
                 "location": event.location,
                 "start_time": event.start_time.isoformat() if event.start_time else None,
-                "status": event.status.name if event.status else None,
+                "status": event.status.name if hasattr(event, 'status') and event.status else None,
+                "category": event.category.name if hasattr(event, 'category') and event.category else 'MUSIC',
                 "ticket_types": ticket_types
             }
             return {"data": data}, 200

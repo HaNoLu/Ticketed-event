@@ -1,7 +1,7 @@
 from functools import wraps
 from flask import Blueprint, jsonify, request, session
 
-from backend.src.utils import BookingController
+from utils import BookingController
 
 booking_bp = Blueprint('booking', __name__, url_prefix='/api/v1/bookings')
 
