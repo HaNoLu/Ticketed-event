@@ -41,7 +41,7 @@
                 <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
                     <div>
                         <h6 class="text-muted mb-1" style="font-size: 13px;">TỔNG DOANH THU</h6>
-                        <h4 class="fw-bold text-dark mb-0">125.5Tr</h4>
+                        <h4 class="fw-bold text-dark mb-0" id="admin-total-revenue">0</h4>
                     </div>
                     <i class="fas fa-wallet stat-icon"></i>
                 </div>
@@ -50,7 +50,7 @@
                 <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
                     <div>
                         <h6 class="text-muted mb-1" style="font-size: 13px;">SỰ KIỆN CHỜ DUYỆT</h6>
-                        <h4 class="fw-bold text-dark mb-0">12</h4>
+                        <h4 class="fw-bold text-dark mb-0" id="admin-pending-events">0</h4>
                     </div>
                     <i class="fas fa-clipboard-check stat-icon text-warning"></i>
                 </div>
@@ -59,7 +59,7 @@
                 <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
                     <div>
                         <h6 class="text-muted mb-1" style="font-size: 13px;">NGƯỜI DÙNG MỚI</h6>
-                        <h4 class="fw-bold text-dark mb-0">340</h4>
+                        <h4 class="fw-bold text-dark mb-0" id="admin-new-users">0</h4>
                     </div>
                     <i class="fas fa-users stat-icon text-primary"></i>
                 </div>
@@ -68,7 +68,7 @@
                 <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
                     <div>
                         <h6 class="text-muted mb-1" style="font-size: 13px;">VÉ ĐÃ BÁN (THÁNG)</h6>
-                        <h4 class="fw-bold text-dark mb-0">1,250</h4>
+                        <h4 class="fw-bold text-dark mb-0" id="admin-tickets-sold">0</h4>
                     </div>
                     <i class="fas fa-ticket-alt stat-icon text-danger"></i>
                 </div>
@@ -87,21 +87,8 @@
                     <th>Hành Động</th>
                 </tr>
                 </thead>
-                <tbody>
-                <tr>
-                    <td class="fw-bold">EDM Festival 2026</td>
-                    <td>SpaceSpeakers</td>
-                    <td>31/12/2026</td>
-                    <td><span class="badge bg-warning text-dark">Pending</span></td>
-                    <td><button class="btn btn-outline-success btn-sm">Xem chi tiết</button></td>
-                </tr>
-                <tr>
-                    <td class="fw-bold">Khóa Học AI & Data</td>
-                    <td>Đại học Mở HCM</td>
-                    <td>15/06/2026</td>
-                    <td><span class="badge bg-warning text-dark">Pending</span></td>
-                    <td><button class="btn btn-outline-success btn-sm">Xem chi tiết</button></td>
-                </tr>
+                <tbody id="admin-latest-events-body">
+                <tr><td colspan="5" class="text-center text-muted">Đang tải...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -115,5 +102,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/main.js"></script>
+<script src="/js/admin_dashboard.js"></script>
 </body>
 </html>

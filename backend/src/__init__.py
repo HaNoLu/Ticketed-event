@@ -32,6 +32,10 @@ def create_app():
         from routes.organizer_routes import organizer_bp
         from routes.api_auth_routes import api_auth_bp
         from routes.main_routes import main_bp
+        from routes.event_routes import event_bp
+        from routes.customer_routes import customer_bp
+        from routes.booking_routes import booking_bp
+        from routes.page_routes import page_bp
 
         try:
             app.register_blueprint(admin_bp)
@@ -39,6 +43,10 @@ def create_app():
             app.register_blueprint(api_auth_bp)
             app.register_blueprint(main_bp)
             app.register_blueprint(admin_api_bp)
+            app.register_blueprint(event_bp)
+            app.register_blueprint(customer_bp)
+            app.register_blueprint(booking_bp)
+            app.register_blueprint(page_bp)
         except Exception as e:
             pass 
 

@@ -25,6 +25,12 @@ def revenue_report():
     return render_template('revenue_report.html')
 admin_api_bp = Blueprint('admin_api', __name__, url_prefix='/api/v1/admin')
 
+from services import admin_service
+
+@admin_api_bp.route('/dashboard', methods=['GET'])
+def get_dashboard_stats():
+    res, code = admin_service.get_dashboard_stats()
+    return jsonify(res), code
 
 @admin_api_bp.route('/events', methods=['GET'])
 def get_admin_events():

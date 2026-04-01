@@ -51,9 +51,7 @@ class User(db.Model):
     phone_number = Column(String(15), unique=True)
     username = Column(String(50), nullable=False, unique=True)
     password = Column(String(255), nullable=False)
-
     status = Column(Boolean, default=True)
-
     avatar = Column(String(500), default="https://default-avatar.com/user.png")
     dob = Column(Date, nullable=False)
     type = Column(String(50))
