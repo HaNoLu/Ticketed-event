@@ -79,3 +79,12 @@ def change_user_role_api(user_id):
 def delete_admin_user(user_id):
     result, status_code = user_service.delete_user(user_id)
     return jsonify(result), status_code
+@admin_api_bp.route('/revenue', methods=['GET'])
+def get_revenue_report_api():
+    result, status_code = admin_service.get_revenue_report_data()
+    return jsonify(result), status_code
+
+@admin_api_bp.route('/events/<int:event_id>/payout', methods=['PUT'])
+def payout_event_api(event_id):
+    result, status_code = admin_service.process_event_payout(event_id)
+    return jsonify(result), status_code

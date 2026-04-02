@@ -1,24 +1,19 @@
-
 document.addEventListener("DOMContentLoaded", function() {
 
-    // logic đăng nhập
+    // xử lý đăng nhập
     const loginForm = document.getElementById("loginForm");
     if (loginForm) {
         loginForm.addEventListener("submit", async function(e) {
-            e.preventDefault(); // chặn reload trang
-
-            // lấy dữ liệu form
+            e.preventDefault();
             const formData = new FormData(this);
             const data = Object.fromEntries(formData.entries());
 
-            // đổi trạng thái nút
             const btnSubmit = this.querySelector('button[type="submit"]');
             const originalText = btnSubmit.innerHTML;
-            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
+            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> đang xử lý...';
             btnSubmit.disabled = true;
 
             try {
-                // gọi api login
                 const response = await fetch('/api/v1/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -28,19 +23,17 @@ document.addEventListener("DOMContentLoaded", function() {
                 const result = await response.json();
 
                 if (response.ok) {
-                    // lưu token và user
                     localStorage.setItem('ticketHubToken', result.access_token);
                     localStorage.setItem('ticketHubUser', JSON.stringify(result.user));
 
                     alert(result.message);
 
-                    // chuyển hướng theo role
                     if (result.user.role === 'admin') {
-                        window.location.href = '/admin'; // chuyển trang admin
+                        window.location.href = '/admin';
                     } else if (result.user.role === 'organizer') {
-                        window.location.href = '/organizer'; // chuyển trang btc
+                        window.location.href = '/organizer';
                     } else {
-                        window.location.href = '/'; // chuyển trang chủ
+                        window.location.href = '/';
                     }
                 } else {
                     alert("lỗi: " + result.message);
@@ -55,11 +48,9 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    // logic đăng ký
+    // xử lý đăng ký
     const registerForm = document.getElementById("registerForm");
     if (registerForm) {
-
-        // kiểm tra độ dài mk
         registerForm.addEventListener("submit", function(event) {
              const passwordInputs = this.querySelectorAll("input[type='password']");
              if (passwordInputs.length > 0) {
@@ -67,13 +58,12 @@ document.addEventListener("DOMContentLoaded", function() {
                  if (password.length < 6) {
                      alert("mật khẩu phải từ 6 kí tự");
                      event.preventDefault();
-                     event.stopImmediatePropagation(); // dừng thực thi
+                     event.stopImmediatePropagation();
                      return;
                  }
              }
         });
 
-        // ẩn hiện form btc
         const roleSelect = document.getElementById('roleSelect');
         const organizerFields = document.getElementById('organizerFields');
         const companyInput = document.getElementById('companyInput');
@@ -90,7 +80,6 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
 
-        // xem trước avatar
         const avatarInput = document.getElementById('avatarInput');
         const avatarPreview = document.getElementById('avatarPreview');
         if (avatarInput && avatarPreview) {
@@ -102,11 +91,9 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
 
-        // xử lý gửi form
         registerForm.addEventListener('submit', async function(e) {
             e.preventDefault();
 
-            // kiểm tra mk khớp
             const pwd = document.getElementById('pwd').value;
             const confirmPwd = document.getElementById('confirm_pwd').value;
             if (pwd !== confirmPwd) {
@@ -116,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             const btnSubmit = document.getElementById('btnSubmit');
             const originalText = btnSubmit.innerHTML;
-            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
+            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> đang xử lý...';
             btnSubmit.disabled = true;
 
             const formData = new FormData(this);
@@ -145,30 +132,42 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    // xử lý giao diện header
+    // xử lý giao diện header động
     const token = localStorage.getItem('ticketHubToken');
     const userDataStr = localStorage.getItem('ticketHubUser');
+
+    // lấy id vùng chứa header
     const headerAuthArea = document.getElementById('headerAuthArea');
+    const headerAdminArea = document.getElementById('headerAuthAreaAdmin');
 
-    if (token && userDataStr && headerAuthArea) {
-        // parse thông tin user
+    if (token && userDataStr) {
         const user = JSON.parse(userDataStr);
+        const isAdmin = user.role === 'admin';
+        const greeting = isAdmin ? `admin ${user.name}` : user.name;
 
-        // render html user
-        headerAuthArea.innerHTML = `
-            <span class="me-3 fw-bold text-dark">Xin chào, ${user.name}!</span>
-            <img src="${user.avatar}" alt="Avatar" class="rounded-circle me-3" width="40" height="40" style="object-fit: cover; border: 2px solid #00b14f;">
-            <button id="btnLogout" class="btn btn-outline-danger btn-sm" style="border-radius: 20px;">Đăng xuất</button>
+        // chuỗi html để vẽ ra nút xin chào
+        const htmlContent = `
+            <div class="d-flex align-items-center">
+                <span class="me-3 fw-bold ${headerAdminArea ? 'text-white' : 'text-dark'}">Xin chào, ${greeting}!</span>
+                <img src="${user.avatar || '/images/default-avatar.png'}" alt="avatar" class="rounded-circle me-3" width="38" height="38" style="object-fit: cover; border: 2px solid ${headerAdminArea ? '#ffeb3b' : '#00b14f'};">
+                <button id="btnLogout" class="btn ${headerAdminArea ? 'btn-outline-light' : 'btn-outline-danger'} btn-sm" style="border-radius: 20px;">Đăng xuất</button>
+            </div>
         `;
 
-        // xử lý nút đăng xuất
-        document.getElementById('btnLogout').addEventListener('click', function() {
-            // xóa local storage
-            localStorage.removeItem('ticketHubToken');
-            localStorage.removeItem('ticketHubUser');
+        if (headerAuthArea) headerAuthArea.innerHTML = htmlContent;
+        if (headerAdminArea) headerAdminArea.innerHTML = htmlContent;
 
-            // reload lại trang
-            window.location.reload();
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.id === 'btnLogout') {
+                localStorage.removeItem('ticketHubToken');
+                localStorage.removeItem('ticketHubUser');
+                window.location.href = '/login';
+            }
         });
+    } else {
+        // nếu chưa đăng nhập mà lọt vào trang admin
+        if (headerAdminArea) {
+            headerAdminArea.innerHTML = `<a href="/login" class="btn btn-warning btn-sm fw-bold" style="border-radius: 20px;">Đăng nhập với tư cách quản trị</a>`;
+        }
     }
 });
