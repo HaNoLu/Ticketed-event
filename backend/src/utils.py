@@ -201,7 +201,7 @@ class BookingController:
             ticket_types = TicketType.query.filter(TicketType.id.in_(ticket_type_ids)).all()
             tt_map = {tt.id: tt for tt in ticket_types}
 
-            lock_time = now + timedelta(minutes=10)
+            lock_time = now + timedelta(minutes=5)
             total_amount = 0
             seat_data = []
             for seat in seats:
@@ -299,6 +299,10 @@ class EventController:
         seat_list = []
 
         for seat in event.seats:
+            if (seat.locked_until and seat.locked_until < datetime.now()):
+                seat.status = SeatStatusEnum.AVAILABLE
+                seat.locked_until = None
+                db.session.commit()
             tt = ticket_type_map.get(seat.ticket_type_id)
             seat_list.append({
                 "seat_id": seat.id,
