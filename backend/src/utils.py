@@ -6,6 +6,8 @@ import cloudinary.uploader
 import cloudinary.api
 from sqlalchemy.orm import joinedload
 
+#from backend.src.rabbitmq import publish_email_job
+
 cloudinary.config(
     cloud_name="dmhnfoc9i",
     api_key="968937366668172",
@@ -23,12 +25,11 @@ def upload_avatar_to_cloudinary(file):
         return "https://default-avatar.com/user.png"  # Lỗi thì cho xài avatar mặc định
 
 
-from models import db, Event, TicketType, Seat, Ticket, Order, EventStatusEnum, SeatStatusEnum, OrderStatusEnum
+from models import db, Event, TicketType, Seat, Ticket, Order, EventStatusEnum, SeatStatusEnum, OrderStatusEnum, User
 from datetime import datetime, timedelta
 
 
 class BookingController:
-    @staticmethod
     def _generate_unique_ticket_code(event_id, seat_name):
         # Lặp đến khi ra mã chưa tồn tại trong DB
         while True:
@@ -58,7 +59,7 @@ class BookingController:
                 "order_id": order.id,
                 "customer_id": order.customer_id,
                 "total_amount": float(order.total_amount),
-                "status": order.status,
+                "status": order.status.name,
                 "created_at": order.created_at.isoformat(),
                 "seats": [],
             }
@@ -67,13 +68,17 @@ class BookingController:
 
             seats = Seat.query.filter(Seat.id.in_(seat_ids)).all()
             seat_map = {s.id: s for s in seats}
+
+            ticket_type_ids = [s.ticket_type_id for s in seats]
+            ticket_type_map = {tt.id: tt for tt in ticket_type_ids}
             for t in ticket_list:
-                s = seat_map[t.seat_id]
+                s = seat_map.get[t.seat_id]
+                tt = ticket_type_map.get(s.ticket_type_id)
                 data["seats"].append({
                     "seat_id": s.id,
                     "seat_name": s.seat_name,
-                    "ticket_type_name": t.name,
-                    "price": float(s.price),
+                    "ticket_type_name": tt.name,
+                    "price": float(tt.price),
                     "ticket_id": t.id
                 })
 
@@ -82,7 +87,7 @@ class BookingController:
             return {"status": "error", "message": str(e)}
 
     @staticmethod
-    def create_ticket(user_id, seat_ids, order_id):
+    def pay_booking(user_id, seat_ids, order_id):
         try:
             if not seat_ids or not isinstance(seat_ids, list):
                 return {"status": "error", "message": "Danh sách ghế không hợp lệ"}, 400
@@ -103,16 +108,31 @@ class BookingController:
                 return {"status": "error", "message": "Dữ liệu ghế không khớp"}, 400
 
             now = datetime.now()
+
+            for seat in seats:
+                if seat.status != SeatStatusEnum.LOCKED:
+                    db.session.rollback()
+                    return {
+                        "status": "error",
+                        "message": f"Ghế {seat.seat_name} không còn được giữ chỗ (không ở trạng thái LOCKED)."
+                    }, 400
+
+                if seat.locked_until is None or seat.locked_until < now:
+                    db.session.rollback()
+                    return {
+                        "status": "error",
+                        "message": f"Ghế {seat.seat_name} đã hết thời gian giữ chỗ. Vui lòng đặt lại!"
+                    }, 400
+
+            order.status = OrderStatusEnum.PAID
+            order.updated_at = datetime.utcnow()
+
             tickets = []
             for seat in seats:
-                if seat.status != SeatStatusEnum.LOCKED or (seat.locked_until and seat.locked_until > now):
-                    db.session.rollback()
-                    return {"status": "error",
-                            "message": f"Ghế {seat.seat_name} đã hết thời gian giữ chỗ. Vui lòng đặt lại!"}, 400
                 seat.status = SeatStatusEnum.SOLD
                 seat.locked_until = None
 
-                ticket_code = CustomerController._generate_unique_ticket_code(order.event_id, seat.seat_name)
+                ticket_code = BookingController._generate_unique_ticket_code(order.event_id, seat.seat_name)
 
                 new_ticket = Ticket(
                     order_id=order.id,
@@ -128,15 +148,28 @@ class BookingController:
                     "ticket_code": ticket_code
                 })
 
-            order.status = OrderStatusEnum.PAID
             db.session.commit()
+            customer = User.query.get(user_id)
+            event = Event.query.get(order.event_id)
 
-            return {"status": "success",
-                    "data": {
-                        "order_id": order.id,
-                        "order_status": order.status.name,
-                        "tickets": tickets
-                    }}, 201
+            # job = {
+            #     "type": "TICKET_PAID",
+            #     "order_id": order.id,
+            #     "customer_email": customer.email,
+            #     "customer_name": customer.name,
+            #     "event_title": event.title,
+            #     "tickets": tickets
+            # }
+            #
+            # publish_email_job(job)
+
+            data = {
+                "order_id": order.id,
+                "total_amount": float(order.total_amount),
+                "order_status": order.status.name,
+                "tickets": tickets,
+            }
+            return {"status": "success", "data": data}, 200
 
         except Exception as e:
             db.session.rollback()
@@ -147,6 +180,9 @@ class BookingController:
         try:
             if not seat_ids or not isinstance(seat_ids, list):
                 return {"status": "error", "message": "Danh sách ghế không hợp lệ"}, 400
+
+            if not event_id:
+                return {"status": "error", "message": "Thiếu ID sự kiện"}, 400
 
             seats = Seat.query.filter(Seat.event_id == event_id, Seat.id.in_(seat_ids)).with_for_update().all()
 
@@ -169,7 +205,7 @@ class BookingController:
             total_amount = 0
             seat_data = []
             for seat in seats:
-                tt = tt_map[seat.ticket_type_id]
+                tt = tt_map.get(seat.ticket_type_id)
                 total_amount += float(tt.price)
 
                 seat.locked_until = lock_time
@@ -194,7 +230,7 @@ class BookingController:
             data = {
                 "order_id": new_order.id,
                 "event_id": event_id,
-                "order_status": new_order.status,
+                "order_status": new_order.status.name,
                 "total_amount": total_amount,
                 "seats": seat_data,
             }
@@ -231,6 +267,7 @@ class CustomerController:
                         "event_id": order.event.id,
                         "title": order.event.title,
                         "location": order.event.location,
+                        "category": order.event.category
                     },
                     "tickets": []
                 }
@@ -283,7 +320,7 @@ class EventController:
             query = Event.query.filter(Event.status == EventStatusEnum.PUBLISHED).order_by(Event.start_time.asc())
             events = query.limit(limit).all()
             if not events:
-                return {"status":"success", "message":"Không tìm thấy sự kiện", "data": []}, 200
+                return {"status": "success", "message": "Không tìm thấy sự kiện", "data": []}, 200
             events_data = []
             for event in events:
                 min_price = 0
@@ -324,7 +361,8 @@ class EventController:
                     "id": event.id,
                     "title": event.title,
                     "thumbnail": event.thumbnail,
-                    "location": event.location
+                    "location": event.location,
+                    "category": event.category.name
                 })
 
             return {"data": result}, 200
@@ -364,6 +402,7 @@ class EventController:
                 "location": event.location,
                 "start_time": event.start_time.isoformat(),
                 "status": event.status.name,
+                "category": event.category.name,
                 "ticket_types": tickets,
                 "organizer": organizer
             }

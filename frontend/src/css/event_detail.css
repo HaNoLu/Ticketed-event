@@ -49,3 +49,37 @@
 .opt:hover {
     color: #2dc275;
 }
+
+/* FORCE seat map to render by rows (A, B, C...) */
+#seat-map-container {
+    display: flex !important;
+    flex-direction: column !important; /* quan trọng: xếp theo cột */
+    flex-wrap: nowrap !important;      /* không wrap theo kiểu ngang nữa */
+    gap: 10px !important;
+    align-items: center;
+}
+
+/* mỗi hàng (A/B/C) là một dòng */
+.seat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+}
+
+/* nhãn A/B/C */
+.seat-row-label {
+    width: 28px;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* các ghế trong hàng */
+.seat-row-seats {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap; /* nếu hàng có quá nhiều ghế, cho tự xuống dòng trong chính hàng đó */
+    gap: 8px;
+    justify-content: center;
+}

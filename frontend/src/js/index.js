@@ -7,6 +7,7 @@ async function fetchBannerEvents() {
 
         if (!response.ok) throw new Error("Lỗi khi tải dữ liệu");
         const data = await response.json();
+        console.log(data.data)
         return data.data || [];
     } catch (error) {
         console.error("Lỗi khi tải dữ liệu:", error);
