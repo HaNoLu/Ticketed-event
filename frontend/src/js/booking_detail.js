@@ -72,83 +72,90 @@ function loadCheckoutData() {
 }
 
 
-function bindPayButton() {
-    const btnPay = document.getElementById('btn-pay');
-    const payResultEl = document.getElementById('pay-result');
-    if (!btnPay) return;
+let createdBookingId = null
+function bindBookingFlow() {
+    btnCreateOrder = document.getElementById('btn-create-order')
+    btnConfirmPay = document.getElementById('btn-confirm-pay')
+    payResultEl = document.getElementById('pay-result')
 
-    btnPay.addEventListener('click', async () => {
+    if (!btnConfirmPay || !btnCreateOrder) return;
 
-        // --- BƯỚC KIỂM TRA ĐĂNG NHẬP THỰC TẾ ---
-        // const userData = getLoggedInUser();
-        //
-        // if (!userData || !userData.id) {
-        //     alert("Vui lòng đăng nhập để thanh toán!");
-        //     window.location.href = '/login.html';
-        //     return;
-        // }
+    const customerId = 10000001;
+    const seatIds = currentCheckoutData.seats.map(s => parseInt(s.id));
 
-        const mockCutomerId = 10000001;
+    btnCreateOrder.addEventListener('click', async () => {
+        btnCreateOrder.disabled = true;
+        payResultEl.innerHTML = '<div class="alert alert-info"><span class="spinner-border spinner-border-sm me-2"></span>Đang tạo đơn hàng và giữ ghế...</div>';
+        try {
+            const createRes = await fetch(`${API_BASE_URL}/bookings`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    event_id: currentCheckoutData.eventId,
+                    customer_id: customerId,
+                    seat_ids: seatIds
+                })
+            })
+            const createData = await createRes.json();
+            if(!createRes.ok) throw new Error(createData.message || "Tạo đơn hàng thất bại");
 
-        payResultEl.innerHTML = '<div class="alert alert-info"><span class="spinner-border spinner-border-sm me-2"></span>Đang khởi tạo đơn hàng...</div>';
+            console.log(createData);
+            payResultEl.innerHTML = `
+                <div class="alert alert-warning">
+                    <p class="mb-0">Đơn hàng đã được tạo. Ghế của bạn đang được tạm khóa.</p>
+                    <p class="mb-0 fw-bold mt-1">Vui lòng tiếp tục thanh toán để hoàn tất!</p>
+                </div>`;
+
+            createdBookingId = createData.data.order_id;
+
+            btnCreateOrder.classList.add('d-none');
+            btnConfirmPay.classList.remove('d-none');
+
+        } catch (error) {
+            payResultEl.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+            btnCreateOrder.disabled = false;
+        }
+    });
+
+    btnConfirmPay.addEventListener('click', async () => {
+        if (!createdBookingId) return;
+
+        btnConfirmPay.disabled = true;
+        payResultEl.innerHTML = '<div class="alert alert-info"><span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý thanh toán...</div>';
 
         try {
-            // Lấy ra danh sách các seat_id
-            const seatIds = currentCheckoutData.seats.map(s => parseInt(s.id));
-
-            // BƯỚC 1: GỌI API TẠO BOOKING (POST /bookings)
-            const createRes = await fetch(`${API_BASE_URL}/bookings`, {
-                method: 'POST', headers: {
-                    'Content-Type': 'application/json'
-                }, body: JSON.stringify({
-                    event_id: currentCheckoutData.eventId, seat_ids: seatIds, customer_id: mockCutomerId
+            const payRes = await fetch(`${API_BASE_URL}/bookings/${createdBookingId}/pay`, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({
+                  seat_ids: seatIds,
+                  customer_id: createdBookingId
                 })
             });
-
-            const createData = await createRes.json();
-            if (!createRes.ok) throw new Error(createData.message || "Tạo đơn hàng thất bại");
-
-            const bookingId = createData.data.order_id;
-
-            // BƯỚC 2: GỌI API THANH TOÁN MOCK (POST /bookings/{id}/pay)
-            payResultEl.innerHTML = '<div class="alert alert-info"><span class="spinner-border spinner-border-sm me-2"></span>Đang xử lý thanh toán...</div>';
-
-            const payRes = await fetch(`${API_BASE_URL}/bookings/${bookingId}/pay`, {
-                method: 'POST', headers: {
-                    'Content-Type': 'application/json'
-                }, body: JSON.stringify({
-                    seat_ids: seatIds,
-                    customer_id: mockCutomerId
-                })
-            });
-
-            const payData = await payRes.json();
+            const payData = await payRes.json()
             if (!payRes.ok) throw new Error(payData.message || "Thanh toán thất bại");
 
-            // BƯỚC 3: HOÀN TẤT THÀNH CÔNG
             payResultEl.innerHTML = `
                 <div class="alert alert-success">
-                    <h5 class="alert-heading">Thanh toán thành công!</h5>
-                    <p class="mb-0">Cảm ơn bạn đã mua vé. Hệ thống đang chuyển hướng về trang lịch sử vé...</p>
+                    <h5 class="alert-heading"><i class="bi bi-check-circle-fill me-2"></i>Thanh toán thành công!</h5>
+                    <p class="mb-0">Hệ thống đang chuyển hướng sang trang nhận vé...</p>
                 </div>`;
 
             sessionStorage.setItem('ticketResult', JSON.stringify(payData.data));
             sessionStorage.removeItem('checkoutData');
-
-            // Xong xuôi thì cho chạy tới trang xem vé profile
+            
             setTimeout(() => {
-                window.location.href = '/tickets'; // Tùy trang profile của bạn
-            }, 2500);
-
+                window.location.href = "/tickets";
+            }, 1500)
         } catch (error) {
             payResultEl.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
-            btnPay.disabled = false;
+            btnConfirmPay.disabled = false;
         }
-    });
+    })
 }
 
 // Chạy 2 hàm khi trang đã load html xong
 document.addEventListener('DOMContentLoaded', () => {
     loadCheckoutData();
-    bindPayButton();
+    bindBookingFlow();
 });
