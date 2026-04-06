@@ -19,8 +19,8 @@ def create_app():
         static_folder=STATIC_DIR,
         static_url_path=''
     )
-    app.secret_key = 'your_super_secret_unpredictable_key_here'
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event2'
+    app.secret_key = 'mixi_gaming'
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event3'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JWT_SECRET_KEY'] = 'event_ticketing_super_secret'
 
