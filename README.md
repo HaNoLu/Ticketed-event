@@ -51,4 +51,4 @@ Hệ thống được phát triển với các thành phần chính:
 - Backend API sử dụng Flask
 - Frontend sử dụng HTML/CSS/JavaScript và Bootstrap
 - Database MySQL để lưu trữ dữ liệu
-- Sử dụng các sơ đồ C4 và tài liệu ADR để mô tả kiến trúc
+- Sử dụng các sơ đồ C4 và tài liệu ADR để mô tả kiến trúc.
