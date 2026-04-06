@@ -14,9 +14,7 @@
 <nav class="navbar navbar-expand-lg tickethub-header">
     <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
         <a class="navbar-brand tickethub-logo" href="/">ticketHub <span style="font-size: 14px; font-weight: 400; color: #ffeb3b;">| ADMIN</span></a>
-
-        <div class="d-flex align-items-center" id="headerAuthAreaAdmin">
-        </div>
+        <div class="d-flex align-items-center" id="headerAuthAreaAdmin"></div>
     </div>
 </nav>
 
@@ -30,76 +28,95 @@
     </div>
 
     <div class="admin-main-content">
-        <h3 class="fw-bold mb-4 text-dark">Tổng Quan Hệ Thống</h3>
+        <h3 class="fw-bold mb-4 text-dark">Đài Chỉ Huy - Tổng Quan</h3>
 
         <div class="row mb-4">
             <div class="col-md-3 mb-3">
-                <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
+                <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100 border-start border-success border-4">
                     <div>
                         <h6 class="text-muted mb-1" style="font-size: 13px;">TỔNG DOANH THU</h6>
-                        <h4 class="fw-bold text-dark mb-0">125.5Tr</h4>
+                        <h4 class="fw-bold text-dark mb-0" id="admin-total-revenue">0đ</h4>
                     </div>
-                    <i class="fas fa-wallet stat-icon"></i>
+                    <i class="fas fa-wallet stat-icon text-success"></i>
                 </div>
             </div>
             <div class="col-md-3 mb-3">
-                <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
+                <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100 border-start border-danger border-4">
+                    <div>
+                        <h6 class="text-muted mb-1" style="font-size: 13px;">CHỜ ĐỐI SOÁT (NỢ)</h6>
+                        <h4 class="fw-bold text-danger mb-0" id="admin-payout-pending">0đ</h4>
+                    </div>
+                    <i class="fas fa-file-invoice-dollar stat-icon text-danger"></i>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100 border-start border-warning border-4">
                     <div>
                         <h6 class="text-muted mb-1" style="font-size: 13px;">SỰ KIỆN CHỜ DUYỆT</h6>
-                        <h4 class="fw-bold text-dark mb-0">12</h4>
+                        <h4 class="fw-bold text-dark mb-0" id="admin-pending-events">0</h4>
                     </div>
                     <i class="fas fa-clipboard-check stat-icon text-warning"></i>
                 </div>
             </div>
             <div class="col-md-3 mb-3">
-                <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
+                <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100 border-start border-primary border-4">
                     <div>
-                        <h6 class="text-muted mb-1" style="font-size: 13px;">NGƯỜI DÙNG MỚI</h6>
-                        <h4 class="fw-bold text-dark mb-0">340</h4>
+                        <h6 class="text-muted mb-1" style="font-size: 13px;">TỔNG NGƯỜI DÙNG</h6>
+                        <h4 class="fw-bold text-dark mb-0" id="admin-total-users">0</h4>
                     </div>
                     <i class="fas fa-users stat-icon text-primary"></i>
                 </div>
             </div>
-            <div class="col-md-3 mb-3">
-                <div class="card admin-card p-3 d-flex flex-row align-items-center justify-content-between h-100">
-                    <div>
-                        <h6 class="text-muted mb-1" style="font-size: 13px;">VÉ ĐÃ BÁN (THÁNG)</h6>
-                        <h4 class="fw-bold text-dark mb-0">1,250</h4>
-                    </div>
-                    <i class="fas fa-ticket-alt stat-icon text-danger"></i>
-                </div>
-            </div>
         </div>
 
-        <div class="card admin-card p-4">
-            <h5 class="fw-bold mb-3">Yêu cầu tạo sự kiện mới nhất</h5>
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
-                <tr>
-                    <th>Tên Sự Kiện</th>
-                    <th>Ban Tổ Chức</th>
-                    <th>Thời Gian</th>
-                    <th>Trạng Thái</th>
-                    <th>Hành Động</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td class="fw-bold">EDM Festival 2026</td>
-                    <td>SpaceSpeakers</td>
-                    <td>31/12/2026</td>
-                    <td><span class="badge bg-warning text-dark">Pending</span></td>
-                    <td><button class="btn btn-outline-success btn-sm">Xem chi tiết</button></td>
-                </tr>
-                <tr>
-                    <td class="fw-bold">Khóa Học AI & Data</td>
-                    <td>Đại học Mở HCM</td>
-                    <td>15/06/2026</td>
-                    <td><span class="badge bg-warning text-dark">Pending</span></td>
-                    <td><button class="btn btn-outline-success btn-sm">Xem chi tiết</button></td>
-                </tr>
-                </tbody>
-            </table>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card admin-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Hồ sơ chờ phê duyệt</h5>
+                        <a href="/approve-events" class="text-decoration-none text-primary" style="font-size: 13px;">Xem tất cả <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Tên Sự Kiện</th>
+                            <th>Ban Tổ Chức</th>
+                            <th>Trạng Thái</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="admin-pending-events-body">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">Đang tải...</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card admin-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Yêu cầu chốt đối soát</h5>
+                        <a href="/revenue-report" class="text-decoration-none text-success" style="font-size: 13px;">Xem chi tiết <i class="fas fa-chevron-right"></i></a>
+                    </div>
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Sự kiện</th>
+                            <th>Ban Tổ Chức</th>
+                            <th>Tiền cần trả</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="admin-payout-body">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">Đang tải...</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
         <div class="text-center text-muted mt-5 pt-3 border-top" style="font-size: 13px;">
@@ -110,5 +127,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/main.js"></script>
+<script src="/js/admin_dashboard.js"></script>
 </body>
 </html>

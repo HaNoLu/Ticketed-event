@@ -2,46 +2,67 @@ from models import db, Order, Event, User, Ticket, EventStatusEnum, OrderStatusE
 from sqlalchemy.sql import func
 from sqlalchemy import desc
 
+
 def get_dashboard_stats():
     try:
-        # 1. Total revenue
-        total_revenue = db.session.query(func.sum(Order.total_amount)).filter(Order.status == OrderStatusEnum.PAID).scalar() or 0
+        #paid
+        total_revenue = db.session.query(func.sum(Order.total_amount)).filter(
+            Order.status == OrderStatusEnum.PAID).scalar() or 0
+        total_revenue = float(total_revenue)
 
-        # 2. Pending events
-        pending_events_count = Event.query.filter_by(status=EventStatusEnum.PENDING).count()
-
-        # 3. Total users
+        # tổng user (user +org)
         total_users = User.query.filter(User.type != 'admin').count()
 
-        # 4. Tickets sold
-        tickets_sold = Ticket.query.join(Order).filter(Order.status == OrderStatusEnum.PAID).count()
+        #top 5 sk chờ duyệt
+        pending_events_query = Event.query.filter_by(status=EventStatusEnum.PENDING).order_by(desc(Event.id))
+        pending_events_count = pending_events_query.count()
+        recent_pending = pending_events_query.limit(5).all()
 
-        # 5. Latest events
-        latest_events = Event.query.options(db.joinedload(Event.organizer)).order_by(desc(Event.id)).limit(5).all()
-        events_data = []
-        for e in latest_events:
-            events_data.append({
+        pending_events_list = []
+        for e in recent_pending:
+            pending_events_list.append({
                 "id": e.id,
                 "title": e.title,
-                "organizer_name": e.organizer.company_name if e.organizer else "Không xác định",
-                "start_time": e.start_time.strftime("%d/%m/%Y"),
-                "status": e.status.name
+                "organizer_name": e.organizer.company_name if e.organizer else "N/A",
+                "start_time": e.start_time.strftime("%d/%m/%Y")
             })
 
+        # đối soát
+        unpaid_events = Event.query.filter_by(is_payout_completed=False).all()
+        payout_pending = 0
+        pending_payout_list = []
+
+        for evt in unpaid_events:
+            e_rev = db.session.query(func.sum(Order.total_amount)).filter(Order.event_id == evt.id,
+                                                                          Order.status == OrderStatusEnum.PAID).scalar() or 0
+            e_rev = float(e_rev)
+            if e_rev > 0:
+                net = e_rev * 0.9  #btc nhận 0.9
+                payout_pending += net
+                pending_payout_list.append({
+                    "id": evt.id,
+                    "title": evt.title,
+                    "organizer_name": evt.organizer.company_name if evt.organizer else "N/A",
+                    "net_revenue": net
+                })
+
+        # Sắp xếp danh sách nợ từ cao xuống thấp, lấy 5 thằng đầu
+        pending_payout_list = sorted(pending_payout_list, key=lambda x: x['net_revenue'], reverse=True)[:5]
+
+        # Đóng gói dữ liệu trả về
         data = {
-            "total_revenue": float(total_revenue),
-            "pending_events": pending_events_count,
+            "total_revenue": total_revenue,
             "total_users": total_users,
-            "tickets_sold": tickets_sold,
-            "latest_events": events_data
+            "pending_events_count": pending_events_count,
+            "payout_pending": payout_pending,
+            "pending_events_list": pending_events_list,
+            "pending_payout_list": pending_payout_list
         }
 
         return {"status": "success", "data": data}, 200
 
     except Exception as e:
         return {"status": "error", "message": str(e)}, 500
-
-
 def get_revenue_report_data():
     try:
 
