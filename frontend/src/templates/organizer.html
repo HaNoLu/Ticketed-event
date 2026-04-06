@@ -139,14 +139,18 @@
                         {% for evt in events %}
                         <tr>
                             <td><strong>{{ evt.title }}</strong></td>
-                            <td>{{ evt.start_time }}</td>
+                            <td>{{ evt.start_time_display or evt.start_time }}</td>
                             <td>
+                                {% if evt.is_finished %}
+                                <span class="badge bg-secondary">Đã kết thúc</span>
+                                {% else %}
                                 <span class="badge
                                 {{ 'bg-success' if evt.status == 'PUBLISHED'
                                 else 'bg-danger' if evt.status == 'CANCELLED'
                                 else 'bg-warning text-dark' }}">
-                                    {{ evt.status }}
+                                    {{ evt.display_status or evt.status }}
                                 </span>
+                                {% endif %}
                             </td>
                             <td>
                                 <a href="{{ url_for('organizer.organizer_events') }}" class="btn btn-sm btn-light">

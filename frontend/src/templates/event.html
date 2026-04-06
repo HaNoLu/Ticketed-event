@@ -19,9 +19,15 @@
                 {% for evt in events %}
                 <tr>
                     <td class="fw-bold">{{ evt.title }}</td>
-                    <td>{{ evt.start_time }}</td>
+                    <td>{{ evt.start_time_display or evt.start_time }}</td>
                     <td>{{ evt.location }}</td>
-                    <td><span class="badge {{ 'bg-success' if evt.status == 'PUBLISHED' else 'bg-danger' if evt.status == 'CANCELLED' else 'bg-warning text-dark' }}">{{ evt.status }}</span></td>
+                    <td>
+                        {% if evt.is_finished %}
+                        <span class="badge bg-secondary">Đã kết thúc</span>
+                        {% else %}
+                        <span class="badge {{ 'bg-success' if evt.status == 'PUBLISHED' else 'bg-danger' if evt.status == 'CANCELLED' else 'bg-warning text-dark' }}">{{ evt.display_status or evt.status }}</span>
+                        {% endif %}
+                    </td>
                     <td>
                         <div class="d-flex gap-1">
                             {% if evt.status == 'PUBLISHED' %}

@@ -6,6 +6,8 @@ import cloudinary.uploader
 import cloudinary.api
 from sqlalchemy.orm import joinedload
 
+#from backend.src.rabbitmq import publish_email_job
+
 cloudinary.config(
     cloud_name="dmhnfoc9i",
     api_key="968937366668172",
@@ -23,12 +25,18 @@ def upload_avatar_to_cloudinary(file):
         return "https://default-avatar.com/user.png"  # Lỗi thì cho xài avatar mặc định
 
 
-from models import db, Event, TicketType, Seat, Ticket, Order, EventStatusEnum, SeatStatusEnum, OrderStatusEnum
+from models import db, Event, TicketType, Seat, Ticket, Order, EventStatusEnum, SeatStatusEnum, OrderStatusEnum, User, Customer
 from datetime import datetime, timedelta
 
 
 class BookingController:
     @staticmethod
+    def _ensure_customer(user_id):
+        customer = Customer.query.get(user_id)
+        if not customer:
+            return None, ({"status": "error", "message": "Tài khoản hiện tại không phải customer hợp lệ hoặc chưa tồn tại trong bảng customer"}, 400)
+        return customer, None
+
     def _generate_unique_ticket_code(event_id, seat_name):
         # Lặp đến khi ra mã chưa tồn tại trong DB
         while True:
@@ -58,7 +66,7 @@ class BookingController:
                 "order_id": order.id,
                 "customer_id": order.customer_id,
                 "total_amount": float(order.total_amount),
-                "status": order.status,
+                "status": order.status.name,
                 "created_at": order.created_at.isoformat(),
                 "seats": [],
             }
@@ -67,13 +75,17 @@ class BookingController:
 
             seats = Seat.query.filter(Seat.id.in_(seat_ids)).all()
             seat_map = {s.id: s for s in seats}
+
+            ticket_type_ids = [s.ticket_type_id for s in seats]
+            ticket_type_map = {tt.id: tt for tt in ticket_type_ids}
             for t in ticket_list:
-                s = seat_map[t.seat_id]
+                s = seat_map.get[t.seat_id]
+                tt = ticket_type_map.get(s.ticket_type_id)
                 data["seats"].append({
                     "seat_id": s.id,
                     "seat_name": s.seat_name,
-                    "ticket_type_name": t.name,
-                    "price": float(s.price),
+                    "ticket_type_name": tt.name,
+                    "price": float(tt.price),
                     "ticket_id": t.id
                 })
 
@@ -82,7 +94,7 @@ class BookingController:
             return {"status": "error", "message": str(e)}
 
     @staticmethod
-    def create_ticket(user_id, seat_ids, order_id):
+    def pay_booking(user_id, seat_ids, order_id):
         try:
             if not seat_ids or not isinstance(seat_ids, list):
                 return {"status": "error", "message": "Danh sách ghế không hợp lệ"}, 400
@@ -103,16 +115,31 @@ class BookingController:
                 return {"status": "error", "message": "Dữ liệu ghế không khớp"}, 400
 
             now = datetime.now()
+
+            for seat in seats:
+                if seat.status != SeatStatusEnum.LOCKED:
+                    db.session.rollback()
+                    return {
+                        "status": "error",
+                        "message": f"Ghế {seat.seat_name} không còn được giữ chỗ (không ở trạng thái LOCKED)."
+                    }, 400
+
+                if seat.locked_until is None or seat.locked_until < now:
+                    db.session.rollback()
+                    return {
+                        "status": "error",
+                        "message": f"Ghế {seat.seat_name} đã hết thời gian giữ chỗ. Vui lòng đặt lại!"
+                    }, 400
+
+            order.status = OrderStatusEnum.PAID
+            order.updated_at = datetime.utcnow()
+
             tickets = []
             for seat in seats:
-                if seat.status != SeatStatusEnum.LOCKED or (seat.locked_until and seat.locked_until > now):
-                    db.session.rollback()
-                    return {"status": "error",
-                            "message": f"Ghế {seat.seat_name} đã hết thời gian giữ chỗ. Vui lòng đặt lại!"}, 400
                 seat.status = SeatStatusEnum.SOLD
                 seat.locked_until = None
 
-                ticket_code = CustomerController._generate_unique_ticket_code(order.event_id, seat.seat_name)
+                ticket_code = BookingController._generate_unique_ticket_code(order.event_id, seat.seat_name)
 
                 new_ticket = Ticket(
                     order_id=order.id,
@@ -128,15 +155,17 @@ class BookingController:
                     "ticket_code": ticket_code
                 })
 
-            order.status = OrderStatusEnum.PAID
             db.session.commit()
+            customer = User.query.get(user_id)
+            event = Event.query.get(order.event_id)
 
-            return {"status": "success",
-                    "data": {
-                        "order_id": order.id,
-                        "order_status": order.status.name,
-                        "tickets": tickets
-                    }}, 201
+            data = {
+                "order_id": order.id,
+                "total_amount": float(order.total_amount),
+                "order_status": order.status.name,
+                "tickets": tickets,
+            }
+            return {"status": "success", "data": data}, 200
 
         except Exception as e:
             db.session.rollback()
@@ -145,8 +174,15 @@ class BookingController:
     @staticmethod
     def create_booking(user_id, event_id, seat_ids):
         try:
+            customer, error = BookingController._ensure_customer(user_id)
+            if error:
+                return error
+
             if not seat_ids or not isinstance(seat_ids, list):
                 return {"status": "error", "message": "Danh sách ghế không hợp lệ"}, 400
+
+            if not event_id:
+                return {"status": "error", "message": "Thiếu ID sự kiện"}, 400
 
             seats = Seat.query.filter(Seat.event_id == event_id, Seat.id.in_(seat_ids)).with_for_update().all()
 
@@ -165,11 +201,11 @@ class BookingController:
             ticket_types = TicketType.query.filter(TicketType.id.in_(ticket_type_ids)).all()
             tt_map = {tt.id: tt for tt in ticket_types}
 
-            lock_time = now + timedelta(minutes=10)
+            lock_time = now + timedelta(minutes=5)
             total_amount = 0
             seat_data = []
             for seat in seats:
-                tt = tt_map[seat.ticket_type_id]
+                tt = tt_map.get(seat.ticket_type_id)
                 total_amount += float(tt.price)
 
                 seat.locked_until = lock_time
@@ -183,7 +219,7 @@ class BookingController:
 
             new_order = Order(
                 event_id=event_id,
-                customer_id=user_id,
+                customer_id=customer.id,
                 total_amount=total_amount,
                 status=OrderStatusEnum.PENDING
             )
@@ -194,7 +230,7 @@ class BookingController:
             data = {
                 "order_id": new_order.id,
                 "event_id": event_id,
-                "order_status": new_order.status,
+                "order_status": new_order.status.name,
                 "total_amount": total_amount,
                 "seats": seat_data,
             }
@@ -231,6 +267,7 @@ class CustomerController:
                         "event_id": order.event.id,
                         "title": order.event.title,
                         "location": order.event.location,
+                        "category": order.event.category
                     },
                     "tickets": []
                 }
@@ -262,6 +299,10 @@ class EventController:
         seat_list = []
 
         for seat in event.seats:
+            if (seat.locked_until and seat.locked_until < datetime.now()):
+                seat.status = SeatStatusEnum.AVAILABLE
+                seat.locked_until = None
+                db.session.commit()
             tt = ticket_type_map.get(seat.ticket_type_id)
             seat_list.append({
                 "seat_id": seat.id,
@@ -283,7 +324,7 @@ class EventController:
             query = Event.query.filter(Event.status == EventStatusEnum.PUBLISHED).order_by(Event.start_time.asc())
             events = query.limit(limit).all()
             if not events:
-                return {"status":"success", "message":"Không tìm thấy sự kiện", "data": []}, 200
+                return {"status": "success", "message": "Không tìm thấy sự kiện", "data": []}, 200
             events_data = []
             for event in events:
                 min_price = 0
@@ -324,7 +365,8 @@ class EventController:
                     "id": event.id,
                     "title": event.title,
                     "thumbnail": event.thumbnail,
-                    "location": event.location
+                    "location": event.location,
+                    "category": event.category.name
                 })
 
             return {"data": result}, 200
@@ -364,6 +406,7 @@ class EventController:
                 "location": event.location,
                 "start_time": event.start_time.isoformat(),
                 "status": event.status.name,
+                "category": event.category.name,
                 "ticket_types": tickets,
                 "organizer": organizer
             }
@@ -375,6 +418,14 @@ class EventController:
 
 class OrganizerController:
     @staticmethod
+    def _format_event_time(event_time):
+        return event_time.strftime('%d/%m/%Y %H:%M') if event_time else None
+
+    @staticmethod
+    def _is_event_finished(event):
+        return bool(event.start_time and event.start_time < datetime.now())
+
+    @staticmethod
     def get_my_events(organizer_id):
         try:
             events = Event.query.filter(
@@ -382,13 +433,17 @@ class OrganizerController:
             ).all()
             result = []
             for event in events:
+                finished = OrganizerController._is_event_finished(event)
                 result.append({
                     "id": event.id,
                     "title": event.title,
                     "thumbnail": event.thumbnail,
                     "location": event.location,
                     "start_time": event.start_time.isoformat() if event.start_time else None,
+                    "start_time_display": OrganizerController._format_event_time(event.start_time),
                     "status": event.status.name if hasattr(event, 'status') and event.status else None,
+                    "display_status": "Đã kết thúc" if finished else (event.status.name if hasattr(event, 'status') and event.status else None),
+                    "is_finished": finished,
                     "category": event.category.name if hasattr(event, 'category') and event.category else 'MUSIC'
                 })
             return {"data": result}, 200
@@ -466,6 +521,8 @@ class OrganizerController:
                     "total_quantity": tt.total_quantity
                 })
 
+            finished = OrganizerController._is_event_finished(event)
+
             data = {
                 "id": event.id,
                 "title": event.title,
@@ -473,7 +530,10 @@ class OrganizerController:
                 "description": event.description,
                 "location": event.location,
                 "start_time": event.start_time.isoformat() if event.start_time else None,
+                "start_time_display": OrganizerController._format_event_time(event.start_time),
                 "status": event.status.name if hasattr(event, 'status') and event.status else None,
+                "display_status": "Đã kết thúc" if finished else (event.status.name if hasattr(event, 'status') and event.status else None),
+                "is_finished": finished,
                 "category": event.category.name if hasattr(event, 'category') and event.category else 'MUSIC',
                 "ticket_types": ticket_types
             }
@@ -557,7 +617,6 @@ class OrganizerController:
                 db.session.add(ticket_type)
                 db.session.flush()  # Để lấy ticket_type.id
 
-                # Tên ghế: Hạng vé + Số (VD: VIP-1, VVIP-1)
                 for i in range(1, quantity + 1):
                     seat = Seat(
                         event_id=event.id,
@@ -580,7 +639,6 @@ class OrganizerController:
             if not event:
                 return {"status": "error", "message": "Không tìm thấy sự kiện"}, 404
 
-            # Xóa các liên kết Ticket và Order của Guest
             from models import Ticket, Seat, TicketType, Order
             seats = Seat.query.filter_by(event_id=event.id).all()
             seat_ids = [s.id for s in seats]
@@ -734,8 +792,9 @@ class OrganizerController:
 
             total_revenue = sum(float(o.total_amount) for o in orders)
 
+            paid_orders = [o for o in orders if float(o.total_amount) > 0]
             tickets_sold = Ticket.query.join(Order).filter(
-                Order.id.in_([o.id for o in orders])
+                Order.id.in_([o.id for o in paid_orders])
             ).count()
 
             platform_fee = total_revenue * 0.1

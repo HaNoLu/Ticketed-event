@@ -14,9 +14,7 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-@organizer_bp.route('/home')
-def index():
-    return render_template("index.html")
+
 
 @organizer_bp.route('/organizer')
 @login_required

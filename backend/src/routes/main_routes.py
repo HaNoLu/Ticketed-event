@@ -18,3 +18,14 @@ def register():
 @main_bp.route('/profile')
 def profile():
     return render_template('profile.html')
+
+@main_bp.route("/event-detail")
+def event_detail():
+    return render_template("event_detail.html")
+
+@main_bp.route("/booking-detail")
+def booking_detail():
+    return render_template("booking_detail.html")
+@main_bp.route("/tickets")
+def tickets():
+    return render_template("tickets.html")

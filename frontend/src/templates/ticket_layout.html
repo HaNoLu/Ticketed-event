@@ -1,4 +1,16 @@
-<h3 class="fw-bold mb-4" style="color: var(--navy);">Cấu hình Vé & Sơ đồ {% if event %}(Sự kiện: {{ event.title }}){% endif %}</h3>
+<h3 class="fw-bold mb-3" style="color: var(--navy);">Cấu hình Vé & Sơ đồ {% if event %}(Sự kiện: {{ event.title }}){% endif %}</h3>
+
+{% if event %}
+<div class="alert {% if event.is_finished %}alert-secondary{% else %}alert-info{% endif %} py-2 mb-4">
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+        <span><strong>Ngày giờ:</strong> {{ event.start_time_display or event.start_time }}</span>
+        <span><strong>Trạng thái:</strong> {{ event.display_status or event.status }}</span>
+        {% if event.is_finished %}
+        <span class="badge bg-dark">Sự kiện đã kết thúc</span>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
 
 <div class="row g-4">
     <div class="col-lg-4">
@@ -7,7 +19,9 @@
             <h6 class="fw-bold">Hạng vé hiện tại:</h6>
             <ul class="list-group list-group-flush mb-4" id="ticket-type-list">
                 {% for tt in event.ticket_types %}
-                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0 ticket-type-item"
+                    style="cursor: pointer;"
+                    onclick="showTicketTypeInfo('{{ tt.name|e }}', '{{ '{:,.0f}'.format(tt.price) }}', '{{ tt.total_quantity }}')">
                     <div><strong>{{ tt.name }}</strong><br><small class="text-muted">{{ '{:,.0f}'.format(tt.price) }} VNĐ</small></div>
                     <span class="badge bg-primary rounded-pill me-2">{{ tt.total_quantity }} vé</span>
                 </li>
@@ -20,11 +34,6 @@
                 <form action="{{ url_for('organizer.generate_default_tickets', event_id=event.id) }}" method="POST">
                     <button type="submit" class="btn btn-primary w-100 mb-2" onclick="return confirm('Hành động này sẽ xóa cấu hình hiện tại và tạo sơ đồ 100 ghế TIÊU CHUẨN (Khách mời, VVIP, VIP, Member). Bạn chắc chắn chứ?')">
                         <i class="bi bi-magic me-2"></i>Thiết lập sơ đồ mặc định
-                    </button>
-                </form>
-                <form action="{{ url_for('organizer.simulate_sales', event_id=event.id) }}" method="POST">
-                    <button type="submit" class="btn btn-warning w-100 mb-2">
-                        <i class="bi bi-cart-check me-2"></i>Bán sạch vé trống (Để Test)
                     </button>
                 </form>
                 <form action="{{ url_for('organizer.reset_tickets', event_id=event.id) }}" method="POST">
@@ -42,7 +51,10 @@
                     <img src="{{ evt.thumbnail }}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.src='https://placehold.co/50x50?text=Event'">
                     <div class="overflow-hidden">
                         <div class="fw-bold text-truncate">{{ evt.title }}</div>
-                        <small class="text-muted"><i class="bi bi-calendar-event me-1"></i> {{ evt.start_time[:10] }}</small>
+                        <small class="text-muted d-block"><i class="bi bi-calendar-event me-1"></i> {{ evt.start_time_display or evt.start_time[:10] }}</small>
+                        {% if evt.is_finished %}
+                        <span class="badge bg-secondary mt-1">Đã kết thúc</span>
+                        {% endif %}
                     </div>
                 </a>
                 {% else %}
@@ -70,6 +82,16 @@
             
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
+                    const eventTitle = {{ event.title|tojson }};
+                    const eventTime = {{ (event.start_time_display or event.start_time)|tojson }};
+                    const eventStatus = {{ (event.display_status or event.status)|tojson }};
+                    const eventFinished = {{ 'true' if event.is_finished else 'false' }};
+
+                    window.showTicketTypeInfo = function(name, price, quantity) {
+                        const info = `Sự kiện: ${eventTitle}\nNgày giờ: ${eventTime}\nTrạng thái sự kiện: ${eventFinished ? 'Đã kết thúc' : eventStatus}\nHạng vé: ${name}\nGiá: ${price} VNĐ\nSố lượng: ${quantity} vé`;
+                        alert(info);
+                    };
+
                     const rowLabels = {
                         "A": "A - KHÁCH MỜI",
                         "B": "B - VVIP",
@@ -134,7 +156,7 @@
                                             seatDiv.innerText = seat.seat_name;
                                             
                                             seatDiv.onclick = function() {
-                                                let info = `Ghế: ${seat.seat_name}\nTrạng thái: ${seat.status}`;
+                                                let info = `Sự kiện: ${eventTitle}\nNgày giờ: ${eventTime}\nTrạng thái sự kiện: ${eventFinished ? 'Đã kết thúc' : eventStatus}\nGhế: ${seat.seat_name}\nTrạng thái ghế: ${seat.status}`;
                                                 if (seat.ticket_code) {
                                                     info += `\nMã vé: ${seat.ticket_code}`;
                                                     info += `\nCheck-in: ${seat.is_checked_in ? 'ĐÃ ĐẾN' : 'CHƯA ĐẾN'}`;
