@@ -20,7 +20,7 @@ def create_app():
         static_url_path=''
     )
     app.secret_key = 'your_super_secret_unpredictable_key_here'
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:Admin%40123@localhost/event'
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event2'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JWT_SECRET_KEY'] = 'event_ticketing_super_secret'
 

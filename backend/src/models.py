@@ -120,7 +120,7 @@ class Event(db.Model):
     category = Column(SAEnum(EventCategoryEnum), default=EventCategoryEnum.MUSIC)
 
     status = Column(SAEnum(EventStatusEnum), default=EventStatusEnum.PENDING)
-
+    is_payout_completed = Column(Boolean, default=False)
     ticket_types = db.relationship('TicketType', backref='event', lazy=True)
     seats = db.relationship('Seat', backref='event', lazy=True)
 
