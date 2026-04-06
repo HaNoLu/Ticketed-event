@@ -43,7 +43,7 @@ async function loadusers() {
     tablebody.innerHTML = '<tr><td colspan="5" class="text-center p-5"><div class="spinner-border text-success"></div></td></tr>';
 
     try {
-        const response = await fetch('/api/v1/admin/users');
+        const response = await apiFetch('/api/v1/admin/users');
         const result = await response.json();
         if (response.ok) {
             globalusers = result.data;
@@ -73,9 +73,9 @@ function renderusertable() {
     });
 
     if (filteredusers.length === 0) {
-         tablebody.innerHTML = '<tr><td colspan="5" class="text-center p-5 text-muted">Không tìm thấy người dùng.</td></tr>';
-         renderpagination(0);
-         return;
+        tablebody.innerHTML = '<tr><td colspan="5" class="text-center p-5 text-muted">Không tìm thấy người dùng.</td></tr>';
+        renderpagination(0);
+        return;
     }
 
     const totalpages = Math.ceil(filteredusers.length / itemsperpage);
@@ -165,14 +165,14 @@ function renderpagination(totalpages) {
 
 window.changepage = function(page, event) {
     event.preventDefault();
-    if(page < 1 || page > Math.ceil(globalusers.length / itemsperpage)) return;
+    if (page < 1 || page > Math.ceil(globalusers.length / itemsperpage)) return;
     currentpage = page;
     renderusertable();
 }
 
 function opendetailmodal(userid) {
     const u = globalusers.find(x => x.id == userid);
-    if(!u) return;
+    if (!u) return;
     document.getElementById('detailAvatar').src = u.avatar;
     document.getElementById('detailName').innerText = u.name;
     document.getElementById('detailRole').innerText = u.role.toUpperCase();
@@ -187,11 +187,11 @@ function opendetailmodal(userid) {
 }
 
 async function toggleuserstatus(userid) {
-    if(!confirm("Bạn có chắc chắn muốn thay đổi trạng thái tài khoản này?")) return;
+    if (!confirm("Bạn có chắc chắn muốn thay đổi trạng thái tài khoản này?")) return;
     try {
-        const response = await fetch(`/api/v1/admin/users/${userid}/status`, { method: 'PUT' });
+        const response = await apiFetch(`/api/v1/admin/users/${userid}/status`, { method: 'PUT' });
         const result = await response.json();
-        if(response.ok) {
+        if (response.ok) {
             alert(result.message);
             loadusers();
         } else alert("Lỗi: " + result.message);
@@ -199,11 +199,11 @@ async function toggleuserstatus(userid) {
 }
 
 async function deleteuser(userid) {
-    if(!confirm("Bạn có chắc chắn muốn XÓA VĨNH VIỄN người dùng này không? Hành động này không thể hoàn tác!")) return;
+    if (!confirm("Bạn có chắc chắn muốn XÓA VĨNH VIỄN người dùng này không? Hành động này không thể hoàn tác!")) return;
     try {
-        const response = await fetch(`/api/v1/admin/users/${userid}`, { method: 'DELETE' });
+        const response = await apiFetch(`/api/v1/admin/users/${userid}`, { method: 'DELETE' });
         const result = await response.json();
-        if(response.ok) {
+        if (response.ok) {
             alert(result.message);
             loadusers();
         } else {
@@ -220,47 +220,53 @@ function openchangerolemodal(userid) {
 async function submitchangerole() {
     const userid = document.getElementById('changeRoleUserId').value;
     const newrole = document.getElementById('newRoleSelect').value;
-    if(!confirm("Xác nhận đổi quyền người dùng này?")) return;
+    if (!confirm("Xác nhận đổi quyền người dùng này?")) return;
 
     try {
-        const response = await fetch(`/api/v1/admin/users/${userid}/role`, {
+        const response = await apiFetch(`/api/v1/admin/users/${userid}/role`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ role: newrole })
         });
         const result = await response.json();
-        if(response.ok) {
+        if (response.ok) {
             alert(result.message);
             bootstrap.Modal.getInstance(document.getElementById('changeRoleModal')).hide();
             loadusers();
         } else alert("Lỗi: " + result.message);
     } catch (e) { console.error(e); }
 }
-
+//error?
 async function addnewuser() {
-    const data = {
-        name: document.getElementById('addName').value,
-        username: document.getElementById('addUsername').value,
-        email: document.getElementById('addEmail').value,
-        phone: document.getElementById('addPhone').value,
-        password: document.getElementById('addPassword').value,
-        dob: document.getElementById('addDob').value,
-        role: document.getElementById('addRole').value,
-        avatar: document.getElementById('addAvatar').value
-    };
+    const formData = new FormData();
+    formData.append('name', document.getElementById('addName').value);
+    formData.append('username', document.getElementById('addUsername').value);
+    formData.append('email', document.getElementById('addEmail').value);
+    formData.append('phone', document.getElementById('addPhone').value);
+    formData.append('password', document.getElementById('addPassword').value);
+    formData.append('dob', document.getElementById('addDob').value);
+    formData.append('role', document.getElementById('addRole').value);
+
+    const fileInput = document.getElementById('addAvatar');
+    if (fileInput.files.length > 0) {
+        formData.append('avatar', fileInput.files[0]);
+    }
 
     try {
-        const response = await fetch('/api/v1/admin/users', {
+        const response = await apiFetch('/api/v1/admin/users', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
+            body: formData
         });
         const result = await response.json();
-        if(response.ok) {
+        if (response.ok) {
             alert(result.message);
             bootstrap.Modal.getInstance(document.getElementById('addUserModal')).hide();
             document.getElementById('addUserForm').reset();
             loadusers();
-        } else alert("Lỗi: " + result.message);
-    } catch (e) { console.error(e); }
+        } else {
+            alert("Lỗi: " + result.message);
+        }
+    } catch (e) {
+        console.error(e);
+    }
 }

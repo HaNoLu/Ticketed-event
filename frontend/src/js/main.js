@@ -1,3 +1,20 @@
+// Hàm fetch có đính kèm token xác thực, dùng chung cho toàn bộ các trang admin/organizer
+function apiFetch(url, options = {}) {
+    const token = localStorage.getItem('ticketHubToken');
+    const headers = options.headers || {};
+
+    // Chỉ set Authorization nếu có token
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    // Không set Content-Type nếu body là FormData (để browser tự set boundary)
+    return fetch(url, {
+        ...options,
+        headers: headers
+    });
+}
+
 document.addEventListener("DOMContentLoaded", function() {
 
     // xử lý đăng nhập
@@ -136,7 +153,6 @@ document.addEventListener("DOMContentLoaded", function() {
     const token = localStorage.getItem('ticketHubToken');
     const userDataStr = localStorage.getItem('ticketHubUser');
 
-    // lấy id vùng chứa header
     const headerAuthArea = document.getElementById('headerAuthArea');
     const headerAdminArea = document.getElementById('headerAuthAreaAdmin');
 
@@ -145,7 +161,6 @@ document.addEventListener("DOMContentLoaded", function() {
         const isAdmin = user.role === 'admin';
         const greeting = isAdmin ? `admin ${user.name}` : user.name;
 
-        // chuỗi html để vẽ ra nút xin chào
         const htmlContent = `
             <div class="d-flex align-items-center">
                 <span class="me-3 fw-bold ${headerAdminArea ? 'text-white' : 'text-dark'}">Xin chào, ${greeting}!</span>

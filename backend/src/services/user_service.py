@@ -2,6 +2,7 @@ from models import db, User, Customer, Organizer, Admin
 from werkzeug.security import generate_password_hash
 from sqlalchemy import text
 import datetime
+from utils import upload_avatar_to_cloudinary
 
 
 def get_all_users():
@@ -11,7 +12,7 @@ def get_all_users():
         for u in users:
             user_list.append({
                 "id": u.id,
-                "id_str": f"#{u.id}",  # Đã sửa lại hiển thị đúng 100% ID thật từ DB
+                "id_str": f"#{u.id}",
                 "name": u.name,
                 "email": u.email,
                 "phone_number": u.phone_number or "Chưa cập nhật",
@@ -71,7 +72,7 @@ def change_user_role(user_id, new_role):
         return {"status": "error", "message": f"Lỗi đổi quyền: {str(e)}"}, 500
 
 
-def add_new_user_by_admin(data):
+def add_new_user_by_admin(data, avatar_file=None):
     try:
         if User.query.filter_by(email=data['email']).first():
             return {"status": "error", "message": "Email đã tồn tại!"}, 400
@@ -90,19 +91,23 @@ def add_new_user_by_admin(data):
 
         hashed_password = generate_password_hash(data['password'])
         dob_obj = datetime.datetime.strptime(data['dob'], '%Y-%m-%d')
-        avatar = data.get('avatar') or f"https://ui-avatars.com/api/?name={data['name']}&background=random"
+
+        if avatar_file:
+            avatar_url = upload_avatar_to_cloudinary(avatar_file)
+        else:
+            avatar_url = f"https://ui-avatars.com/api/?name={data['name']}&background=random"
 
         if role == 'organizer':
             new_user = Organizer(id=new_id, name=data['name'], email=data['email'], phone_number=data['phone'],
-                                 username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar,
+                                 username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url,
                                  status=True)
         elif role == 'admin':
             new_user = Admin(id=new_id, name=data['name'], email=data['email'], phone_number=data['phone'],
-                             username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar,
+                             username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url,
                              status=True)
         else:
             new_user = Customer(id=new_id, name=data['name'], email=data['email'], phone_number=data['phone'],
-                                username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar,
+                                username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url,
                                 status=True)
 
         db.session.add(new_user)
@@ -113,7 +118,6 @@ def add_new_user_by_admin(data):
         return {"status": "error", "message": f"Lỗi hệ thống: {str(e)}"}, 500
 
 
-# Hàm MỚI: Xóa người dùng
 def delete_user(user_id):
     try:
         user = User.query.get(user_id)
@@ -121,9 +125,7 @@ def delete_user(user_id):
             return {"status": "error", "message": "Không tìm thấy người dùng!"}, 404
 
         role = user.type
-        # Xóa ở bảng con trước
         db.session.execute(text(f"DELETE FROM {role} WHERE id = :id"), {"id": user_id})
-        # Xóa ở bảng cha sau
         db.session.execute(text("DELETE FROM user WHERE id = :id"), {"id": user_id})
 
         db.session.commit()

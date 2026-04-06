@@ -1,8 +1,6 @@
 from flask import Blueprint, render_template, jsonify, request
+from services import event_service, user_service, admin_service
 
-from services import event_service, user_service
-
-# bp cho html
 admin_bp = Blueprint('admin', __name__)
 
 
@@ -28,8 +26,6 @@ def revenue_report():
 
 admin_api_bp = Blueprint('admin_api', __name__, url_prefix='/api/v1/admin')
 
-from services import admin_service
-
 
 @admin_api_bp.route('/dashboard', methods=['GET'])
 def get_dashboard_stats():
@@ -54,7 +50,6 @@ def update_admin_event_status(event_id):
     return jsonify(result), status_code
 
 
-# ---user manager
 @admin_api_bp.route('/users', methods=['GET'])
 def get_admin_users():
     result, status_code = user_service.get_all_users()
@@ -62,11 +57,23 @@ def get_admin_users():
 
 
 @admin_api_bp.route('/users', methods=['POST'])
-def add_admin_user():
-    data = request.get_json()
-    if not all(k in data for k in ("name", "email", "username", "password", "role", "dob")):
+def create_admin_user():
+    data = {
+        'name': request.form.get('name'),
+        'email': request.form.get('email'),
+        'username': request.form.get('username'),
+        'phone': request.form.get('phone'),
+        'password': request.form.get('password'),
+        'role': request.form.get('role'),
+        'dob': request.form.get('dob')
+    }
+
+    avatar_file = request.files.get('avatar')
+
+    if not all(data[k] for k in ("name", "email", "username", "password", "role", "dob")):
         return jsonify({"status": "error", "message": "Vui lòng điền đủ thông tin"}), 400
-    result, status_code = user_service.add_new_user_by_admin(data)
+
+    result, status_code = user_service.add_new_user_by_admin(data, avatar_file)
     return jsonify(result), status_code
 
 
