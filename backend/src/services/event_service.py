@@ -1,7 +1,7 @@
 from models import db, Event, Organizer, EventStatusEnum
 from sqlalchemy import case
 
-
+#danh cho admin quan ly event
 def get_all_events_for_admin():
     try:
         #pending len dau

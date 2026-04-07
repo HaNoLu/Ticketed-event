@@ -5,10 +5,9 @@ document.addEventListener("DOMContentLoaded", function() {
 let barChartInstance = null;
 let pieChartInstance = null;
 
-// biến toàn cục cho phân trang
 let allEventsData = [];
 let currentPage = 1;
-const itemsPerPage = 5; // hiện đúng 5 dòng mỗi trang
+const itemsPerPage = 5;
 
 const formatCurrency = (amount) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
@@ -16,22 +15,32 @@ const formatCurrency = (amount) => {
 
 async function loadRevenueData() {
     try {
-        const response = await fetch('/api/v1/admin/revenue');
+        const response = await apiFetch('/api/v1/admin/revenue');
         const result = await response.json();
 
         if (response.ok && result.status === 'success') {
             const data = result.data;
 
-            // cập nhật thẻ tổng quan
+            // Đổ số liệu vào các thẻ doanh thu
             document.getElementById('totalRevenueEl').innerText = formatCurrency(data.summary.total_revenue);
             document.getElementById('profitEl').innerText = formatCurrency(data.summary.profit);
             document.getElementById('payoutPendingEl').innerText = formatCurrency(data.summary.payout_pending);
-            document.getElementById('ticketsSoldEl').innerText = data.summary.tickets_sold + " Vé";
 
-            // vẽ biểu đồ (đã nâng cấp giao diện)
+            // Đổ số liệu vào thẻ Cơ cấu vé
+            document.getElementById('report-total-tickets').innerText = data.summary.total_tickets;
+            document.getElementById('report-paid-tickets').innerText = data.summary.paid_tickets;
+            document.getElementById('report-guest-tickets').innerText = data.summary.guest_tickets;
+
+            // Tính toán tỷ lệ phần trăm thanh Progress Bar
+            const totalTix = data.summary.total_tickets || 1;
+            const paidPercent = (data.summary.paid_tickets / totalTix) * 100;
+            const guestPercent = (data.summary.guest_tickets / totalTix) * 100;
+
+            document.getElementById('ticket-progress-paid').style.width = `${paidPercent}%`;
+            document.getElementById('ticket-progress-guest').style.width = `${guestPercent}%`;
+
             renderCharts(data.charts);
 
-            // nạp dữ liệu vào mảng và render bảng
             allEventsData = data.details;
             currentPage = 1;
             renderTablePage(currentPage);
@@ -41,12 +50,10 @@ async function loadRevenueData() {
     }
 }
 
-// Logic vẽ biểu đồ đã được làm đẹp (Top 10, thu gọn trục X, Y)
 function renderCharts(chartsData) {
     if (barChartInstance) barChartInstance.destroy();
     const ctxBar = document.getElementById('barChart').getContext('2d');
 
-    // Cắt lấy đúng 10 sự kiện đầu tiên để biểu đồ không bị ép dẹp lép
     const topLabels = chartsData.bar.labels.slice(0, 10);
     const topData = chartsData.bar.data.slice(0, 10);
 
@@ -58,19 +65,19 @@ function renderCharts(chartsData) {
                 label: 'Doanh thu (VNĐ)',
                 data: topData,
                 backgroundColor: '#00b14f',
-                borderRadius: 6,        // Bo góc cột
-                barPercentage: 0.5      // Bóp cột thon lại
+                borderRadius: 6,
+                barPercentage: 0.5
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { display: false }, // Ẩn chú thích thừa
+                legend: { display: false },
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            return formatCurrency(context.raw); // Tooltip hiện tiền format chuẩn
+                            return formatCurrency(context.raw);
                         }
                     }
                 }
@@ -116,13 +123,12 @@ function renderCharts(chartsData) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { position: 'bottom' } // Kéo chú thích xuống dưới cho cân đối
+                legend: { position: 'bottom' }
             }
         }
     });
 }
 
-// logic render bảng
 function renderTablePage(page) {
     const tbody = document.getElementById('revenueTableBody');
     tbody.innerHTML = '';
@@ -133,12 +139,10 @@ function renderTablePage(page) {
         return;
     }
 
-    // cắt mảng dữ liệu từ vị trí bắt đầu đến vị trí kết thúc
     const startIndex = (page - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
     const paginatedItems = allEventsData.slice(startIndex, endIndex);
 
-    // in ra các dòng đã cắt
     paginatedItems.forEach(item => {
         let statusHtml = '';
         if (item.is_payout_completed) {
@@ -164,32 +168,26 @@ function renderTablePage(page) {
         `;
     });
 
-    // vẽ lại thanh nút bấm
     renderPaginationControls();
 }
 
-// --- LOGIC VẼ NÚT CHUYỂN TRANG (ĐÃ FIX ẨN BỚT SỐ) ---
 function renderPaginationControls() {
     const paginationContainer = document.getElementById('paginationContainer');
     paginationContainer.innerHTML = '';
 
     const totalPages = Math.ceil(allEventsData.length / itemsPerPage);
-    if (totalPages <= 1) return; // Có 1 trang thì khỏi hiện nút
+    if (totalPages <= 1) return;
 
-    // Thuật toán: Chỉ hiện tối đa 5 số
     let startPage = Math.max(1, currentPage - 2);
     let endPage = Math.min(totalPages, currentPage + 2);
 
-    // Chỉnh lại nếu đang ở những trang đầu
     if (currentPage <= 2) {
         endPage = Math.min(totalPages, 5);
     }
-    // Chỉnh lại nếu đang ở những trang cuối
     if (currentPage >= totalPages - 1) {
         startPage = Math.max(1, totalPages - 4);
     }
 
-    // Nút [Trang Đầu] và [Trước]
     paginationContainer.innerHTML += `
         <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
             <a class="page-link" href="#" onclick="changePage(1); return false;" title="Trang đầu">&laquo;</a>
@@ -207,7 +205,6 @@ function renderPaginationControls() {
         `;
     }
 
-    // Nút [Sau] và [Trang Cuối]
     paginationContainer.innerHTML += `
         <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
             <a class="page-link" href="#" onclick="changePage(${currentPage + 1}); return false;">&rsaquo;</a>
@@ -226,19 +223,18 @@ function changePage(newPage) {
     }
 }
 
-// logic bấm chốt tiền cho BTC
 async function processPayout(eventId) {
     if (!confirm("Bạn có chắc chắn đã chuyển khoản cho BTC và muốn chốt đối soát sự kiện này?")) return;
 
     try {
-        const response = await fetch(`/api/v1/admin/events/${eventId}/payout`, {
+        const response = await apiFetch(`/api/v1/admin/events/${eventId}/payout`, {
             method: 'PUT'
         });
         const result = await response.json();
 
         if (response.ok) {
             alert(result.message);
-            loadRevenueData(); // reload lại để cập nhật số tiền trên thẻ
+            loadRevenueData();
         } else {
             alert("Lỗi: " + result.message);
         }

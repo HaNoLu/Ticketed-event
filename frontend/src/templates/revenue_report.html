@@ -50,9 +50,24 @@
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card admin-card p-3 h-100 border-start border-info border-4">
-                    <h6 class="text-muted mb-1" style="font-size: 13px;">TỔNG VÉ BÁN RA</h6>
-                    <h4 class="fw-bold text-info mb-0" id="ticketsSoldEl">0 Vé</h4>
+                <div class="card admin-card p-3 border-start border-info border-4 h-100 shadow-sm">
+                    <h6 class="text-muted mb-2 fw-bold" style="font-size: 13px;">CƠ CẤU VÉ PHÁT HÀNH</h6>
+                    <h4 class="fw-bold text-dark mb-2">
+                        <span id="report-total-tickets">0</span>
+                        <span class="fs-6 text-muted fw-normal">vé tổng</span>
+                    </h4>
+                    <div class="d-flex justify-content-between mt-auto" style="font-size: 13px;">
+                        <div class="text-success fw-bold">
+                            <i class="fas fa-money-bill-wave me-1"></i> <span id="report-paid-tickets">0</span> bán
+                        </div>
+                        <div class="text-secondary fw-bold">
+                            <i class="fas fa-gift me-1"></i> <span id="report-guest-tickets">0</span> mời
+                        </div>
+                    </div>
+                    <div class="progress mt-2" style="height: 6px; border-radius: 10px;">
+                        <div class="progress-bar bg-success" id="ticket-progress-paid" role="progressbar" style="width: 0%;" title="Vé doanh thu"></div>
+                        <div class="progress-bar bg-secondary" id="ticket-progress-guest" role="progressbar" style="width: 0%;" title="Vé khách mời"></div>
+                    </div>
                 </div>
             </div>
         </div>
