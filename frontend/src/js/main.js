@@ -1,14 +1,40 @@
-// Hàm fetch có đính kèm token xác thực, dùng chung cho toàn bộ các trang admin/organizer
+(function checkAccessLevel() {
+    const currentPath = window.location.pathname;
+    const userStr = localStorage.getItem('ticketHubUser');
+    let userRole = 'guest';
+
+    if (userStr) {
+        try {
+            userRole = JSON.parse(userStr).role;
+        } catch (e) {
+            console.error("Lỗi đọc dữ liệu user");
+        }
+    }
+
+    const adminRoutes = ['/admin', '/manage-users', '/approve-events', '/revenue-report'];
+    const orgRoutes = ['/organizer', '/manage-events', '/create-event'];
+
+    if (adminRoutes.some(route => currentPath.startsWith(route)) && userRole !== 'admin') {
+        alert("Bạn không có quyền truy cập trang quản trị.");
+        window.location.href = userRole === 'guest' ? '/login' : '/';
+        return;
+    }
+
+    if (orgRoutes.some(route => currentPath.startsWith(route)) && userRole !== 'organizer') {
+        alert("Bạn không có quyền truy cập trang dành cho ban tổ chức.");
+        window.location.href = userRole === 'guest' ? '/login' : '/';
+        return;
+    }
+})();
+
 function apiFetch(url, options = {}) {
     const token = localStorage.getItem('ticketHubToken');
     const headers = options.headers || {};
 
-    // Chỉ set Authorization nếu có token
     if (token) {
         headers['Authorization'] = `Bearer ${token}`;
     }
 
-    // Không set Content-Type nếu body là FormData (để browser tự set boundary)
     return fetch(url, {
         ...options,
         headers: headers
@@ -17,7 +43,6 @@ function apiFetch(url, options = {}) {
 
 document.addEventListener("DOMContentLoaded", function() {
 
-    // xử lý đăng nhập
     const loginForm = document.getElementById("loginForm");
     if (loginForm) {
         loginForm.addEventListener("submit", async function(e) {
@@ -27,7 +52,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             const btnSubmit = this.querySelector('button[type="submit"]');
             const originalText = btnSubmit.innerHTML;
-            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> đang xử lý...';
+            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
             btnSubmit.disabled = true;
 
             try {
@@ -53,11 +78,11 @@ document.addEventListener("DOMContentLoaded", function() {
                         window.location.href = '/';
                     }
                 } else {
-                    alert("lỗi: " + result.message);
+                    alert("Lỗi: " + result.message);
                 }
             } catch (error) {
-                console.error("lỗi:", error);
-                alert("không thể kết nối đến máy chủ");
+                console.error("Lỗi:", error);
+                alert("Không thể kết nối đến máy chủ");
             } finally {
                 btnSubmit.innerHTML = originalText;
                 btnSubmit.disabled = false;
@@ -65,7 +90,6 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    // xử lý đăng ký
     const registerForm = document.getElementById("registerForm");
     if (registerForm) {
         registerForm.addEventListener("submit", function(event) {
@@ -73,7 +97,7 @@ document.addEventListener("DOMContentLoaded", function() {
              if (passwordInputs.length > 0) {
                  const password = passwordInputs[0].value;
                  if (password.length < 6) {
-                     alert("mật khẩu phải từ 6 kí tự");
+                     alert("Mật khẩu phải từ 6 kí tự");
                      event.preventDefault();
                      event.stopImmediatePropagation();
                      return;
@@ -114,13 +138,13 @@ document.addEventListener("DOMContentLoaded", function() {
             const pwd = document.getElementById('pwd').value;
             const confirmPwd = document.getElementById('confirm_pwd').value;
             if (pwd !== confirmPwd) {
-                alert("mật khẩu xác nhận không khớp");
+                alert("Mật khẩu xác nhận không khớp");
                 return;
             }
 
             const btnSubmit = document.getElementById('btnSubmit');
             const originalText = btnSubmit.innerHTML;
-            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> đang xử lý...';
+            btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
             btnSubmit.disabled = true;
 
             const formData = new FormData(this);
@@ -134,14 +158,14 @@ document.addEventListener("DOMContentLoaded", function() {
                 const result = await response.json();
 
                 if (response.ok) {
-                    alert(result.message + "\ntạo tài khoản thành công! " );
+                    alert(result.message + "\nTạo tài khoản thành công!");
                     window.location.href = '/login';
                 } else {
-                    alert("lỗi: " + result.message);
+                    alert("Lỗi: " + result.message);
                 }
             } catch (error) {
-                console.error('lỗi:', error);
-                alert("không thể kết nối đến máy chủ");
+                console.error("Lỗi:", error);
+                alert("Không thể kết nối đến máy chủ");
             } finally {
                 btnSubmit.innerHTML = originalText;
                 btnSubmit.disabled = false;
@@ -149,7 +173,6 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    // xử lý giao diện header động
     const token = localStorage.getItem('ticketHubToken');
     const userDataStr = localStorage.getItem('ticketHubUser');
 
@@ -158,14 +181,49 @@ document.addEventListener("DOMContentLoaded", function() {
 
     if (token && userDataStr) {
         const user = JSON.parse(userDataStr);
-        const isAdmin = user.role === 'admin';
-        const greeting = isAdmin ? `admin ${user.name}` : user.name;
+        let roleBadge = '';
+        let extraMenu = '';
+
+        if (user.role === 'admin') {
+            roleBadge = '<span class="badge bg-danger">quản trị viên</span>';
+            extraMenu = `
+                <li><a class="dropdown-item py-2 fw-bold text-danger" href="/admin">Quản trị hệ thống</a></li>
+                <li><hr class="dropdown-divider"></li>
+            `;
+        } else if (user.role === 'organizer') {
+            roleBadge = '<span class="badge bg-primary">ban tổ chức</span>';
+            extraMenu = `
+                <li><a class="dropdown-item py-2 fw-bold text-primary" href="/organizer">Quản lý sự kiện</a></li>
+                <li><hr class="dropdown-divider"></li>
+            `;
+        } else {
+            roleBadge = '<span class="badge bg-success">thành viên</span>';
+        }
 
         const htmlContent = `
-            <div class="d-flex align-items-center">
-                <span class="me-3 fw-bold ${headerAdminArea ? 'text-white' : 'text-dark'}">Xin chào, ${greeting}!</span>
-                <img src="${user.avatar || '/images/default-avatar.png'}" alt="avatar" class="rounded-circle me-3" width="38" height="38" style="object-fit: cover; border: 2px solid ${headerAdminArea ? '#ffeb3b' : '#00b14f'};">
-                <button id="btnLogout" class="btn ${headerAdminArea ? 'btn-outline-light' : 'btn-outline-danger'} btn-sm" style="border-radius: 20px;">Đăng xuất</button>
+            <div class="dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center text-white text-decoration-none" href="#" role="button" data-bs-toggle="dropdown">
+                    <img src="${user.avatar || '/images/default-avatar.png'}" class="rounded-circle me-2 bg-white" width="35" height="35" style="object-fit: cover;">
+                    <span class="fw-bold">${user.name}</span>
+                </a>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="min-width: 220px; border-radius: 10px;">
+                    <li class="px-3 py-2 text-center">
+                        <div class="fw-bold fs-6 text-dark">${user.name}</div>
+                        <div class="text-muted small mb-2">@${user.username || 'user'}</div>
+                        ${roleBadge}
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+
+                    ${extraMenu}
+
+                    <li><a class="dropdown-item py-2" href="/profile">Hồ sơ cá nhân</a></li>
+                    <li><a class="dropdown-item py-2" href="/history">Lịch sử đặt vé</a></li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li><a class="dropdown-item py-2 text-danger" href="#" id="btnLogout">đăng xuất</a></li>
+                </ul>
             </div>
         `;
 
@@ -180,9 +238,8 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     } else {
-        // nếu chưa đăng nhập mà lọt vào trang admin
         if (headerAdminArea) {
-            headerAdminArea.innerHTML = `<a href="/login" class="btn btn-warning btn-sm fw-bold" style="border-radius: 20px;">Đăng nhập với tư cách quản trị</a>`;
+            headerAdminArea.innerHTML = `<a href="/login" class="btn btn-warning btn-sm fw-bold" style="border-radius: 20px;">đăng nhập với tư cách quản trị</a>`;
         }
     }
 });
