@@ -1,6 +1,6 @@
-# Báo cáo Tuần 6
+# Báo cáo Tuần 7
 
-**Tuần:** 6 (30/03/2026 - 05/04/2026)
+**Tuần:** 7 (30/03/2026 - 05/04/2026)
 **Nhóm:** 10
 **Đề tài:** A3 - Hệ thống bán vé sự kiện (Event Ticketing)
 **Nhóm trưởng:** Nguyễn Thanh Mẫn - 2351050100
