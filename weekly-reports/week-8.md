@@ -5,8 +5,7 @@
 **Đề tài:** A3 - Hệ thống bán vé sự kiện (Event Ticketing)
 **Nhóm trưởng:** Nguyễn Thanh Mẫn - 2351050100
 
----
-
+----
 ## 1. Công việc đã hoàn thành
 
 | Thành viên | MSSV | Công việc | Link Commit/PR |
