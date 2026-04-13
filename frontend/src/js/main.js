@@ -68,6 +68,8 @@ document.addEventListener("DOMContentLoaded", function() {
                     localStorage.setItem('ticketHubToken', result.access_token);
                     localStorage.setItem('ticketHubUser', JSON.stringify(result.user));
 
+                    document.cookie = `ticketHubToken=${result.access_token}; path=/; max-age=86400`;
+
                     alert(result.message);
 
                     if (result.user.role === 'admin') {
@@ -185,19 +187,19 @@ document.addEventListener("DOMContentLoaded", function() {
         let extraMenu = '';
 
         if (user.role === 'admin') {
-            roleBadge = '<span class="badge bg-danger">quản trị viên</span>';
+            roleBadge = '<span class="badge bg-danger">Quản trị viên</span>';
             extraMenu = `
                 <li><a class="dropdown-item py-2 fw-bold text-danger" href="/admin">Quản trị hệ thống</a></li>
                 <li><hr class="dropdown-divider"></li>
             `;
         } else if (user.role === 'organizer') {
-            roleBadge = '<span class="badge bg-primary">ban tổ chức</span>';
+            roleBadge = '<span class="badge bg-primary">Ban tổ chức</span>';
             extraMenu = `
                 <li><a class="dropdown-item py-2 fw-bold text-primary" href="/organizer">Quản lý sự kiện</a></li>
                 <li><hr class="dropdown-divider"></li>
             `;
         } else {
-            roleBadge = '<span class="badge bg-success">thành viên</span>';
+            roleBadge = '<span class="badge bg-success">Thành viên</span>';
         }
 
         const htmlContent = `
@@ -222,7 +224,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
                     <li><hr class="dropdown-divider"></li>
 
-                    <li><a class="dropdown-item py-2 text-danger" href="#" id="btnLogout">đăng xuất</a></li>
+                    <li><a class="dropdown-item py-2 text-danger" href="#" id="btnLogout">Đăng xuất</a></li>
                 </ul>
             </div>
         `;
@@ -234,12 +236,13 @@ document.addEventListener("DOMContentLoaded", function() {
             if (e.target && e.target.id === 'btnLogout') {
                 localStorage.removeItem('ticketHubToken');
                 localStorage.removeItem('ticketHubUser');
+                document.cookie = "ticketHubToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
                 window.location.href = '/login';
             }
         });
     } else {
         if (headerAdminArea) {
-            headerAdminArea.innerHTML = `<a href="/login" class="btn btn-warning btn-sm fw-bold" style="border-radius: 20px;">đăng nhập với tư cách quản trị</a>`;
+            headerAdminArea.innerHTML = `<a href="/login" class="btn btn-warning btn-sm fw-bold" style="border-radius: 20px;">Đăng nhập với tư cách quản trị</a>`;
         }
     }
 });
