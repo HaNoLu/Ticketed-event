@@ -50,6 +50,7 @@ def login_required(f):
 
     return decorated_function
 
+
 @organizer_bp.route('/organizer')
 @login_required
 def organizer_page():
@@ -245,6 +246,31 @@ def reset_tickets(event_id):
         flash(res.get('message'), 'success')
     else:
         flash(res.get('message'), 'danger')
+    return redirect(url_for('organizer.organizer_tickets', event_id=event_id))
+
+
+@organizer_bp.route('/organizer/tickets/generate_default/<int:event_id>', methods=['POST'])
+@login_required
+def generate_default_tickets(event_id):
+    user_id = session.get('user_id')
+    res, status_code = OrganizerController.generate_default_layout(event_id, user_id)
+    if res.get('status') == 'success':
+        flash(res.get('message'), 'success')
+    else:
+        flash(res.get('message'), 'danger')
+    return redirect(url_for('organizer.organizer_tickets', event_id=event_id))
+
+
+@organizer_bp.route('/organizer/tickets/simulate_sales/<int:event_id>', methods=['POST'])
+@login_required
+def simulate_sales(event_id):
+    user_id = session.get('user_id')
+    res, status_code = OrganizerController.simulate_sales(event_id, user_id)
+    if res.get('status') == 'success':
+        flash(res.get('message'), 'success')
+    else:
+        flash(res.get('message'), 'danger')
+    return redirect(url_for('organizer.organizer_tickets', event_id=event_id))
 
 
 @organizer_bp.route('/api/v1/organizer/checkin', methods=['POST'])
