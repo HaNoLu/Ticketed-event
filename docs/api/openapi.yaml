@@ -1,0 +1,1378 @@
+openapi: "3.0.3"
+info:
+  title: TicketHub API
+  version: "1.0.0"
+  description: |
+    RESTful API cho hệ thống đặt vé sự kiện TicketHub.
+    Được xây dựng bằng Flask với kiến trúc Layered (Routes → Service → Model).
+
+servers:
+  - url: /api/v1
+    description: API v1
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token lấy từ endpoint /auth/login
+
+  schemas:
+    # ── Common ──────────────────────────────────────────────
+    SuccessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Thao tác thành công!
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Có lỗi xảy ra!
+
+    # ── Auth ─────────────────────────────────────────────────
+    UserIdentity:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10000001
+        username:
+          type: string
+          example: nguyenvana
+        role:
+          type: string
+          enum: [customer, organizer, admin]
+        name:
+          type: string
+          example: Nguyễn Văn A
+        avatar:
+          type: string
+          example: https://cloudinary.com/avatar.jpg
+        email:
+          type: string
+          example: nguyenvana@email.com
+        phone_number:
+          type: string
+          example: "0901234567"
+        dob:
+          type: string
+          format: date
+          example: "2000-01-15"
+        tier:
+          type: string
+          description: Chỉ có với role=customer
+          example: MEMBER
+        company_name:
+          type: string
+          description: Chỉ có với role=organizer
+          example: Công ty TNHH ABC
+        bank_account:
+          type: string
+          description: Chỉ có với role=organizer
+          example: "1234567890"
+
+    LoginResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Đăng nhập thành công!
+        access_token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        user:
+          $ref: "#/components/schemas/UserIdentity"
+
+    # ── Event ─────────────────────────────────────────────────
+    EventSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        id_str:
+          type: string
+          example: "#EV001"
+        title:
+          type: string
+          example: Đêm nhạc Trịnh Công Sơn
+        thumbnail:
+          type: string
+          example: https://cloudinary.com/thumb.jpg
+        location:
+          type: string
+          example: Nhà hát lớn Hà Nội
+        organizer_name:
+          type: string
+          example: Công ty ABC
+        start_time:
+          type: string
+          example: "25/12/2025"
+        start_time_full:
+          type: string
+          example: "25/12/2025 19:00:00"
+        description:
+          type: string
+        status_value:
+          type: integer
+          description: "0: Pending, 1: Published, 2: Cancelled"
+          enum: [0, 1, 2]
+          example: 1
+
+    Seat:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 101
+        name:
+          type: string
+          example: A1
+        price:
+          type: number
+          example: 350000
+        status:
+          type: string
+          enum: [AVAILABLE, BOOKED, RESERVED]
+
+    # ── User (Admin view) ─────────────────────────────────────
+    UserAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10000001
+        id_str:
+          type: string
+          example: "#10000001"
+        name:
+          type: string
+          example: Nguyễn Văn A
+        email:
+          type: string
+          example: nguyenvana@email.com
+        phone_number:
+          type: string
+          example: "0901234567"
+        username:
+          type: string
+          example: nguyenvana
+        avatar:
+          type: string
+          example: https://cloudinary.com/avatar.jpg
+        status:
+          type: boolean
+          example: true
+        role:
+          type: string
+          enum: [customer, organizer, admin]
+        dob:
+          type: string
+          example: "15/01/2000"
+
+    # ── Dashboard ─────────────────────────────────────────────
+    DashboardData:
+      type: object
+      properties:
+        total_revenue:
+          type: number
+          example: 50000000
+        total_users:
+          type: integer
+          example: 250
+        pending_events_count:
+          type: integer
+          example: 5
+        payout_pending:
+          type: number
+          example: 12000000
+        pending_events_list:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+              organizer_name:
+                type: string
+              start_time:
+                type: string
+        pending_payout_list:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+              organizer_name:
+                type: string
+              net_revenue:
+                type: number
+
+    # ── Revenue ───────────────────────────────────────────────
+    RevenueData:
+      type: object
+      properties:
+        summary:
+          type: object
+          properties:
+            total_revenue:
+              type: number
+            profit:
+              type: number
+            payout_pending:
+              type: number
+            total_tickets:
+              type: integer
+            paid_tickets:
+              type: integer
+            guest_tickets:
+              type: integer
+        charts:
+          type: object
+          properties:
+            bar:
+              type: object
+              properties:
+                labels:
+                  type: array
+                  items:
+                    type: string
+                data:
+                  type: array
+                  items:
+                    type: number
+            pie:
+              type: object
+              properties:
+                labels:
+                  type: array
+                  items:
+                    type: string
+                data:
+                  type: array
+                  items:
+                    type: number
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              event_id:
+                type: integer
+              title:
+                type: string
+              organizer_name:
+                type: string
+              tickets_sold:
+                type: integer
+              total_revenue:
+                type: number
+              system_fee:
+                type: number
+              net_revenue:
+                type: number
+              is_payout_completed:
+                type: boolean
+
+    # ── Booking ───────────────────────────────────────────────
+    BookingRequest:
+      type: object
+      required:
+        - event_id
+        - seat_ids
+      properties:
+        event_id:
+          type: integer
+          example: 1
+        seat_ids:
+          type: array
+          items:
+            type: integer
+          example: [101, 102]
+        customer_id:
+          type: integer
+          description: Có thể truyền hoặc lấy từ session
+          example: 10000001
+
+    TicketRequest:
+      type: object
+      required:
+        - order_id
+        - seat_ids
+      properties:
+        order_id:
+          type: integer
+          example: 5
+        seat_ids:
+          type: array
+          items:
+            type: integer
+          example: [101, 102]
+        customer_id:
+          type: integer
+
+    # ── Organizer Event ───────────────────────────────────────
+    EventCreateRequest:
+      type: object
+      required:
+        - title
+        - location
+        - start_time
+      properties:
+        title:
+          type: string
+          example: Concert Mùa Hè 2025
+        location:
+          type: string
+          example: Sân vận động Mỹ Đình
+        start_time:
+          type: string
+          example: "2025-08-15T19:00:00"
+        description:
+          type: string
+        thumbnail:
+          type: string
+          description: URL ảnh sau khi upload
+
+    TicketTypeConfig:
+      type: object
+      required:
+        - name
+        - price
+        - quantity
+      properties:
+        name:
+          type: string
+          example: VIP
+        price:
+          type: number
+          example: 500000
+        quantity:
+          type: integer
+          example: 100
+
+# ═══════════════════════════════════════════════════════════════
+# PATHS
+# ═══════════════════════════════════════════════════════════════
+paths:
+
+  # ─── AUTH ────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Đăng ký tài khoản
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [email, password, username]
+              properties:
+                name:
+                  type: string
+                  example: Nguyễn Văn A
+                email:
+                  type: string
+                  example: nguyenvana@email.com
+                phone_number:
+                  type: string
+                  example: "0901234567"
+                username:
+                  type: string
+                  example: nguyenvana
+                password:
+                  type: string
+                  format: password
+                dob:
+                  type: string
+                  format: date
+                  example: "2000-01-15"
+                role:
+                  type: string
+                  enum: [customer, organizer]
+                  default: customer
+                company_name:
+                  type: string
+                  description: Bắt buộc nếu role=organizer
+                bank_account:
+                  type: string
+                  description: Bắt buộc nếu role=organizer
+                avatar:
+                  type: string
+                  format: binary
+                  description: File ảnh đại diện (tùy chọn)
+      responses:
+        "201":
+          description: Đăng ký thành công
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - type: object
+                    properties:
+                      user_id:
+                        type: integer
+                        example: 10000001
+        "400":
+          description: Thiếu thông tin hoặc email/username đã tồn tại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Đăng nhập
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  example: nguyenvana
+                password:
+                  type: string
+                  format: password
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Đăng nhập thành công, trả về JWT token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Thiếu username hoặc password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Sai tên đăng nhập hoặc mật khẩu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Tài khoản bị khóa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Lấy thông tin người dùng hiện tại
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Thông tin user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  user:
+                    $ref: "#/components/schemas/UserIdentity"
+        "401":
+          description: Chưa đăng nhập hoặc token không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Không tìm thấy user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── EVENTS (Public) ─────────────────────────────────────────
+  /events/:
+    get:
+      tags: [Events]
+      summary: Tìm kiếm sự kiện
+      parameters:
+        - name: keyword
+          in: query
+          schema:
+            type: string
+          description: Từ khóa tìm kiếm theo tên sự kiện
+          example: nhạc hội
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Lọc theo ngày (YYYY-MM-DD)
+          example: "2025-12-25"
+      responses:
+        "200":
+          description: Danh sách sự kiện
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EventSummary"
+
+  /events/featured:
+    get:
+      tags: [Events]
+      summary: Lấy sự kiện nổi bật
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 4
+          description: Số lượng sự kiện trả về
+      responses:
+        "200":
+          description: Danh sách sự kiện nổi bật
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EventSummary"
+
+  /events/{event_id}:
+    get:
+      tags: [Events]
+      summary: Xem chi tiết sự kiện
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Chi tiết sự kiện
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: "#/components/schemas/EventSummary"
+        "404":
+          description: Không tìm thấy sự kiện
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /events/{event_id}/seats:
+    get:
+      tags: [Events]
+      summary: Lấy danh sách ghế của sự kiện
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Danh sách ghế
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Seat"
+
+  # ─── BOOKINGS ─────────────────────────────────────────────────
+  /bookings:
+    post:
+      tags: [Bookings]
+      summary: Tạo booking (giữ chỗ)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingRequest"
+      responses:
+        "200":
+          description: Booking thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings/{booking_id}/pay:
+    post:
+      tags: [Bookings]
+      summary: Thanh toán booking
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 5
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                seat_ids:
+                  type: array
+                  items:
+                    type: integer
+                  example: [101, 102]
+                customer_id:
+                  type: integer
+                  example: 10000001
+      responses:
+        "200":
+          description: Thanh toán thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings/{order_id}:
+    get:
+      tags: [Bookings]
+      summary: Xem chi tiết đơn hàng
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: customer_id
+          in: query
+          schema:
+            type: integer
+          description: ID khách hàng (hoặc lấy từ session)
+      responses:
+        "200":
+          description: Chi tiết đơn hàng
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings/tickets:
+    post:
+      tags: [Bookings]
+      summary: Xuất vé điện tử sau khi thanh toán
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketRequest"
+      responses:
+        "200":
+          description: Xuất vé thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── CUSTOMER ─────────────────────────────────────────────────
+  /customer/booking_history:
+    get:
+      tags: [Customer]
+      summary: Xem lịch sử đặt vé của khách hàng
+      description: Yêu cầu đăng nhập qua session
+      responses:
+        "200":
+          description: Lịch sử đặt vé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      type: object
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ─── ORGANIZER ───────────────────────────────────────────────
+  /organizer/events:
+    get:
+      tags: [Organizer]
+      summary: Lấy danh sách sự kiện của organizer
+      description: Yêu cầu JWT Bearer Token hoặc cookie ticketHubToken
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Danh sách sự kiện
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EventSummary"
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizer/events/add:
+    post:
+      tags: [Organizer]
+      summary: Tạo sự kiện mới
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/EventCreateRequest"
+                - type: object
+                  properties:
+                    thumbnail:
+                      type: string
+                      format: binary
+                      description: File ảnh thumbnail sự kiện
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventCreateRequest"
+      responses:
+        "200":
+          description: Tạo sự kiện thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizer/events/edit/{event_id}:
+    post:
+      tags: [Organizer]
+      summary: Chỉnh sửa sự kiện
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/EventCreateRequest"
+                - type: object
+                  properties:
+                    thumbnail:
+                      type: string
+                      format: binary
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventCreateRequest"
+      responses:
+        "200":
+          description: Cập nhật thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizer/events/delete/{event_id}:
+    delete:
+      tags: [Organizer]
+      summary: Xóa sự kiện
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Xóa thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Chưa đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizer/events/{event_id}/seats:
+    get:
+      tags: [Organizer]
+      summary: Xem sơ đồ ghế của sự kiện (Organizer)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Danh sách ghế
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Seat"
+
+  /organizer/tickets/add:
+    post:
+      tags: [Organizer]
+      summary: Cấu hình hạng vé cho sự kiện
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_id, tickets]
+              properties:
+                event_id:
+                  type: integer
+                  example: 1
+                tickets:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/TicketTypeConfig"
+      responses:
+        "200":
+          description: Cấu hình vé thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Thiếu thông tin vé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizer/checkin:
+    post:
+      tags: [Organizer]
+      summary: Check-in vé tại cổng sự kiện
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticket_code]
+              properties:
+                ticket_code:
+                  type: string
+                  description: Mã vé cần check-in
+                  example: TK-20251225-001
+      responses:
+        "200":
+          description: Check-in thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Mã vé không hợp lệ hoặc đã được check-in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /organizer/revenue:
+    get:
+      tags: [Organizer]
+      summary: Xem doanh thu của organizer
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Dữ liệu doanh thu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+
+  # ─── ADMIN ───────────────────────────────────────────────────
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Lấy thống kê tổng quan cho admin
+      responses:
+        "200":
+          description: Dữ liệu dashboard
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: "#/components/schemas/DashboardData"
+        "500":
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/events:
+    get:
+      tags: [Admin]
+      summary: Lấy tất cả sự kiện (Admin)
+      description: Ưu tiên hiển thị sự kiện PENDING lên đầu
+      responses:
+        "200":
+          description: Danh sách sự kiện
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EventSummary"
+
+  /admin/events/{event_id}/status:
+    put:
+      tags: [Admin]
+      summary: Duyệt hoặc từ chối sự kiện
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [approve, reject]
+                  example: approve
+      responses:
+        "200":
+          description: Cập nhật trạng thái thành công (gửi email thông báo cho organizer)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Thiếu action hoặc action không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Không tìm thấy sự kiện
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/events/{event_id}/payout:
+    put:
+      tags: [Admin]
+      summary: Xác nhận đã đối soát / thanh toán cho organizer
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Đối soát thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Không tìm thấy sự kiện
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Lấy danh sách tất cả người dùng
+      responses:
+        "200":
+          description: Danh sách người dùng
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/UserAdmin"
+
+    post:
+      tags: [Admin]
+      summary: Thêm người dùng mới (Admin)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, email, username, password, role, dob]
+              properties:
+                name:
+                  type: string
+                  example: Nguyễn Văn B
+                email:
+                  type: string
+                  example: nguyenvanb@email.com
+                username:
+                  type: string
+                  example: nguyenvanb
+                phone:
+                  type: string
+                  example: "0912345678"
+                password:
+                  type: string
+                  format: password
+                role:
+                  type: string
+                  enum: [customer, organizer, admin]
+                dob:
+                  type: string
+                  format: date
+                  example: "1995-05-20"
+                avatar:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Thêm người dùng thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Thiếu thông tin hoặc email/username đã tồn tại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{user_id}/status:
+    put:
+      tags: [Admin]
+      summary: Khóa / mở khóa tài khoản người dùng
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 10000001
+      responses:
+        "200":
+          description: Cập nhật trạng thái thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Không tìm thấy người dùng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{user_id}/role:
+    put:
+      tags: [Admin]
+      summary: Đổi quyền người dùng
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 10000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [customer, organizer, admin]
+                  example: organizer
+      responses:
+        "200":
+          description: Đổi quyền thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Thiếu role hoặc người dùng đã có quyền này
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Không tìm thấy người dùng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users/{user_id}:
+    delete:
+      tags: [Admin]
+      summary: Xóa người dùng
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 10000001
+      responses:
+        "200":
+          description: Xóa thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Không thể xóa do có giao dịch/sự kiện liên quan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Không tìm thấy người dùng
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/revenue:
+    get:
+      tags: [Admin]
+      summary: Báo cáo doanh thu toàn hệ thống
+      responses:
+        "200":
+          description: Dữ liệu báo cáo doanh thu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: "#/components/schemas/RevenueData"
+        "500":
+          description: Lỗi hệ thống
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+tags:
+  - name: Auth
+    description: Đăng ký, đăng nhập, thông tin người dùng
+  - name: Events
+    description: Xem và tìm kiếm sự kiện (public)
+  - name: Bookings
+    description: Đặt vé, thanh toán, xuất vé
+  - name: Customer
+    description: Chức năng dành cho khách hàng
+  - name: Organizer
+    description: Quản lý sự kiện, vé, check-in, doanh thu (ban tổ chức)
+  - name: Admin
+    description: Quản trị hệ thống - người dùng, sự kiện, doanh thu
