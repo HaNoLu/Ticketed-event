@@ -34,6 +34,9 @@
 | Tuần 4 | FONT - END |
 | Tuần 5 | BACK-END   |
 | Tuần 6 | BACK-END   |
+| Tuần 7 | BACK-END   |
+| Tuần 8 | RabbitMQ,Messeage Queue |
+| Tuần 9 | Tổng hợp tại liệu, docker   |
 
 ---
 
