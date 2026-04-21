@@ -1,4 +1,4 @@
-# ADR-004: Giải pháp xử lý tranh chấp (Race Condition) khi chọn ghế
+# ADR-003: Giải pháp xử lý tranh chấp (Race Condition) khi chọn ghế
 
 ## Trạng thái
 **Accepted**
