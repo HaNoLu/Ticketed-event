@@ -24,3 +24,8 @@ def app():
         yield app
         db.session.remove()  # Xóa session sau khi test
         db.drop_all()
+
+@pytest.fixture
+def client(app):
+
+    return app.test_client()
