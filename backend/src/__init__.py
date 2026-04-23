@@ -1,7 +1,11 @@
 # File: backend/src/__init__.py
 import os
+
+import yaml
 from flask import Flask
 from flask_jwt_extended import JWTManager
+from flasgger import Swagger
+
 
 
 from models import db
@@ -23,6 +27,26 @@ def create_app():
     app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event3'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JWT_SECRET_KEY'] = 'event_ticketing_super_secret'
+
+    app.config['SWAGGER'] = {
+        'title': 'TicketHub API Documentation',
+        'uiversion': 3,
+        'openapi': '3.0.0'
+    }
+
+    BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
+    yaml_path = os.path.abspath(os.path.join(BASE_DIR, '../../docs/api/openapi.yaml'))
+
+    if not os.path.exists(yaml_path):
+        raise FileNotFoundError(f" LỖI TÌM ĐƯỜNG DẪN: Không thấy file YAML tại: {yaml_path}")
+
+    with open(yaml_path, 'r', encoding='utf-8') as f:
+        swagger_template = yaml.safe_load(f)
+
+    Swagger(app, template=swagger_template)
+    # ---------------------------------------
+
 
     db.init_app(app)
     jwt.init_app(app)
