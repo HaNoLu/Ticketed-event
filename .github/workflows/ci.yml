@@ -7,6 +7,20 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+#database ảo
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpassword
+          MYSQL_DATABASE: tickethub_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
 
     steps:
     - name: Kéo source code (Start)
@@ -23,5 +37,7 @@ jobs:
         pip install -r requirements.txt 
 
     - name: Chạy kiểm thử (Test)
+      env:
+        TEST_DATABASE_URL: mysql+pymysql://root:rootpassword@127.0.0.1:3306/tickethub_test
       run: |
         python -m pytest tests/
