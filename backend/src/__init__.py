@@ -12,7 +12,7 @@ from models import db
 
 jwt = JWTManager()
 
-def create_app():
+def create_app(test_config=None):
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
     TEMPLATE_DIR = os.path.join(BASE_DIR, '../../frontend/src/templates')
     STATIC_DIR = os.path.join(BASE_DIR, '../../frontend/src')
@@ -27,7 +27,8 @@ def create_app():
     app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event3'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JWT_SECRET_KEY'] = 'event_ticketing_super_secret'
-
+    if test_config is not None:
+        app.config.update(test_config)
     app.config['SWAGGER'] = {
         'title': 'TicketHub API Documentation',
         'uiversion': 3,

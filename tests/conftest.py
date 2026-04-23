@@ -1,3 +1,4 @@
+# File: tests/conftest.py
 import os
 import sys
 import pytest
@@ -9,13 +10,18 @@ from models import db
 
 @pytest.fixture
 def app():
-    app = create_app()
-
-    app.config['TESTING'] = True
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
+    # Mẹo cho local: Nếu chạy trên GitHub CI thì lấy biến môi trường
+    # Còn chạy trên PyCharm local máy ông thì xài tạm SQLite trong RAM cho lẹ, khỏi tốn công bật MySQL
+    db_url = os.environ.get(
         "TEST_DATABASE_URL",
-        "mysql+pymysql://testuser:testpass@127.0.0.1:3306/tickethub_test"
+        "sqlite:///:memory:"
     )
+
+    # Truyền thẳng cấu hình Test vào lúc khởi tạo
+    app = create_app(test_config={
+        "TESTING": True,
+        "SQLALCHEMY_DATABASE_URI": db_url
+    })
 
     with app.app_context():
         db.create_all()
