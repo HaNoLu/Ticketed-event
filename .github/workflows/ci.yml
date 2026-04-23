@@ -10,10 +10,10 @@ jobs:
 
     steps:
     - name: Kéo source code (Start)
-      uses: actions/checkout@v4 # Đã nâng cấp lên v4
+      uses: actions/checkout@v4
 
     - name: Cài đặt Python
-      uses: actions/setup-python@v5 # Đã nâng cấp lên v5
+      uses: actions/setup-python@v5
       with:
         python-version: '3.13'
 
@@ -24,5 +24,3 @@ jobs:
 
     - name: Chạy kiểm thử (Test)
       run: |
-        echo "Bắt đầu chạy luồng Test..."
-        echo "Hoàn thành Test! Mọi thứ hoạt động tốt."
