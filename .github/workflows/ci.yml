@@ -14,7 +14,8 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: rootpassword
           MYSQL_DATABASE: tickethub_test
-          MYSQL_ROOT_HOST: "%"  # fix
+          MYSQL_USER: testuser       # <--- Tạo một user riêng để test
+          MYSQL_PASSWORD: testpass   # <--- Pass của user này
         ports:
           - 3306:3306
         options: >-
@@ -22,7 +23,6 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=3
-
     steps:
     - name: Kéo source code (Start)
       uses: actions/checkout@v4
@@ -41,6 +41,6 @@ jobs:
 
     - name: Chạy kiểm thử (Test)
       env:
-        TEST_DATABASE_URL: mysql+pymysql://root:rootpassword@127.0.0.1:3306/tickethub_test
+        TEST_DATABASE_URL: mysql+pymysql://testuser:testpass@127.0.0.1:3306/tickethub_test
       run: |
         python -m pytest tests/
