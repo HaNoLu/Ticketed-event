@@ -36,4 +36,8 @@ Dễ dàng mở rộng và tái sử dụng Backend nếu sau này phát triển
 
 ## Ngày quyết định
 
+<<<<<<< HEAD
 2026-03-10
+=======
+2026-03-10
+>>>>>>> a0b38e47cefd9f418b2dcaeb9a94f762192b3edf
