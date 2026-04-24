@@ -23,8 +23,8 @@ def create_app():
     app.config['JWT_IDENTITY_CLAIM'] = 'identity'
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'mysql+pymysql://root:08032005@localhost/event4')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['JWT_SECRET_KEY'] = os.environ.get('JWT_SECRET_KEY', 'event_ticketing_super_secret')
-
+    app.config['JWT_SECRET_KEY'] = os.environ.get('JWT_SECRET_KEY',
+                                                  'xinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchao')
     db.init_app(app)
     jwt.init_app(app)
 

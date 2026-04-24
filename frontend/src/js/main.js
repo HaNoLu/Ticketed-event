@@ -13,17 +13,17 @@
     }
 
     const adminRoutes = ['/admin', '/manage-users', '/approve-events', '/revenue-report'];
-    const orgRoutes = ['/organizer', '/manage-events', '/create-event'];
+    const orgRoutes = [];
 
     if (adminRoutes.some(route => currentPath.startsWith(route)) && userRole !== 'admin') {
         alert("Bạn không có quyền truy cập trang quản trị.");
-        window.location.href = userRole === 'guest' ? '/login' : '/';
+        window.location.href = '/login';
         return;
     }
 
     if (orgRoutes.some(route => currentPath.startsWith(route)) && userRole !== 'organizer') {
         alert("Bạn không có quyền truy cập trang dành cho ban tổ chức.");
-        window.location.href = userRole === 'guest' ? '/login' : '/';
+        window.location.href = '/login';
         return;
     }
 })();
