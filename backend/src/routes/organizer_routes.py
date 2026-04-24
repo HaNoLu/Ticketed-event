@@ -23,11 +23,10 @@ def login_required(f):
             try:
                 import jwt
                 from flask import current_app
-
                 secret_key = current_app.config.get('JWT_SECRET_KEY') or current_app.config.get('SECRET_KEY')
                 decoded_token = jwt.decode(token, secret_key, algorithms=["HS256"], options={"verify_sub": False})
 
-                raw_user_id = decoded_token.get('sub') or decoded_token.get('id') or decoded_token.get('user_id')
+                raw_user_id = decoded_token.get('identity') or decoded_token.get('sub') or decoded_token.get('id')
 
                 if isinstance(raw_user_id, dict):
                     user_id = raw_user_id.get('id') or raw_user_id.get('user_id')
@@ -37,10 +36,8 @@ def login_required(f):
                 if user_id:
                     session['user_id'] = int(user_id)
                     return f(*args, **kwargs)
-
             except Exception as e:
-                print(f"\n[DEBUG AUTH] Lỗi giải mã Token: {str(e)}\n")
-                pass
+                print(f"Lỗi giải mã Token: {str(e)}")
 
         if 'user_id' in session:
             return f(*args, **kwargs)
@@ -50,7 +47,6 @@ def login_required(f):
         return redirect('/login')
 
     return decorated_function
-
 
 @organizer_bp.route('/organizer')
 @login_required

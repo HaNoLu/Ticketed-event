@@ -109,4 +109,4 @@ def send_approval_email_task(organizer_email, event_name, status):
         print(f"Lỗi khi gửi mail: {str(e)}")
         return False
 
-# celery -A tasks.celery_app worker --loglevel=info --pool=solo
+#  cd backend/src  celery -A tasks.celery_app worker --loglevel=info --pool=solo
