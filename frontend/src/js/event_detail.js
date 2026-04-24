@@ -1,15 +1,11 @@
-const API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
-
-
+// File: frontend/src/js/event_detail.js
 let selectedSeats = [];
-
 
 async function getEventData(eventId) {
     try {
         const response = await fetch(`${API_BASE_URL}/events/${eventId}`);
         if (!response.ok) throw new Error("Không thể lấy thông tin sự kiện");
         const result = await response.json();
-        console.log("Event detail: ", result.data)
         return result.data;
     } catch (error) {
         console.error("Lỗi Fetch Event:", error);
@@ -19,12 +15,10 @@ async function getEventData(eventId) {
 
 async function getSeats(eventId) {
     try {
-        const respone = await fetch(`${API_BASE_URL}/events/${eventId}/seats`)
-        if (!respone.ok) throw new Error("Không tìm thấy thông tin chỗ ngồi");
-        const result = await respone.json();
-        console.log("Seats data:", result.data);
+        const response = await fetch(`${API_BASE_URL}/events/${eventId}/seats`);
+        if (!response.ok) throw new Error("Không tìm thấy thông tin chỗ ngồi");
+        const result = await response.json();
         return result.data;
-
     } catch (error) {
         console.error("Lỗi Fetch Seats:", error);
         return null;
@@ -33,121 +27,89 @@ async function getSeats(eventId) {
 
 function renderSeats(seatData) {
     const seatContainer = document.getElementById('seat-map-container');
+    if (!seatContainer) return;
 
-    if (!seatData || !seatData.seats) {
-        if (seatContainer) seatContainer.textContent = "Không có dữ liệu chỗ ngồi!";
+    if (!seatData || !seatData.seats || seatData.seats.length === 0) {
+        seatContainer.innerHTML = '<div class="p-3 text-muted">Sự kiện này hiện chưa có sơ đồ ghế hoặc đã bán hết.</div>';
         return;
     }
 
     const seats = seatData.seats;
     seatContainer.innerHTML = '';
 
-    // 1) Group theo chữ cái (hàng)
-    const rows = {}; // { "A": [seat, seat], "B": [seat...] }
-    for (const seat of seats) {
+    const rows = {};
+    seats.forEach(seat => {
         const name = (seat.seat_name || '').trim();
-        if (!name) continue;
-
+        if (!name) return;
         const rowLetter = name[0].toUpperCase();
-        if (!rows[rowLetter]) {
-            rows[rowLetter] = [];
-        }
+        if (!rows[rowLetter]) rows[rowLetter] = [];
         rows[rowLetter].push(seat);
-    }
+    });
 
-    // 2) Sort các hàng theo alphabet
-    const rowLetters = Object.keys(rows).sort((a, b) => a.localeCompare(b, 'vi'));
+    const rowLetters = Object.keys(rows).sort();
 
-    // 3) Tạo layout theo từng hàng
-    for (const rowLetter of rowLetters) {
+    rowLetters.forEach(rowLetter => {
         const seatsInRow = rows[rowLetter];
-
-        // sort trong hàng theo số (A1, A2, A10)
-        seatsInRow.sort((s1, s2) => {
-            const n1 = parseInt(String(s1.seat_name).slice(1), 10);
-            const n2 = parseInt(String(s2.seat_name).slice(1), 10);
-            if (Number.isNaN(n1) && Number.isNaN(n2)) return 0;
-            if (Number.isNaN(n1)) return 1;
-            if (Number.isNaN(n2)) return -1;
-            return n1 - n2;
+        seatsInRow.sort((a, b) => {
+            const numA = parseInt(a.seat_name.substring(1));
+            const numB = parseInt(b.seat_name.substring(1));
+            return numA - numB;
         });
 
-        // row wrapper
         const rowEl = document.createElement('div');
-        rowEl.className = 'seat-row';
+        rowEl.className = 'seat-row d-flex align-items-center mb-3';
 
-        // label A/B/C
         const labelEl = document.createElement('div');
-        labelEl.className = 'seat-row-label';
+        labelEl.className = 'seat-row-label fw-bold me-3 text-center';
+        labelEl.style.width = '30px';
         labelEl.textContent = rowLetter;
 
-        // seats container
-        const seatsEl = document.createElement('div');
-        seatsEl.className = 'seat-row-seats';
+        const seatsWrapper = document.createElement('div');
+        seatsWrapper.className = 'seat-row-seats d-flex flex-wrap gap-2';
 
-        for (const seat of seatsInRow) {
+        seatsInRow.forEach(seat => {
             const btn = document.createElement('button');
-            btn.classList.add('btn', 'seat-btn');
-            btn.style.width = '45px';
-            btn.style.height = '45px';
+            btn.className = 'btn seat-btn p-0 d-flex align-items-center justify-content-center';
+            btn.style.width = '40px';
+            btn.style.height = '40px';
+            btn.style.fontSize = '12px';
             btn.textContent = seat.seat_name;
 
-            btn.dataset.seatId = seat.seat_id;
-            btn.dataset.price = seat.price;
-            btn.dataset.name = seat.seat_name;
-            btn.dataset.ticketTypeName = seat.ticket_type_name;
-
-            // SOLD/LOCKED (backend của bạn dùng AVAILABLE/LOCKED/SOLD)
-            if (seat.seat_status === 'SOLD' || seat.seat_status === 'LOCKED') {
+            if (seat.status === 'SOLD' || seat.status === 'LOCKED') {
                 btn.classList.add('btn-secondary', 'disabled');
-                btn.title = "Ghế đã có người mua/đang được giữ";
+                btn.title = "Ghế không khả dụng";
             } else {
-                const ticketTypeName = (seat.ticket_type_name || '').toLowerCase();
-                if (ticketTypeName.includes('vip')) {
+                const ticketType = (seat.ticket_type_name || '').toLowerCase();
+                if (ticketType.includes('vip')) {
                     btn.classList.add('btn-outline-warning');
                 } else {
                     btn.classList.add('btn-outline-success');
                 }
-                btn.addEventListener('click', () => toggleSeat(btn));
+                btn.onclick = () => toggleSeat(seat.seat_id, seat.seat_name, seat.price, btn);
             }
-
-            seatsEl.appendChild(btn);
-        }
+            seatsWrapper.appendChild(btn);
+        });
 
         rowEl.appendChild(labelEl);
-        rowEl.appendChild(seatsEl);
+        rowEl.appendChild(seatsWrapper);
         seatContainer.appendChild(rowEl);
-    }
+    });
 }
 
-
-function toggleSeat(btn) {
-    const seatId = btn.dataset.seatId;
-    const seatName = btn.dataset.name;
-    const price = parseFloat(btn.dataset.price);
-
-    const index = selectedSeats.findIndex(s => s.id === seatId);
+function toggleSeat(id, name, price, btn) {
+    const index = selectedSeats.findIndex(s => s.id === id);
 
     if (index > -1) {
         selectedSeats.splice(index, 1);
         btn.classList.remove('btn-success', 'text-white');
-        const ticketTypeName = btn.dataset.ticketTypeName || '';
-        if (ticketTypeName.includes('VIP')) {
-            btn.classList.add('btn-outline-warning');
-        } else {
-            btn.classList.add('btn-outline-success');
-        }
     } else {
         if (selectedSeats.length >= 10) {
             alert("Bạn chỉ được chọn tối đa 10 ghế cho mỗi đơn hàng!");
             return;
         }
-        selectedSeats.push({id: seatId, name: seatName, price: price});
-        btn.classList.remove('btn-outline-success', 'btn-outline-warning');
-
+        selectedSeats.push({ id, name, price });
         btn.classList.add('btn-success', 'text-white');
     }
-
     updateTicketList();
 }
 
@@ -166,12 +128,12 @@ function updateTicketList() {
     list.innerHTML = selectedSeats.map(s => `
         <li class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center">
             <span>Ghế <b>${s.name}</b></span>
-            <span class="fw-bold">${new Intl.NumberFormat('vi-VN').format(s.price)} đ</span>
+            <span class="fw-bold">${formatVND(s.price)}</span>
         </li>
     `).join('');
 
     const total = selectedSeats.reduce((sum, s) => sum + s.price, 0);
-    totalEl.innerText = new Intl.NumberFormat('vi-VN').format(total) + ' đ';
+    totalEl.innerText = formatVND(total);
     checkoutBtn.disabled = false;
 }
 
@@ -182,111 +144,51 @@ function renderEventInfo(event) {
     }
 
     const imgEl = document.getElementById('event-detail-image');
-    if (imgEl) imgEl.src = event.thumbnail || '../images/default-event.png';
+    if (imgEl) imgEl.src = event.thumbnail || '/images/default-event.png';
 
     document.getElementById('event-detail-title').textContent = event.title;
     document.getElementById('event-detail-location').textContent = event.location;
 
     const date = new Date(event.start_time);
-    const formattedDate = date.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'})
-        + " - " + date.toLocaleDateString('vi-VN');
-    document.getElementById('event-detail-time').textContent = formattedDate;
+    document.getElementById('event-detail-time').textContent =
+        date.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}) + " - " + date.toLocaleDateString('vi-VN');
 
     let minPrice = 0;
     if (event.ticket_types && event.ticket_types.length > 0) {
         minPrice = Math.min(...event.ticket_types.map(t => t.price));
     }
-    document.getElementById('event-detail-price').textContent =
-        new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(minPrice);
-
+    document.getElementById('event-detail-price').textContent = formatVND(minPrice);
     document.getElementById('event-detail-description').innerHTML = event.description || "Đang cập nhật...";
 
-    if (event.organizer) {
-        document.getElementById('organizer-name').textContent = event.organizer.company_name;
-    }
+    const orgName = event.organizer_name || (event.organizer ? event.organizer.company_name : "Đang cập nhật...");
+    document.getElementById('organizer-name').textContent = orgName;
 }
-
 
 document.addEventListener('DOMContentLoaded', async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const eventId = urlParams.get('id');
 
-
     if (!eventId) {
         alert("ID sự kiện không hợp lệ!");
-        window.location.href = 'index.html';
+        window.location.href = '/';
         return;
     }
 
-    const eventData = await getEventData(eventId);
-    const seatData = await getSeats(eventId);
+    const [eventData, seatData] = await Promise.all([
+        getEventData(eventId),
+        getSeats(eventId)
+    ]);
+
     renderEventInfo(eventData);
     renderSeats(seatData);
 
-    document.getElementById('btn-checkout').addEventListener('click', () => {
-
+    document.getElementById('btn-checkout').onclick = () => {
         const checkoutData = {
-            eventId: parseInt(eventId), // Pass ID của sự kiện
-            seats: selectedSeats,       // Chứa mảng ghế hiện tại
+            eventId: parseInt(eventId),
+            seats: selectedSeats,
             totalPrice: selectedSeats.reduce((sum, s) => sum + s.price, 0)
         };
-        sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData))
-        // Chuyển trang sang trang thanh toán của bạn
+        sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData));
         window.location.href = '/booking-detail';
-    });
-
-
-    const loginItem = document.getElementById('nav-login-item');
-    const registerItem = document.getElementById('nav-register-item');
-    const authMenu = document.getElementById('auth-menu');
-
-    const loggedInUser = localStorage.getItem('ticketHubUser');
-
-    if (loggedInUser) {
-        if (loginItem) loginItem.classList.add('d-none');
-        if (registerItem) registerItem.classList.add('d-none');
-        if (authMenu) {
-            authMenu.classList.remove('d-none');
-            authMenu.classList.add('d-flex');
-        }
-
-        // Đổ dữ liệu User lên giao diện
-        const userData = JSON.parse(loggedInUser);
-        if (userData.name) {
-            document.getElementById('header-username').textContent = userData.name;
-            const fnEl = document.getElementById('header-user-fullname');
-            if (fnEl) fnEl.textContent = userData.name;
-        }
-        if (userData.avatar) {
-            document.getElementById('header-avatar').src = userData.avatar;
-        }
-        if (userData.username) {
-            const unEl = document.getElementById('header-user-username');
-            if (unEl) unEl.textContent = '@' + userData.username;
-        }
-        if (userData.role) {
-            const typeEl = document.getElementById('header-user-type');
-            const roleMap = { 'customer': 'Khách Hàng', 'organizer': 'Ban Tổ Chức', 'admin': 'Quản Trị Viên' };
-            if (typeEl) typeEl.textContent = roleMap[userData.role] || userData.role.toUpperCase();
-        }
-    } else {
-        if (loginItem) loginItem.classList.remove('d-none');
-        if (registerItem) registerItem.classList.remove('d-none');
-        if (authMenu) {
-            authMenu.classList.remove('d-flex');
-            authMenu.classList.add('d-none');
-        }
-    }
-
-    // Xử lý nút Đăng xuất
-    const btnLogout = document.getElementById('btn-logout');
-    if (btnLogout) {
-        btnLogout.addEventListener('click', (e) => {
-            e.preventDefault();
-            localStorage.removeItem('ticketHubUser');
-            localStorage.removeItem('ticketHubToken');
-            window.location.reload(); // Load lại trang để cập nhật UI
-        });
-    }
+    };
 });
-

@@ -5,11 +5,24 @@ services:
     image: rabbitmq:3-management-alpine
     container_name: tickethub_rabbitmq
     ports:
-        - "5672:5672"
-        - "15672:15672"
+      - "5672:5672"
+      - "15672:15672"
     volumes:
-        - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_data:/var/lib/rabbitmq
     restart: always
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ticket_ngrok
+    ports:
+      - "4040:4040"
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_TOKEN}
+    command:
+      - "http"
+      - "--url=${NGROK_DOMAIN}"
+      - "host.docker.internal:8000"
+    restart: unless-stopped
 
 volumes:
   rabbitmq_data:

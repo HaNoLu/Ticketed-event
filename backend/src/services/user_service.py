@@ -1,3 +1,4 @@
+# File: backend/src/services/user_service.py
 from models import db, User, Customer, Organizer, Admin
 from werkzeug.security import generate_password_hash
 from sqlalchemy import text
@@ -11,15 +12,10 @@ def get_all_users():
         user_list = []
         for u in users:
             user_list.append({
-                "id": u.id,
-                "id_str": f"#{u.id}",
-                "name": u.name,
-                "email": u.email,
-                "phone_number": u.phone_number or "Chưa cập nhật",
-                "username": u.username,
+                "id": u.id, "id_str": f"#{u.id}", "name": u.name, "email": u.email,
+                "phone_number": u.phone_number or "Chưa cập nhật", "username": u.username,
                 "avatar": u.avatar if u.avatar else "https://ui-avatars.com/api/?name=" + u.name,
-                "status": u.status,
-                "role": u.type,
+                "status": u.status, "role": u.type,
                 "dob": u.dob.strftime("%d/%m/%Y") if u.dob else "Chưa cập nhật"
             })
         return {"status": "success", "data": user_list}, 200
@@ -55,13 +51,12 @@ def change_user_role(user_id, new_role):
 
         db.session.execute(text(f"DELETE FROM {old_role} WHERE id = :id"), {"id": user_id})
         db.session.execute(text("UPDATE user SET type = :new_role WHERE id = :id"),
-                           {"new_role": new_role, "id": user_id})
+                          {"new_role": new_role, "id": user_id})
 
         if new_role == 'customer':
             db.session.execute(text("INSERT INTO customer (id, tier) VALUES (:id, 'MEMBER')"), {"id": user_id})
         elif new_role == 'organizer':
-            db.session.execute(text("INSERT INTO organizer (id, company_name, bank_account) VALUES (:id, '', '')"),
-                               {"id": user_id})
+            db.session.execute(text("INSERT INTO organizer (id, company_name, bank_account) VALUES (:id, '', '')"), {"id": user_id})
         elif new_role == 'admin':
             db.session.execute(text("INSERT INTO admin (id, access_level) VALUES (:id, 1)"), {"id": user_id})
 
@@ -99,16 +94,13 @@ def add_new_user_by_admin(data, avatar_file=None):
 
         if role == 'organizer':
             new_user = Organizer(id=new_id, name=data['name'], email=data['email'], phone_number=data['phone'],
-                                 username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url,
-                                 status=True)
+                                username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url, status=True)
         elif role == 'admin':
             new_user = Admin(id=new_id, name=data['name'], email=data['email'], phone_number=data['phone'],
-                             username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url,
-                             status=True)
+                            username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url, status=True)
         else:
             new_user = Customer(id=new_id, name=data['name'], email=data['email'], phone_number=data['phone'],
-                                username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url,
-                                status=True)
+                               username=data['username'], password=hashed_password, dob=dob_obj, avatar=avatar_url, status=True)
 
         db.session.add(new_user)
         db.session.commit()

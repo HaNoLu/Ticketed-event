@@ -1,3 +1,4 @@
+# File: backend/src/routes/organizer_routes.py
 import os
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify, current_app
@@ -60,10 +61,7 @@ def organizer_page():
     revenue_data = rev_res.get('data', {}) if rev_res.get('status') == 'success' else {}
     events_data = evt_res.get('data', [])
     events_data = events_data[:5]
-    return render_template('organizer.html',
-                           active_nav='dashboard',
-                           revenue=revenue_data,
-                           events=events_data)
+    return render_template('organizer.html', active_nav='dashboard', revenue=revenue_data, events=events_data)
 
 
 @organizer_bp.route('/organizer/events', methods=['GET'])
@@ -179,8 +177,7 @@ def organizer_tickets():
         all_events = res_events.get('data', [])
         events_list = [e for e in all_events if e.get('status') == 'PUBLISHED']
 
-    return render_template('organizer.html', page='ticket_layout.html', active_nav='tickets', event=event_detail,
-                           events=events_list)
+    return render_template('organizer.html', page='ticket_layout.html', active_nav='tickets', event=event_detail, events=events_list)
 
 
 @organizer_bp.route('/api/v1/organizer/events/<int:event_id>/seats', methods=['GET'])
