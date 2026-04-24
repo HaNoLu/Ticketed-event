@@ -1,14 +1,10 @@
+# File: backend/src/routes/admin_routes.py
 import io
 import pandas as pd
 from datetime import datetime
 from sqlalchemy import func
-from flask_jwt_extended import jwt_required,get_jwt_identity
-from flask import request, jsonify
-from models import db,User,Customer,Organizer,Admin,Order,Event,OrderStatusEnum
-
-
-
-from flask import Blueprint, render_template, jsonify, request,send_file
+from flask import Blueprint, render_template, jsonify, request, send_file
+from models import db, User, Customer, Organizer, Admin, Order, Event, OrderStatusEnum
 from services import event_service, user_service, admin_service
 
 admin_bp = Blueprint('admin', __name__)
@@ -123,26 +119,21 @@ def payout_event_api(event_id):
 
 @admin_api_bp.route('/export/revenue', methods=['GET'])
 def export_revenue_excel():
-    # 1. Lấy event_id từ tham số URL truyền lên từ giao diện
     event_id = request.args.get('event_id')
 
-    # 2. Xây dựng Query tính doanh thu
     query = db.session.query(
-        Event.title,
-        Organizer.company_name,
+        Event.title, Organizer.company_name,
         func.count(Order.id).label('total_orders'),
         func.sum(Order.total_amount).label('total_revenue')
     ).join(Order, Event.id == Order.event_id) \
-        .join(Organizer, Event.organizer_id == Organizer.id) \
-        .filter(Order.status == OrderStatusEnum.PAID)
+     .join(Organizer, Event.organizer_id == Organizer.id) \
+     .filter(Order.status == OrderStatusEnum.PAID)
 
-    # 3. NẾU CÓ CHỌN SỰ KIỆN -> Lọc chính xác theo Event ID
     if event_id and event_id.isdigit():
         query = query.filter(Event.id == int(event_id))
 
     revenue_data = query.group_by(Event.id).all()
 
-    # 4. Xử lý Data xuất Excel
     data = []
     total_platform_fee = 0
     total_all_revenue = 0
@@ -152,29 +143,25 @@ def export_revenue_excel():
         organizer = row.company_name
         total_orders = row.total_orders
         total_revenue = float(row.total_revenue)
-        platform_fee = total_revenue * 0.10  # Lấy 10% phí
+        platform_fee = total_revenue * 0.10
 
         total_all_revenue += total_revenue
         total_platform_fee += platform_fee
 
         data.append({
-            "Tên Sự Kiện": event_title,
-            "Ban Tổ Chức": organizer,
+            "Tên Sự Kiện": event_title, "Ban Tổ Chức": organizer,
             "Số Đơn Thành Công": total_orders,
             "Tổng Tiền Bán Vé (VNĐ)": f"{total_revenue:,.0f}",
             "Phí Hệ Thống 10% (VNĐ)": f"{platform_fee:,.0f}",
             "Cần Thanh Toán Cho BTC (VNĐ)": f"{(total_revenue - platform_fee):,.0f}"
         })
 
-    # Dòng trống
-    data.append({"Tên Sự Kiện": "", "Ban Tổ Chức": "", "Số Đơn Thành Công": "", "Tổng Tiền Bán Vé (VNĐ)": "",
-                 "Phí Hệ Thống 10% (VNĐ)": "", "Cần Thanh Toán Cho BTC (VNĐ)": ""})
+    data.append({"Tên Sự Kiện": "", "Ban Tổ Chức": "", "Số Đơn Thành Công": "",
+                 "Tổng Tiền Bán Vé (VNĐ)": "", "Phí Hệ Thống 10% (VNĐ)": "",
+                 "Cần Thanh Toán Cho BTC (VNĐ)": ""})
 
-    # Dòng Tổng Cộng
     data.append({
-        "Tên Sự Kiện": "TỔNG CỘNG HỆ THỐNG",
-        "Ban Tổ Chức": "",
-        "Số Đơn Thành Công": "",
+        "Tên Sự Kiện": "TỔNG CỘNG HỆ THỐNG", "Ban Tổ Chức": "", "Số Đơn Thành Công": "",
         "Tổng Tiền Bán Vé (VNĐ)": f"{total_all_revenue:,.0f}",
         "Phí Hệ Thống 10% (VNĐ)": f"{total_platform_fee:,.0f}",
         "Cần Thanh Toán Cho BTC (VNĐ)": f"{(total_all_revenue - total_platform_fee):,.0f}"
@@ -192,9 +179,5 @@ def export_revenue_excel():
     output.seek(0)
     filename = f"Revenue_Report_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx"
 
-    return send_file(
-        output,
-        download_name=filename,
-        as_attachment=True,
-        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    )
+    return send_file(output, download_name=filename, as_attachment=True,
+                     mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')

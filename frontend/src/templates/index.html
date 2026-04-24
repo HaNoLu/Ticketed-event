@@ -10,43 +10,34 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" href="https://res.cloudinary.com/dmhnfoc9i/image/upload/v1773765476/ticket_vxbm4a.png" type="image/png">
-
     <link rel="stylesheet" href="../css/index.css">
 </head>
 <body class="bg-light">
+
 <header class="header py-2">
     <nav class="navbar navbar-expand-lg navbar-light">
         <div class="container">
-            <a class="navbar-brand text-light header-logo fw-bold fs-3" href="index.html">
-                TICKETWEB
-            </a>
-
+            <a class="navbar-brand text-light header-logo fw-bold fs-3" href="/">TICKETWEB</a>
             <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false"
-                    aria-label="Toggle navigation">
+                    data-bs-target="#navbarContent">
                 <span class="navbar-toggler-icon"></span>
             </button>
-
             <div class="collapse navbar-collapse" id="navbarContent">
-                <form class="d-flex mx-auto w-50 my-3 my-lg-0 header-search-form">
+                <form id="search-form" class="d-flex mx-auto w-50 my-3 my-lg-0 header-search-form">
                     <div class="input-group">
-                        <input type="text" class="form-control rounded-start-pill ps-4 py-2 border-end-0"
-                               placeholder="Tìm kiếm sự kiện, nghệ sĩ, địa điểm...">
-                        <button class="btn header-search-btn rounded-end-pill px-4 fw-semibold" type="submit">
-                            <i class="bi bi-search me-1"></i>
-                        </button>
+                        <input type="text" id="search-input"
+                               class="form-control rounded-start-pill ps-4 py-2 border-end-0"
+                               placeholder="Tìm kiếm sự kiện, địa điểm...">
+                        <button class="btn header-search-btn rounded-end-pill px-4 fw-semibold" type="submit"><i
+                                class="bi bi-search me-1"></i></button>
                     </div>
                 </form>
-
                 <div class="ms-auto d-flex align-items-center" id="headerAuthArea">
                     <ul class="navbar-nav align-items-center">
-                        <li class="nav-item me-lg-3">
-                            <a class="nav-link header-nav-link fw-semibold" href="#">Tạo Sự Kiện</a>
-                        </li>
-                        <li class="nav-item me-lg-3">
+                        <li class="nav-item me-lg-3" id="nav-login-item">
                             <a class="nav-link header-nav-link fw-semibold" style="cursor: pointer;" onclick="window.location.href='/login'">Đăng Nhập</a>
                         </li>
-                        <li class="nav-item">
+                        <li class="nav-item" id="nav-register-item">
                             <a class="btn header-register-btn rounded-pill px-4 py-2 fw-semibold" style="cursor: pointer;" onclick="window.location.href='/register'">Đăng Ký</a>
                         </li>
                     </ul>
@@ -59,37 +50,53 @@
 <div class="container-fluid bg-black px-4 py-2">
     <nav>
         <ul class="nav justify-content-center">
-            <li class="nav-item"><a class="nav-link opt fw-semibold" href="#">Nhạc sống</a></li>
-            <li class="nav-item"><a class="nav-link opt fw-semibold" href="#">Sân khấu & Nghệ thuật</a></li>
-            <li class="nav-item"><a class="nav-link opt fw-semibold" href="#">Hội thảo</a></li>
+            <li class="nav-item"><a class="nav-link opt fw-semibold" style="cursor: pointer;" onclick="goToPage('/search-events?category=MUSIC')">Âm nhạc</a></li>
+            <li class="nav-item"><a class="nav-link opt fw-semibold" style="cursor: pointer;" onclick="goToPage('/search-events?category=ENTERTAINMENT')">Giải trí</a></li>
+            <li class="nav-item"><a class="nav-link opt fw-semibold" style="cursor: pointer;" onclick="goToPage('/search-events?category=WORKSHOP')">Hội thảo</a></li>
         </ul>
     </nav>
 </div>
 
-<main class="container mt-4">
-    <div class="banner-swiper swiper mb-5">
-        <div class="swiper-wrapper">
-            </div>
+<main class="container mt-4 mb-5">
+    <div class="banner-swiper swiper mb-5 rounded-4 overflow-hidden">
+        <div class="swiper-wrapper"></div>
         <div class="swiper-button-next button-swiper"></div>
         <div class="swiper-button-prev button-swiper"></div>
         <div class="swiper-pagination"></div>
     </div>
 
-    <div class="fu-section mb-5">
-        <h5 class="fw-bold mb-4 border-start border-4 border-success ps-3">Dành cho bạn</h5>
-        <div class="fu-swiper swiper">
-            <div class="swiper-wrapper">
-                <div class="swiper-slide">
-                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="/images/pic1.png" class="card-img-top" alt="Event">
-                        <div class="card-body">
-                            <h6 class="card-title fw-bold">Sự kiện mẫu</h6>
-                            <div class="text-success fw-bold mb-2">Từ 300.000đ</div>
-                            <div class="small text-muted"><i class="bi bi-calendar-event me-2"></i>12/04/2026</div>
-                        </div>
-                    </div>
-                </div>
-                </div>
+    <div id="special-section" class="mb-5">
+        <h5 class="fw-bold mb-3">Sự kiện đặc biệt</h5>
+        <div class="category-swiper special-swiper swiper pb-4">
+            <div class="swiper-wrapper"></div>
+            <div class="swiper-button-next button-swiper"></div>
+            <div class="swiper-button-prev button-swiper"></div>
+            <div class="swiper-pagination"></div>
+        </div>
+    </div>
+
+    <div id="entertainment-section" class="mb-5">
+        <h5 class="fw-bold mb-3">Giải trí</h5>
+        <div class="category-swiper entertainment-swiper swiper pb-4">
+            <div class="swiper-wrapper"></div>
+            <div class="swiper-button-next button-swiper"></div>
+            <div class="swiper-button-prev button-swiper"></div>
+        </div>
+    </div>
+
+    <div id="workshop-section" class="mb-5">
+        <h5 class="fw-bold mb-3">Hội thảo</h5>
+        <div class="category-swiper workshop-swiper swiper pb-4">
+            <div class="swiper-wrapper"></div>
+            <div class="swiper-button-next button-swiper"></div>
+            <div class="swiper-button-prev button-swiper"></div>
+        </div>
+    </div>
+
+    <div id="music-section" class="mb-5">
+        <h5 class="fw-bold mb-3">Âm nhạc</h5>
+        <div class="category-swiper music-swiper swiper pb-4">
+            <div class="swiper-wrapper"></div>
             <div class="swiper-button-next button-swiper"></div>
             <div class="swiper-button-prev button-swiper"></div>
         </div>
@@ -104,9 +111,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
-
 <script src="/js/main.js"></script>
-
+<script src="/js/common.js"></script>
 <script src="/js/index.js"></script>
 </body>
 </html>

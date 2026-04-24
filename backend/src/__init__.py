@@ -1,18 +1,14 @@
 # File: backend/src/__init__.py
 import os
-
-import yaml
 from flask import Flask
 from flask_jwt_extended import JWTManager
-from flasgger import Swagger
-
-
-
 from models import db
+from dotenv import load_dotenv
 
+load_dotenv()
 jwt = JWTManager()
 
-def create_app(test_config=None):
+def create_app():
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
     TEMPLATE_DIR = os.path.join(BASE_DIR, '../../frontend/src/templates')
     STATIC_DIR = os.path.join(BASE_DIR, '../../frontend/src')
@@ -23,34 +19,20 @@ def create_app(test_config=None):
         static_folder=STATIC_DIR,
         static_url_path=''
     )
-    app.secret_key = 'mixi_gaming'
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:08032005@localhost/event3'
+    app.secret_key = os.environ.get('SECRET_KEY', 'mixi_gaming')
+    app.config['JWT_IDENTITY_CLAIM'] = 'identity'
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'mysql+pymysql://root:08032005@localhost/event4')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['JWT_SECRET_KEY'] = 'event_ticketing_super_secret'
-    if test_config is not None:
-        app.config.update(test_config)
-    app.config['SWAGGER'] = {
-        'title': 'TicketHub API Documentation',
-        'uiversion': 3,
-        'openapi': '3.0.0'
-    }
-
-    BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-
-    yaml_path = os.path.abspath(os.path.join(BASE_DIR, '../../docs/api/openapi.yaml'))
-
-    if not os.path.exists(yaml_path):
-        raise FileNotFoundError(f" LỖI TÌM ĐƯỜNG DẪN: Không thấy file YAML tại: {yaml_path}")
-
-    with open(yaml_path, 'r', encoding='utf-8') as f:
-        swagger_template = yaml.safe_load(f)
-
-    Swagger(app, template=swagger_template)
-    # ---------------------------------------
-
+    app.config['JWT_SECRET_KEY'] = os.environ.get('JWT_SECRET_KEY', 'event_ticketing_super_secret')
 
     db.init_app(app)
     jwt.init_app(app)
+
+    @jwt.user_identity_loader
+    def user_identity_lookup(user_data):
+        if isinstance(user_data, dict):
+            return str(user_data.get('id'))
+        return str(user_data)
 
     with app.app_context():
         import models
@@ -62,6 +44,7 @@ def create_app(test_config=None):
         from routes.booking_routes import booking_bp
         from routes.customer_routes import customer_bp
         from routes.event_routes import event_bp
+        from routes.sepay_routes import sepay_bp
 
         try:
             app.register_blueprint(admin_bp)
@@ -72,7 +55,8 @@ def create_app(test_config=None):
             app.register_blueprint(booking_bp)
             app.register_blueprint(customer_bp)
             app.register_blueprint(event_bp)
+            app.register_blueprint(sepay_bp)
         except Exception as e:
-            pass 
+            print(f"Lỗi đăng ký blueprint: {e}")
 
     return app

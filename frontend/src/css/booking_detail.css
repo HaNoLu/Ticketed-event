@@ -1,51 +1,51 @@
-/* giống index.css */
+/* File: frontend/src/css/booking_detail.css */
 .header {
-  background-color: #2dc275;
+    background-color: #2dc275;
 }
 
 .header-nav-link {
-  color: white;
-  transition: color 0.2s ease-in-out;
+    color: white;
+    transition: color 0.2s ease-in-out;
 }
+
 .header-nav-link:hover {
-  color: #dc3545;
+    color: #dc3545;
 }
 
 .header-register-btn {
-  border-color: white;
-  color: white;
-  transition: all 0.2s ease-in-out;
+    border-color: white;
+    color: white;
+    transition: all 0.2s ease-in-out;
 }
+
 .header-register-btn:hover {
-  border-color: #dc3545;
-  color: #dc3545;
+    border-color: #dc3545;
+    color: #dc3545;
 }
 
-/* Order info lines */
 #order-info .order-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px dashed #e9ecef;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #e9ecef;
 }
+
 #order-info .order-line:last-child {
-  border-bottom: none;
+    border-bottom: none;
 }
 
-/* Ticket list look */
 #ticket-list .list-group-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
 
-/* Ticket code highlight nếu bạn render sau khi pay */
 #pay-result .list-group-item b {
-  color: #198754;
+    color: #198754;
 }
 
 code {
-  color: #dc3545;
+    color: #dc3545;
 }

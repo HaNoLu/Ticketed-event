@@ -1,6 +1,7 @@
+// File: frontend/src/js/admin_revenue.js
 document.addEventListener("DOMContentLoaded", function() {
     loadRevenueData();
-    loadEventsForFilter(); // Bổ sung gọi hàm load sự kiện cho Dropdown
+    loadEventsForFilter();
 });
 
 let barChartInstance = null;
@@ -14,13 +15,11 @@ const formatCurrency = (amount) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
 };
 
-//------
 async function loadEventsForFilter() {
     try {
         const response = await apiFetch('/api/v1/admin/events');
         const result = await response.json();
 
-        // Cấu trúc trả về thường bọc trong result.data hoặc là array luôn
         let events = Array.isArray(result) ? result : (result.data || []);
 
         const filterSelect = document.getElementById('eventFilter');
@@ -36,7 +35,6 @@ async function loadEventsForFilter() {
     }
 }
 
-//excel
 function exportExcel() {
     const eventId = document.getElementById('eventFilter').value;
     let downloadUrl = '/api/v1/admin/export/revenue';
@@ -47,7 +45,6 @@ function exportExcel() {
 
     window.location.href = downloadUrl;
 }
-
 
 async function loadRevenueData() {
     try {

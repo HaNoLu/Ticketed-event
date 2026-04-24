@@ -1,6 +1,5 @@
 # File: backend/src/models.py
 import enum
-
 import sys
 
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, DECIMAL, ForeignKey, Enum as SAEnum, Date
@@ -40,8 +39,6 @@ class CustomerTierEnum(enum.Enum):
     VVIP = 2
 
 
-
-
 class User(db.Model):
     __tablename__ = 'user'
 
@@ -62,13 +59,9 @@ class User(db.Model):
     }
 
 
-
-
 class Customer(User):
     __tablename__ = 'customer'
     id = Column(Integer, ForeignKey('user.id'), primary_key=True)
-
-
     tier = Column(SAEnum(CustomerTierEnum), default=CustomerTierEnum.MEMBER)
 
     __mapper_args__ = {
@@ -81,7 +74,6 @@ class Customer(User):
 class Organizer(User):
     __tablename__ = 'organizer'
     id = Column(Integer, ForeignKey('user.id'), primary_key=True)
-
     company_name = Column(String(250))
     bank_account = Column(String(100))
 
@@ -95,14 +87,11 @@ class Organizer(User):
 class Admin(User):
     __tablename__ = 'admin'
     id = Column(Integer, ForeignKey('user.id'), primary_key=True)
-
     access_level = Column(Integer, default=1)
 
     __mapper_args__ = {
         'polymorphic_identity': 'admin'
     }
-
-
 
 
 class Event(db.Model):
@@ -111,14 +100,11 @@ class Event(db.Model):
     id = Column(Integer, primary_key=True, autoincrement=True)
     organizer_id = Column(Integer, ForeignKey('organizer.id'), nullable=False)
     title = Column(String(200), nullable=False)
-
     thumbnail = Column(String(500))
     description = db.Column(db.Text)
     location = Column(String(255), nullable=False)
     start_time = Column(DateTime, nullable=False)
-
     category = Column(SAEnum(EventCategoryEnum), default=EventCategoryEnum.MUSIC)
-
     status = Column(SAEnum(EventStatusEnum), default=EventStatusEnum.PENDING)
     is_payout_completed = Column(Boolean, default=False)
     ticket_types = db.relationship('TicketType', backref='event', lazy=True)
@@ -147,7 +133,6 @@ class Seat(db.Model):
     event_id = Column(Integer, ForeignKey('events.id'), nullable=False)
     ticket_type_id = Column(Integer, ForeignKey('ticket_types.id'), nullable=False)
     seat_name = Column(String(10), nullable=False)
-
     status = Column(SAEnum(SeatStatusEnum), default=SeatStatusEnum.AVAILABLE)
     locked_until = Column(DateTime)
 
@@ -163,9 +148,7 @@ class Order(db.Model):
     customer_id = Column(Integer, ForeignKey('customer.id'), nullable=False)
     event_id = Column(Integer, ForeignKey('events.id'), nullable=False)
     total_amount = Column(DECIMAL(10, 2), nullable=False)
-
     status = Column(SAEnum(OrderStatusEnum), default=OrderStatusEnum.PENDING)
-
     created_at = Column(DateTime, default=func.now())
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
@@ -182,7 +165,6 @@ class Ticket(db.Model):
     is_checked_in = Column(Boolean, default=False)
 
 
-
 def create_db():
     sys.modules['models'] = sys.modules[__name__]
     from __init__ import create_app
@@ -194,5 +176,3 @@ def create_db():
 
 if __name__ == "__main__":
     create_db()
-
-

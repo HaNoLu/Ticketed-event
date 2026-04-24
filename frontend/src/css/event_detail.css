@@ -1,12 +1,11 @@
+/* File: frontend/src/css/event_detail.css */
 .header {
     background-color: #2dc275;
 }
 
-
 .header-search-form .form-control {
     background-color: #f4f4f4;
 }
-
 
 .header-search-btn {
     background-color: #dc3545;
@@ -20,7 +19,6 @@
     color: white;
 }
 
-
 .header-nav-link {
     color: white;
     transition: color 0.2s ease-in-out;
@@ -29,7 +27,6 @@
 .header-nav-link:hover {
     color: #dc3545;
 }
-
 
 .header-register-btn {
     border-color: white;
@@ -50,16 +47,14 @@
     color: #2dc275;
 }
 
-/* FORCE seat map to render by rows (A, B, C...) */
 #seat-map-container {
     display: flex !important;
-    flex-direction: column !important; /* quan trọng: xếp theo cột */
-    flex-wrap: nowrap !important;      /* không wrap theo kiểu ngang nữa */
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
     gap: 10px !important;
     align-items: center;
 }
 
-/* mỗi hàng (A/B/C) là một dòng */
 .seat-row {
     display: flex;
     align-items: center;
@@ -68,18 +63,16 @@
     justify-content: center;
 }
 
-/* nhãn A/B/C */
 .seat-row-label {
     width: 28px;
     text-align: center;
     font-weight: 700;
 }
 
-/* các ghế trong hàng */
 .seat-row-seats {
     display: flex;
     flex-direction: row;
-    flex-wrap: wrap; /* nếu hàng có quá nhiều ghế, cho tự xuống dòng trong chính hàng đó */
+    flex-wrap: wrap;
     gap: 8px;
     justify-content: center;
 }

@@ -1,4 +1,4 @@
-
+// File: frontend/src/js/admin_events.js
 document.addEventListener("DOMContentLoaded", function() {
     loadEvents();
 
@@ -59,7 +59,6 @@ function renderEventTable() {
 
     const statusValue = document.getElementById('statusFilter').value;
     const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
-    // loc dat
     const filteredEvents = globalEvents.filter(ev => {
         const matchStatus = statusValue === 'all' || ev.status_value.toString() === statusValue;
         const matchSearch = searchText === '' ||
@@ -69,12 +68,11 @@ function renderEventTable() {
     });
 
     if (filteredEvents.length === 0) {
-         tableBody.innerHTML = '<tr><td colspan="6" class="text-center p-5 text-muted">không tìm thấy sự kiện nào phù hợp</td></tr>';
-         renderPagination(0);
-         return;
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center p-5 text-muted">không tìm thấy sự kiện nào phù hợp</td></tr>';
+        renderPagination(0);
+        return;
     }
 
-    // tinh toan phan trang
     const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
     if (currentPage > totalPages) currentPage = totalPages;
 
@@ -82,7 +80,6 @@ function renderEventTable() {
     const endIndex = startIndex + itemsPerPage;
     const paginatedEvents = filteredEvents.slice(startIndex, endIndex);
 
-    // render data
     paginatedEvents.forEach(event => {
         let statusBadge = '';
         let actionButtons = `<button class="btn btn-sm btn-outline-info me-1 view-event-btn" data-id="${event.id}" title="Xem chi tiết"><i class="fas fa-eye"></i></button>`;
@@ -115,11 +112,9 @@ function renderEventTable() {
         tableBody.insertAdjacentHTML('beforeend', rowHTML);
     });
 
-    // ve nut chuyen trang
     renderPagination(totalPages);
 }
 
-// ve thanh phan trang
 function renderPagination(totalPages) {
     const paginationContainer = document.getElementById('paginationContainer');
     if (!paginationContainer) return;
@@ -164,14 +159,12 @@ function renderPagination(totalPages) {
     paginationContainer.innerHTML = html;
 }
 
-// doi trang
 window.changePage = function(page, event) {
     event.preventDefault();
     currentPage = page;
     renderEventTable();
 }
 
-// mo popup
 function openEventDetailModal(eventId) {
     const event = globalEvents.find(ev => ev.id == eventId);
     if (!event) return;
@@ -209,7 +202,6 @@ function openEventDetailModal(eventId) {
     modal.show();
 }
 
-// cap nhat trang thai
 async function updateEventStatus(eventId, action) {
     const isApprove = action === 'approve';
     if (!confirm(`bạn có chắc muốn ${isApprove ? 'Phê duyệt' : 'Từ chối'} sự kiện này`)) return;
