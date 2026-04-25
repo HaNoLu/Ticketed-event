@@ -55,6 +55,10 @@ def login_required(f):
 @login_required
 def organizer_page():
     user_id = session.get('user_id')
+    from models import Organizer
+    org = Organizer.query.get(user_id)
+    company_name = org.company_name if org else "BTC"
+    
     rev_res, _ = OrganizerController.get_revenue(user_id)
     evt_res, _ = OrganizerController.get_my_events(user_id)
     revenue_data = rev_res.get('data', {}) if rev_res.get('status') == 'success' else {}
@@ -62,6 +66,7 @@ def organizer_page():
     events_data = events_data[:5]
     return render_template('organizer.html',
                            active_nav='dashboard',
+                           company_name=company_name,
                            revenue=revenue_data,
                            events=events_data)
 
@@ -70,13 +75,17 @@ def organizer_page():
 @login_required
 def organizer_events():
     user_id = session.get('user_id')
+    from models import Organizer
+    org = Organizer.query.get(user_id)
+    company_name = org.company_name if org else "BTC"
+
     evt_res, status_code = OrganizerController.get_my_events(user_id)
 
     if request.is_json or request.path.startswith('/api/'):
         return jsonify(evt_res), status_code
 
     events_data = evt_res.get('data', []) if evt_res.get('status') != 'error' else []
-    return render_template('organizer.html', page='event.html', active_nav='events', events=events_data)
+    return render_template('organizer.html', page='event.html', active_nav='events', events=events_data, company_name=company_name)
 
 
 @organizer_bp.route('/organizer/events/add', methods=['POST'])
@@ -162,6 +171,10 @@ def edit_event(event_id):
 @login_required
 def organizer_tickets():
     user_id = session.get('user_id')
+    from models import Organizer
+    org = Organizer.query.get(user_id)
+    company_name = org.company_name if org else "BTC"
+
     event_id = request.args.get('event_id')
     event_detail = None
     events_list = []
@@ -180,7 +193,7 @@ def organizer_tickets():
         events_list = [e for e in all_events if e.get('status') == 'PUBLISHED']
 
     return render_template('organizer.html', page='ticket_layout.html', active_nav='tickets', event=event_detail,
-                           events=events_list)
+                           events=events_list, company_name=company_name)
 
 
 @organizer_bp.route('/api/v1/organizer/events/<int:event_id>/seats', methods=['GET'])
@@ -253,7 +266,8 @@ def reset_tickets(event_id):
 @login_required
 def generate_default_tickets(event_id):
     user_id = session.get('user_id')
-    res, status_code = OrganizerController.generate_default_layout(event_id, user_id)
+    layout_type = request.form.get('layout_type', 'horizontal')
+    res, status_code = OrganizerController.generate_default_layout(event_id, user_id, layout_type)
     if res.get('status') == 'success':
         flash(res.get('message'), 'success')
     else:
@@ -278,6 +292,10 @@ def simulate_sales(event_id):
 @login_required
 def organizer_checkin():
     user_id = session.get('user_id')
+    from models import Organizer
+    org = Organizer.query.get(user_id)
+    company_name = org.company_name if org else "BTC"
+    
     checkin_res = None
 
     if request.method == 'POST':
@@ -291,17 +309,21 @@ def organizer_checkin():
             if request.is_json or request.path.startswith('/api/'):
                 return jsonify(checkin_res), status_code
 
-    return render_template('organizer.html', page='checkin.html', active_nav='checkin', checkin_res=checkin_res)
+    return render_template('organizer.html', page='checkin.html', active_nav='checkin', checkin_res=checkin_res, company_name=company_name)
 
 
 @organizer_bp.route('/organizer/revenue')
 @login_required
 def organizer_revenue():
     user_id = session.get('user_id')
+    from models import Organizer
+    org = Organizer.query.get(user_id)
+    company_name = org.company_name if org else "BTC"
+
     rev_res, status_code = OrganizerController.get_revenue(user_id)
 
     if request.is_json or request.path.startswith('/api/'):
         return jsonify(rev_res), status_code
 
     revenue_data = rev_res.get('data', {}) if rev_res.get('status') == 'success' else {}
-    return render_template('organizer.html', page='organizer_revenue.html', active_nav='revenue', revenue=revenue_data)
+    return render_template('organizer.html', page='organizer_revenue.html', active_nav='revenue', revenue=revenue_data, company_name=company_name)
