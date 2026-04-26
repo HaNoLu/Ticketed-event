@@ -1,5 +1,4 @@
-// File: frontend/src/js/event_detail.js
-const API_BASE_URL = '/api/v1';
+// API_BASE_URL is already defined in common.js
 
 let selectedSeats = [];
 let eventId = null;
@@ -60,8 +59,8 @@ function renderSeats(seatData) {
     const createSeatBtn = (seat) => {
         const btn = document.createElement('button');
         const isSelected = selectedSeats.some(s => s.id === seat.seat_id);
-        const isSold = seat.seat_status === 'SOLD' || seat.seat_status === 'LOCKED';
-        const isLocked = seat.seat_status === 'LOCKED';
+        const isSold = seat.status === 'SOLD' || seat.status === 'LOCKED';
+        const isLocked = seat.status === 'LOCKED';
 
         btn.className = 'btn p-0 d-flex align-items-center justify-content-center fw-bold shadow-sm';
         btn.style.width = '32px';
@@ -71,7 +70,7 @@ function renderSeats(seatData) {
         btn.style.flexShrink = '0';
         btn.innerText = seat.seat_name;
 
-        if (seat.seat_status === 'SOLD') {
+        if (seat.status === 'SOLD') {
             btn.style.backgroundColor = '#6c757d';
             btn.style.color = '#fff';
             btn.style.cursor = 'not-allowed';
@@ -240,26 +239,59 @@ function renderEventInfo(event) {
         return;
     }
 
+    // Cập nhật ảnh thumbnail
     const imgEl = document.getElementById('event-detail-image');
-    if (imgEl) imgEl.src = event.thumbnail || '/images/default-event.png';
+    if (imgEl) {
+        imgEl.src = event.thumbnail || 'https://via.placeholder.com/800x600?text=No+Image';
+        imgEl.onerror = () => { imgEl.src = 'https://via.placeholder.com/800x600?text=Error+Loading+Image'; };
+    }
 
-    document.getElementById('event-detail-title').textContent = event.title;
-    document.getElementById('event-detail-location').textContent = event.location;
+    // Cập nhật thông tin cơ bản
+    const titleEl = document.getElementById('event-detail-title');
+    if (titleEl) titleEl.textContent = event.title || "Sự kiện không tên";
 
-    const date = new Date(event.start_time);
-    document.getElementById('event-detail-time').textContent = 
-        date.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}) + " - " + date.toLocaleDateString('vi-VN');
+    const locEl = document.getElementById('event-detail-location');
+    if (locEl) locEl.textContent = event.location || "Địa điểm đang cập nhật";
 
-    let minPrice = 0;
-    if (event.ticket_types && event.ticket_types.length > 0) {
-        minPrice = Math.min(...event.ticket_types.map(t => t.price));
+    // Xử lý thời gian
+    const timeEl = document.getElementById('event-detail-time');
+    if (timeEl && event.start_time) {
+        const date = new Date(event.start_time);
+        if (!isNaN(date.getTime())) {
+            timeEl.textContent = date.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}) + " - " + date.toLocaleDateString('vi-VN');
+        } else {
+            timeEl.textContent = event.start_time;
+        }
+    }
+
+    // Xử lý giá vé
+    const priceEl = document.getElementById('event-detail-price');
+    if (priceEl) {
+        let minPrice = 0;
+        if (event.ticket_types && event.ticket_types.length > 0) {
+            const prices = event.ticket_types.map(t => parseFloat(t.price)).filter(p => !isNaN(p));
+            if (prices.length > 0) minPrice = Math.min(...prices);
+        }
+        priceEl.textContent = window.formatVND ? window.formatVND(minPrice) : (minPrice.toLocaleString() + ' đ');
     }
     
-    document.getElementById('event-detail-price').textContent = formatVND(minPrice);
-    document.getElementById('event-detail-description').innerHTML = event.description || "Đang cập nhật...";
+    // Xử lý mô tả
+    const descEl = document.getElementById('event-detail-description');
+    if (descEl) {
+        descEl.innerHTML = event.description || '<p class="text-muted italic">Mô tả sự kiện đang được cập nhật...</p>';
+    }
     
-    const orgName = event.organizer_name || (event.organizer ? event.organizer.company_name : "Ban tổ chức");
-    document.getElementById('organizer-name').textContent = orgName;
+    // Thông tin Ban tổ chức
+    const orgNameEl = document.getElementById('organizer-name');
+    if (orgNameEl) {
+        const orgName = event.organizer_name || (event.organizer ? event.organizer.company_name : "Ban tổ chức");
+        orgNameEl.textContent = orgName;
+    }
+
+    const orgAvatarEl = document.getElementById('organizer-avatar');
+    if (orgAvatarEl && event.organizer && event.organizer.avatar) {
+        orgAvatarEl.src = event.organizer.avatar;
+    }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

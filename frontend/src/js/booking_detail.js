@@ -1,5 +1,4 @@
-// File: frontend/src/js/booking_detail.js
-const API_BASE_URL = '/api/v1';
+// API_BASE_URL is already defined in common.js
 
 let currentCheckoutData = null;
 

@@ -53,25 +53,33 @@ def login_required(f):
 @login_required
 def organizer_page():
     user_id = session.get('user_id')
+    from models import Organizer
+    organizer = Organizer.query.get(user_id)
+    company_name = organizer.company_name if organizer else "Ban Tổ Chức"
+    
     rev_res, _ = OrganizerController.get_revenue(user_id)
     evt_res, _ = OrganizerController.get_my_events(user_id)
     revenue_data = rev_res.get('data', {}) if rev_res.get('status') == 'success' else {}
     events_data = evt_res.get('data', [])
     events_data = events_data[:5]
-    return render_template('organizer.html', active_nav='dashboard', revenue=revenue_data, events=events_data)
+    return render_template('organizer.html', active_nav='dashboard', revenue=revenue_data, events=events_data, company_name=company_name)
 
 
 @organizer_bp.route('/organizer/events', methods=['GET'])
 @login_required
 def organizer_events():
     user_id = session.get('user_id')
+    from models import Organizer
+    organizer = Organizer.query.get(user_id)
+    company_name = organizer.company_name if organizer else "Ban Tổ Chức"
+    
     evt_res, status_code = OrganizerController.get_my_events(user_id)
 
     if request.is_json or request.path.startswith('/api/'):
         return jsonify(evt_res), status_code
 
     events_data = evt_res.get('data', []) if evt_res.get('status') != 'error' else []
-    return render_template('organizer.html', page='event.html', active_nav='events', events=events_data)
+    return render_template('organizer.html', page='event.html', active_nav='events', events=events_data, company_name=company_name)
 
 
 @organizer_bp.route('/organizer/events/add', methods=['POST'])
@@ -157,6 +165,10 @@ def edit_event(event_id):
 @login_required
 def organizer_tickets():
     user_id = session.get('user_id')
+    from models import Organizer
+    organizer = Organizer.query.get(user_id)
+    company_name = organizer.company_name if organizer else "Ban Tổ Chức"
+    
     event_id = request.args.get('event_id')
     event_detail = None
     events_list = []
@@ -174,7 +186,7 @@ def organizer_tickets():
         all_events = res_events.get('data', [])
         events_list = [e for e in all_events if e.get('status') == 'PUBLISHED']
 
-    return render_template('organizer.html', page='ticket_layout.html', active_nav='tickets', event=event_detail, events=events_list)
+    return render_template('organizer.html', page='ticket_layout.html', active_nav='tickets', event=event_detail, events=events_list, company_name=company_name)
 
 
 @organizer_bp.route('/api/v1/organizer/events/<int:event_id>/seats', methods=['GET'])
@@ -273,6 +285,10 @@ def simulate_sales(event_id):
 @login_required
 def organizer_checkin():
     user_id = session.get('user_id')
+    from models import Organizer
+    organizer = Organizer.query.get(user_id)
+    company_name = organizer.company_name if organizer else "Ban Tổ Chức"
+    
     checkin_res = None
 
     if request.method == 'POST':
@@ -286,17 +302,21 @@ def organizer_checkin():
             if request.is_json or request.path.startswith('/api/'):
                 return jsonify(checkin_res), status_code
 
-    return render_template('organizer.html', page='checkin.html', active_nav='checkin', checkin_res=checkin_res)
+    return render_template('organizer.html', page='checkin.html', active_nav='checkin', checkin_res=checkin_res, company_name=company_name)
 
 
 @organizer_bp.route('/organizer/revenue')
 @login_required
 def organizer_revenue():
     user_id = session.get('user_id')
+    from models import Organizer
+    organizer = Organizer.query.get(user_id)
+    company_name = organizer.company_name if organizer else "Ban Tổ Chức"
+    
     rev_res, status_code = OrganizerController.get_revenue(user_id)
 
     if request.is_json or request.path.startswith('/api/'):
         return jsonify(rev_res), status_code
 
     revenue_data = rev_res.get('data', {}) if rev_res.get('status') == 'success' else {}
-    return render_template('organizer.html', page='organizer_revenue.html', active_nav='revenue', revenue=revenue_data)
+    return render_template('organizer.html', page='organizer_revenue.html', active_nav='revenue', revenue=revenue_data, company_name=company_name)
