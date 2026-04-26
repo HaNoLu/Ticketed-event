@@ -606,64 +606,66 @@ class OrganizerController:
             return {"status": "error", "message": str(e)}, 500
 
     @staticmethod
-    def generate_default_layout(event_id, organizer_id):
+    def generate_default_layout(event_id, organizer_id, layout_type='horizontal'):
         try:
+            # First reset
             _, _ = OrganizerController.reset_tickets(event_id, organizer_id)
 
-            configs = [
-                {"name": "KHÁCH MỜI", "price": 0, "rows": ["A"], "seats_per_row": 10},
-                {"name": "VVIP", "price": 5000000, "rows": ["B", "C"], "seats_per_row": 10},
-                {"name": "VIP", "price": 2500000, "rows": ["D", "E", "F"], "seats_per_row": 10},
-                {"name": "MEMBER", "price": 1000000, "rows": ["G", "H", "I", "J"], "seats_per_row": 10},
-            ]
+            # Define configurations based on layout_type
+            if layout_type == 'arc':
+                # Arc Layout: Focus VVIP in center
+                # Rows A-B: VVIP (Central), Rows C-F: VIP, Rows G-J: Member
+                configs = [
+                    {"name": "VVIP", "price": 5000000, "rows": ["A", "B"], "seats_per_row": 12},
+                    {"name": "VIP", "price": 2500000, "rows": ["C", "D", "E", "F"], "seats_per_row": 10},
+                    {"name": "MEMBER", "price": 1000000, "rows": ["G", "H", "I", "J"], "seats_per_row": 10},
+                ]
+                msg_suffix = "Bố trí Vòng cung (VVIP trung tâm)"
+            elif layout_type == 'hybrid':
+                # Hybrid Layout: Balanced
+                configs = [
+                    {"name": "VVIP", "price": 5000000, "rows": ["A"], "seats_per_row": 14},
+                    {"name": "VIP", "price": 2500000, "rows": ["B", "C", "D", "E"], "seats_per_row": 12},
+                    {"name": "MEMBER", "price": 1000000, "rows": ["F", "G", "H", "I", "J"], "seats_per_row": 10},
+                ]
+                msg_suffix = "Bố trí Kết hợp (Cân bằng)"
+            else:
+                # Default Horizontal Layout
+                configs = [
+                    {"name": "VVIP", "price": 5000000, "rows": ["A", "B"], "seats_per_row": 10},
+                    {"name": "VIP", "price": 2500000, "rows": ["C", "D", "E", "F"], "seats_per_row": 10},
+                    {"name": "MEMBER", "price": 1000000, "rows": ["G", "H", "I", "J"], "seats_per_row": 10},
+                ]
+                msg_suffix = "Bố trí Hàng ngang (Đồng đều)"
 
-            import random
-            from models import Customer, OrderStatusEnum
-
-            guest_customer = Customer.query.filter_by(username="guest_system").first()
-            if not guest_customer:
-                from models import User
-                max_id = db.session.query(db.func.max(User.id)).scalar() or 0
-                guest_customer = Customer(
-                    id=max_id + 1, name="Hệ Thống Khách Mời",
-                    email=f"guest_{random.randint(100, 999)}@system.com",
-                    username="guest_system", password="system_password", dob=datetime.now().date(),
-                )
-                db.session.add(guest_customer)
-                db.session.flush()
-
+            total_seats = 0
             for config in configs:
                 total_qty = len(config["rows"]) * config["seats_per_row"]
-                tt = TicketType(event_id=event_id, name=config["name"], price=config["price"], total_quantity=total_qty)
+                total_seats += total_qty
+                tt = TicketType(
+                    event_id=event_id,
+                    name=config["name"],
+                    price=config["price"],
+                    total_quantity=total_qty
+                )
                 db.session.add(tt)
                 db.session.flush()
 
                 for row_label in config["rows"]:
                     for i in range(1, config["seats_per_row"] + 1):
                         seat_name = f"{row_label}{i}"
-                        is_guest = (config["name"] == "KHÁCH MỜI")
 
-                        seat = Seat(event_id=event_id, ticket_type_id=tt.id, seat_name=seat_name,
-                                    status=SeatStatusEnum.SOLD if is_guest else SeatStatusEnum.AVAILABLE)
+                        seat = Seat(
+                            event_id=event_id,
+                            ticket_type_id=tt.id,
+                            seat_name=seat_name,
+                            status=SeatStatusEnum.AVAILABLE
+                        )
                         db.session.add(seat)
-                        db.session.flush()
-
-                        if is_guest:
-                            guest_order = Order.query.filter_by(customer_id=guest_customer.id, event_id=event_id,
-                                                                status=OrderStatusEnum.PAID).first()
-                            if not guest_order:
-                                guest_order = Order(customer_id=guest_customer.id, event_id=event_id,
-                                                    total_amount=0, status=OrderStatusEnum.PAID)
-                                db.session.add(guest_order)
-                                db.session.flush()
-
-                            ticket_code = f"GUEST-{event_id}-{seat_name}"
-                            ticket = Ticket(order_id=guest_order.id, seat_id=seat.id,
-                                            ticket_code=ticket_code, is_checked_in=False)
-                            db.session.add(ticket)
 
             db.session.commit()
-            return {"status": "success", "message": "Đã tạo sơ đồ 110 ghế: Khách mời (20), VVIP (20), VIP (30), Member (40)."}, 200
+            return {"status": "success",
+                    "message": f"Đã tạo sơ đồ {total_seats} ghế theo mẫu {msg_suffix}."}, 200
         except Exception as e:
             db.session.rollback()
             return {"status": "error", "message": str(e)}, 500
