@@ -31,7 +31,7 @@ Hệ thống sử dụng kiến trúc **Layered + MVC**:
 - **Business Logic Layer:** Python Services
 - **Data Access Layer:** SQLAlchemy Models
 
-![C4 Container](docs/architecture/c4-container.png)
+![C4 Container](docs/architecture/C4-Diagram/L3_Components.png)
 
 ## Cài đặt và chạy
 
