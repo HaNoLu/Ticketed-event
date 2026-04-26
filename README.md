@@ -31,6 +31,23 @@ Hệ thống sử dụng kiến trúc **Layered + MVC**:
 - **Business Logic Layer:** Python Services
 - **Data Access Layer:** SQLAlchemy Models
 
+## Trạng thái dự án
+
+| Tuần | Nội dung |
+|-----|----------|
+| Tuần 1 | Khởi tạo dự án |
+| Tuần 2 | Xác định các actor và use case chính |
+| Tuần 3 | C4 Diagrams, ADRs |
+| Tuần 4 | FONT - END |
+| Tuần 5 | BACK-END   |
+| Tuần 6 | BACK-END   |
+| Tuần 7 | BACK-END   |
+| Tuần 8 | RabbitMQ,Messeage Queue |
+| Tuần 9 | Tổng hợp tại liệu, docker   |
+| Tuần 10 | Tổng hợp tại liệu, demo, hoàn thành dự án   |
+
+---
+
 ![C4 Container](docs/architecture/C4-Diagram/L3_Components.png)
 
 ## Cài đặt và chạy
