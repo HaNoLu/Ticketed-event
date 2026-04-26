@@ -1,8 +1,8 @@
-const API_BASE_URL = 'http://127.0.0.1:8000/api/v1';
+const API_BASE_URL = 'http:
 
 let currentCheckoutData = null;
 
-// Lấy thông tin user hiện tại (hàm này chắc bạn đã cấu hình ở file nào đó, hoặc nếu không có phải tự viết lại)
+
 function getLoggedInUser() {
     const userStr = localStorage.getItem('ticketHubUser');
     return userStr ? JSON.parse(userStr) : null;
@@ -23,7 +23,7 @@ async function loadEventInfo(eventId) {
             if (imgEl) imgEl.src = event.thumbnail || '../images/default-event.png';
             if (titleEl) titleEl.innerText = event.title;
             if (locationEl) locationEl.innerText = event.location;
-            // Format thời gian
+            
             const dateObj = new Date(event.start_time);
             if (timeEl) {
                 timeEl.innerText = dateObj.toLocaleTimeString('vi-VN', {
@@ -37,7 +37,7 @@ async function loadEventInfo(eventId) {
     }
 }
 
-// Hàm khởi tạo để hiển thị lên màn hình
+
 function loadCheckoutData() {
     const dataStr = sessionStorage.getItem('checkoutData');
     if (!dataStr) {
@@ -51,7 +51,7 @@ function loadCheckoutData() {
         loadEventInfo(currentCheckoutData.eventId);
     }
 
-    // Render danh sách ghế người mua đã chọn lên Ul Id "ticket-list" (Chỉnh id cho khớp file html bạn)
+    
     const listEl = document.getElementById('ticket-list');
     if (listEl) {
         if (currentCheckoutData.seats && currentCheckoutData.seats.length > 0) {
@@ -170,7 +170,7 @@ function bindBookingFlow() {
     })
 }
 
-// Chạy 2 hàm khi trang đã load html xong
+
 document.addEventListener('DOMContentLoaded', () => {
     loadCheckoutData();
     bindBookingFlow();

@@ -59,7 +59,7 @@ function renderEventTable() {
 
     const statusValue = document.getElementById('statusFilter').value;
     const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
-    // loc dat
+    
     const filteredEvents = globalEvents.filter(ev => {
         const matchStatus = statusValue === 'all' || ev.status_value.toString() === statusValue;
         const matchSearch = searchText === '' ||
@@ -74,7 +74,7 @@ function renderEventTable() {
          return;
     }
 
-    // tinh toan phan trang
+    
     const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
     if (currentPage > totalPages) currentPage = totalPages;
 
@@ -82,7 +82,7 @@ function renderEventTable() {
     const endIndex = startIndex + itemsPerPage;
     const paginatedEvents = filteredEvents.slice(startIndex, endIndex);
 
-    // render data
+    
     paginatedEvents.forEach(event => {
         let statusBadge = '';
         let actionButtons = `<button class="btn btn-sm btn-outline-info me-1 view-event-btn" data-id="${event.id}" title="Xem chi tiết"><i class="fas fa-eye"></i></button>`;
@@ -115,11 +115,11 @@ function renderEventTable() {
         tableBody.insertAdjacentHTML('beforeend', rowHTML);
     });
 
-    // ve nut chuyen trang
+    
     renderPagination(totalPages);
 }
 
-// ve thanh phan trang
+
 function renderPagination(totalPages) {
     const paginationContainer = document.getElementById('paginationContainer');
     if (!paginationContainer) return;
@@ -164,20 +164,20 @@ function renderPagination(totalPages) {
     paginationContainer.innerHTML = html;
 }
 
-// doi trang
+
 window.changePage = function(page, event) {
     event.preventDefault();
     currentPage = page;
     renderEventTable();
 }
 
-// mo popup
+
 function openEventDetailModal(eventId) {
     const event = globalEvents.find(ev => ev.id == eventId);
     if (!event) return;
 
     document.getElementById('modalEventTitle').innerText = event.title;
-    document.getElementById('modalEventThumbnail').src = event.thumbnail || 'https://via.placeholder.com/400x300?text=No+Image';
+    document.getElementById('modalEventThumbnail').src = event.thumbnail || 'https:
     document.getElementById('modalOrganizerName').innerText = event.organizer_name;
     document.getElementById('modalLocation').innerText = event.location;
     document.getElementById('modalTime').innerText = event.start_time_full;
@@ -209,7 +209,7 @@ function openEventDetailModal(eventId) {
     modal.show();
 }
 
-// cap nhat trang thai
+
 async function updateEventStatus(eventId, action) {
     const isApprove = action === 'approve';
     if (!confirm(`bạn có chắc muốn ${isApprove ? 'Phê duyệt' : 'Từ chối'} sự kiện này`)) return;

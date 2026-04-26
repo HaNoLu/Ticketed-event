@@ -12,7 +12,7 @@ def get_all_users():
         for u in users:
             user_list.append({
                 "id": u.id,
-                "id_str": f"#{u.id}",
+                "id_str": f"
                 "name": u.name,
                 "email": u.email,
                 "phone_number": u.phone_number or "Chưa cập nhật",

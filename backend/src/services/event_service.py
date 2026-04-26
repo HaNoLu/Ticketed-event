@@ -19,7 +19,7 @@ def get_all_events_for_admin():
         for event, company_name in events_data:
             event_list.append({
                 "id": event.id,
-                "id_str": f"#EV{event.id:03d}",
+                "id_str": f"
                 "title": event.title,
                 "thumbnail": event.thumbnail if event.thumbnail else "https://via.placeholder.com/400x300?text=No+Image",
                 "location": event.location,
@@ -27,7 +27,7 @@ def get_all_events_for_admin():
                 "start_time": event.start_time.strftime("%d/%m/%Y"),
                 "start_time_full": event.start_time.strftime("%d/%m/%Y %H:%M:%S"),
                 "description": event.description or "Chưa có mô tả",
-                "status_value": event.status.value  # 0: Pending, 1: Published, 2: Cancelled
+                "status_value": event.status.value  
             })
 
         return {"status": "success", "data": event_list}, 200

@@ -236,7 +236,7 @@ async function submitchangerole() {
         } else alert("Lỗi: " + result.message);
     } catch (e) { console.error(e); }
 }
-//error?
+
 async function addnewuser() {
     const formData = new FormData();
     formData.append('name', document.getElementById('addName').value);

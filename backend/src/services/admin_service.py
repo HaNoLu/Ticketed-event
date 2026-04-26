@@ -4,15 +4,15 @@ from sqlalchemy import desc
 
 def get_dashboard_stats():
     try:
-        # Tổng doanh thu paid
+        
         total_revenue = db.session.query(func.sum(Order.total_amount)).filter(
             Order.status == OrderStatusEnum.PAID).scalar() or 0
         total_revenue = float(total_revenue)
 
-        # Tổng user không tính admin
+        
         total_users = User.query.filter(User.type != 'admin').count()
 
-        # Lấy sự kiện chờ duyệt
+        
         pending_events_query = Event.query.filter_by(status=EventStatusEnum.PENDING).order_by(desc(Event.id))
         pending_events_count = pending_events_query.count()
         recent_pending = pending_events_query.limit(5).all()
@@ -26,7 +26,7 @@ def get_dashboard_stats():
                 "start_time": e.start_time.strftime("%d/%m/%Y")
             })
 
-        # Đối soát nợ
+        
         unpaid_events = Event.query.filter_by(is_payout_completed=False).all()
         payout_pending = 0
         pending_payout_list = []
@@ -45,7 +45,7 @@ def get_dashboard_stats():
                     "net_revenue": net
                 })
 
-        # Sắp xếp danh sách nợ từ cao xuống thấp
+        
         pending_payout_list = sorted(pending_payout_list, key=lambda x: x['net_revenue'], reverse=True)[:5]
 
         data = {
@@ -65,12 +65,12 @@ def get_dashboard_stats():
 
 def get_revenue_report_data():
     try:
-        # Lấy tổng tiền
+        
         total_rev = db.session.query(func.sum(Order.total_amount)).filter(
             Order.status == OrderStatusEnum.PAID).scalar() or 0
         total_rev = float(total_rev)
 
-        # Truy vấn đếm vé chia loại (vé bth và guest)
+        
 
         base_ticket_query = db.session.query(Ticket).join(Order).join(Seat).join(TicketType).filter(
             Order.status == OrderStatusEnum.PAID)
@@ -85,11 +85,11 @@ def get_revenue_report_data():
         bar_data = []
 
         for evt in events:
-            # Đếm vé bán ra của sự kiện
+            
             t_count = Ticket.query.join(Order).filter(Order.event_id == evt.id,
                                                       Order.status == OrderStatusEnum.PAID).count()
 
-            # Tính doanh thu sự kiện
+            
             e_rev = db.session.query(func.sum(Order.total_amount)).filter(Order.event_id == evt.id,
                                                                           Order.status == OrderStatusEnum.PAID).scalar() or 0
             e_rev = float(e_rev)
@@ -112,7 +112,7 @@ def get_revenue_report_data():
                 "is_payout_completed": is_payout
             })
 
-        # Sắp xếp danh sách
+        
         def sort_priority(item):
             if not item['is_payout_completed'] and item['total_revenue'] > 0:
                 priority = 0
@@ -125,7 +125,7 @@ def get_revenue_report_data():
         event_details.sort(key=sort_priority)
 
         profit = total_rev * 0.1
-        # Cộng dồn tiền đối soát
+        
         payout_pending = sum([e['net_revenue'] for e in event_details if not e['is_payout_completed']])
 
         data = {

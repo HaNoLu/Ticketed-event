@@ -1,4 +1,4 @@
-/* giống index.css */
+
 .header {
   background-color: #2dc275;
 }
@@ -21,7 +21,7 @@
   color: #dc3545;
 }
 
-/* Order info lines */
+
 #order-info .order-line {
   display: flex;
   justify-content: space-between;
@@ -33,7 +33,7 @@
   border-bottom: none;
 }
 
-/* Ticket list look */
+
 #ticket-list .list-group-item {
   display: flex;
   justify-content: space-between;
@@ -41,7 +41,7 @@
   gap: 12px;
 }
 
-/* Ticket code highlight nếu bạn render sau khi pay */
+
 #pay-result .list-group-item b {
   color: #198754;
 }

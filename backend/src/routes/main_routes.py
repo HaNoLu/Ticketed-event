@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template
 
-# blueprint cho khách và trang chính
+
 main_bp = Blueprint('public', __name__)
 
 @main_bp.route('/')

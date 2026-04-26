@@ -21,17 +21,17 @@ async function loadRevenueData() {
         if (response.ok && result.status === 'success') {
             const data = result.data;
 
-            // Đổ số liệu vào các thẻ doanh thu
+            
             document.getElementById('totalRevenueEl').innerText = formatCurrency(data.summary.total_revenue);
             document.getElementById('profitEl').innerText = formatCurrency(data.summary.profit);
             document.getElementById('payoutPendingEl').innerText = formatCurrency(data.summary.payout_pending);
 
-            // Đổ số liệu vào thẻ Cơ cấu vé
+            
             document.getElementById('report-total-tickets').innerText = data.summary.total_tickets;
             document.getElementById('report-paid-tickets').innerText = data.summary.paid_tickets;
             document.getElementById('report-guest-tickets').innerText = data.summary.guest_tickets;
 
-            // Tính toán tỷ lệ phần trăm thanh Progress Bar
+            
             const totalTix = data.summary.total_tickets || 1;
             const paidPercent = (data.summary.paid_tickets / totalTix) * 100;
             const guestPercent = (data.summary.guest_tickets / totalTix) * 100;

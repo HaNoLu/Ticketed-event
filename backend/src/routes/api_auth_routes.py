@@ -15,16 +15,16 @@ def api_register():
         'username': request.form.get('username'),
         'password': request.form.get('password'),
         'dob': request.form.get('dob'),
-        'role': request.form.get('role', 'customer'), # 'customer' hoặc 'organizer'
+        'role': request.form.get('role', 'customer'), 
         'company_name': request.form.get('company_name'),
         'bank_account': request.form.get('bank_account')
     }
 
-    # Bắt buộc phải có email, pass, username...)
+    
     if not data['email'] or not data['password'] or not data['username']:
         return jsonify({"status": "error", "message": "Vui lòng điền đủ các trường bắt buộc!"}), 400
 
-    # 2. Hứng file ảnh (avatar)
+    
     avatar_file = request.files.get('avatar')
 
 
@@ -75,7 +75,7 @@ def get_my_profile():
         "type": user.type
     }
     
-    # Get specific fields if any
+    
     if user.type == 'customer':
         from models import Customer
         customer = Customer.query.get(user.id)

@@ -16,15 +16,15 @@ def register_new_user(data, avatar_file):
     if User.query.filter_by(username=data['username']).first():
         return {"status": "error", "message": "Username đã tồn tại!"}, 400
 
-    # 2. Xử lý up ảnh lên Cloudinary (nếu có)
+    
     avatar_url = "https://default-avatar.com/user.png"
     if avatar_file:
         avatar_url = upload_avatar_to_cloudinary(avatar_file)
 
-    # 3. Mã hóa mật khẩu
+    
     hashed_password = generate_password_hash(data['password'])
 
-    # 4. Tự động sinh ID và Lưu
+    
     try:
 
         prefix = 20000000 if data['role'] == 'organizer' else 10000000
@@ -47,7 +47,7 @@ def register_new_user(data, avatar_file):
                 bank_account=data.get('bank_account', '')
             )
         else:
-            # Mặc định là Customer
+            
             new_user = Customer(
                 id=new_id,
                 name=data['name'],
@@ -68,7 +68,7 @@ def register_new_user(data, avatar_file):
         return {"status": "error", "message": f"Lỗi hệ thống: {str(e)}"}, 500
 
 
-##-----login
+
 
 def verify_login(username, password):
     from models import User
@@ -104,10 +104,10 @@ def verify_login(username, password):
             user_identity["company_name"] = org.company_name
             user_identity["bank_account"] = org.bank_account
 
-    # hết tg tồn tại của token ->login lại
+    
     access_token = create_access_token(identity=user_identity, expires_delta=datetime.timedelta(days=1))
 
-    # 5. Trả về Token kèm thông tin user
+    
     return {
         "status": "success",
         "message": "Đăng nhập thành công!",

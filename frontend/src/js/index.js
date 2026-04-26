@@ -19,7 +19,7 @@ function renderBannerEvents(events) {
     const bannerContainer = document.querySelector('.banner-swiper .swiper-wrapper');
     if (!bannerContainer) return;
 
-    // Use top 4 items for Banner
+    
     const bannerItems = events.slice(0, 4);
     bannerContainer.innerHTML = bannerItems.map(event => `
         <div class="swiper-slide" onclick="goToEventDetail(${event.id})" style="cursor: pointer;" title="${event.title}">
@@ -93,22 +93,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     const authMenu = document.getElementById('auth-menu');
     const userNameEl = document.getElementById('header-username');
 
-    // Kiểm tra trạng thái đăng nhập
+    
     const loggedInUser = localStorage.getItem('ticketHubUser');
 
     if (loggedInUser) {
-        // --- TRẠNG THÁI: ĐÃ ĐĂNG NHẬP ---
-        // 1. Ẩn nút Đăng nhập/Đăng ký
+        
+        
         if (loginItem) loginItem.classList.add('d-none');
         if (registerItem) registerItem.classList.add('d-none');
 
-        // 2. Hiện menu Avatar
+        
         if (authMenu) {
             authMenu.classList.remove('d-none');
             authMenu.classList.add('d-flex');
         }
 
-        // 3. Cập nhật tên và thông số
+        
         const userData = JSON.parse(loggedInUser);
         if (userNameEl && userData.name) {
             userNameEl.textContent = userData.name;
@@ -139,19 +139,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             typeEl.textContent = roleMap[userData.role] || userData.role.toUpperCase();
         }
     } else {
-        // --- TRẠNG THÁI: CHƯA ĐĂNG NHẬP ---
-        // 1. Hiện nút Đăng nhập/Đăng ký
+        
+        
         if (loginItem) loginItem.classList.remove('d-none');
         if (registerItem) registerItem.classList.remove('d-none');
 
-        // 2. Ẩn menu Avatar
+        
         if (authMenu) {
             authMenu.classList.remove('d-flex');
             authMenu.classList.add('d-none');
         }
     }
 
-    // Xử lý nút Đăng Xuất
+    
     const btnLogout = document.getElementById('btn-logout');
     if (btnLogout) {
         btnLogout.addEventListener('click', (e) => {

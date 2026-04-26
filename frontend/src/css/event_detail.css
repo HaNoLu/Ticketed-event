@@ -50,36 +50,24 @@
     color: #2dc275;
 }
 
-/* FORCE seat map to render by rows (A, B, C...) */
+
 #seat-map-container {
-    display: flex !important;
-    flex-direction: column !important; /* quan trọng: xếp theo cột */
-    flex-wrap: nowrap !important;      /* không wrap theo kiểu ngang nữa */
-    gap: 10px !important;
-    align-items: center;
-}
-
-/* mỗi hàng (A/B/C) là một dòng */
-.seat-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
     width: 100%;
-    justify-content: center;
+    min-height: 300px;
+    background: #f8f9fa;
+    border-radius: 20px;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+    margin-top: 20px;
 }
 
-/* nhãn A/B/C */
-.seat-row-label {
-    width: 28px;
-    text-align: center;
-    font-weight: 700;
+
+.seat-btn {
+    border-radius: 6px !important;
 }
 
-/* các ghế trong hàng */
-.seat-row-seats {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap; /* nếu hàng có quá nhiều ghế, cho tự xuống dòng trong chính hàng đó */
-    gap: 8px;
-    justify-content: center;
+.seat-btn.active {
+    background-color: #198754 !important;
+    color: white !important;
+    border-color: #fff !important;
+    box-shadow: 0 0 10px rgba(25, 135, 84, 0.5) !important;
 }

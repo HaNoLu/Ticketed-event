@@ -6,7 +6,7 @@ import cloudinary.uploader
 import cloudinary.api
 from sqlalchemy.orm import joinedload
 
-#from backend.src.rabbitmq import publish_email_job
+
 
 cloudinary.config(
     cloud_name="dmhnfoc9i",
@@ -17,12 +17,12 @@ cloudinary.config(
 
 def upload_avatar_to_cloudinary(file):
     try:
-        # Upload lên folder 'tickethub_avatars' trên cloudinary
+        
         upload_result = cloudinary.uploader.upload(file, folder="tickethub_avatars")
-        return upload_result.get("secure_url")  # Trả về cái link ảnh https://...
+        return upload_result.get("secure_url")  
     except Exception as e:
         print("Lỗi up ảnh:", e)
-        return "https://default-avatar.com/user.png"  # Lỗi thì cho xài avatar mặc định
+        return "https://default-avatar.com/user.png"  
 
 
 from models import db, Event, TicketType, Seat, Ticket, Order, EventStatusEnum, SeatStatusEnum, OrderStatusEnum, User, Customer
@@ -38,7 +38,7 @@ class BookingController:
         return customer, None
 
     def _generate_unique_ticket_code(event_id, seat_name):
-        # Lặp đến khi ra mã chưa tồn tại trong DB
+        
         while True:
             suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
             code = f"TK-{event_id}-{seat_name}-{suffix}"
@@ -453,11 +453,11 @@ class OrganizerController:
     @staticmethod
     def create_event(organizer_id, data):
         try:
-            # FIX: Tự động tạo một Organizer giả lập nếu chưa có trong DB để tránh lỗi Foreign Key
+            
             from models import Organizer
             org = Organizer.query.get(organizer_id)
             if not org:
-                # Cố gắng tạo một Organizer tạm thời
+                
                 try:
                     mock_org = Organizer(
                         id=organizer_id,
@@ -472,7 +472,7 @@ class OrganizerController:
                     db.session.commit()
                 except Exception as org_err:
                     db.session.rollback()
-                    pass  # Bỏ qua nếu lỗi trùng email/username
+                    pass  
 
             title = data.get('title')
             location = data.get('location')
@@ -548,7 +548,7 @@ class OrganizerController:
             if not event:
                 return {"status": "error", "message": "Không tìm thấy sự kiện"}, 404
 
-            # Không cho phép cập nhật nếu sự kiện đã bị CANCELLED
+            
             if event.status == EventStatusEnum.CANCELLED:
                 return {"status": "error", "message": "Không thể cập nhật sự kiện đã hủy"}, 400
 
@@ -572,15 +572,15 @@ class OrganizerController:
             if not event:
                 return {"status": "error", "message": "Không tìm thấy sự kiện"}, 404
 
-            # Kiểm tra xem đã có người mua vé chưa (thông qua bảng Order)
+            
             has_orders = Order.query.filter_by(event_id=event.id).first()
             if has_orders:
-                # Nếu đã có người mua vé, chỉ chuyển status thành CANCELLED thay vì xóa
+                
                 event.status = EventStatusEnum.CANCELLED
                 db.session.commit()
                 return {"status": "success", "message": "Sự kiện đã được hủy do đã có vé được bán ra"}, 200
             else:
-                # Nếu chưa có vé nào bán, xóa Hard Delete các bảng liên quan rồi xóa sự kiện
+                
                 for seat in event.seats:
                     db.session.delete(seat)
                 for tt in event.ticket_types:
@@ -615,7 +615,7 @@ class OrganizerController:
                     total_quantity=quantity
                 )
                 db.session.add(ticket_type)
-                db.session.flush()  # Để lấy ticket_type.id
+                db.session.flush()  
 
                 for i in range(1, quantity + 1):
                     seat = Seat(
@@ -657,13 +657,13 @@ class OrganizerController:
     @staticmethod
     def generate_default_layout(event_id, organizer_id, layout_type='horizontal'):
         try:
-            # First reset
+            
             _, _ = OrganizerController.reset_tickets(event_id, organizer_id)
 
-            # Define configurations based on layout_type
+            
             if layout_type == 'arc':
-                # Arc Layout: Focus VVIP in center
-                # Rows A-B: VVIP (Central), Rows C-F: VIP, Rows G-J: Member
+                
+                
                 configs = [
                     {"name": "VVIP", "price": 5000000, "rows": ["A", "B"], "seats_per_row": 12},
                     {"name": "VIP", "price": 2500000, "rows": ["C", "D", "E", "F"], "seats_per_row": 10},
@@ -671,7 +671,7 @@ class OrganizerController:
                 ]
                 msg_suffix = "Bố trí Vòng cung (VVIP trung tâm)"
             elif layout_type == 'hybrid':
-                # Hybrid Layout: Balanced
+                
                 configs = [
                     {"name": "VVIP", "price": 5000000, "rows": ["A"], "seats_per_row": 14},
                     {"name": "VIP", "price": 2500000, "rows": ["B", "C", "D", "E"], "seats_per_row": 12},
@@ -679,7 +679,7 @@ class OrganizerController:
                 ]
                 msg_suffix = "Bố trí Kết hợp (Cân bằng)"
             else:
-                # Default Horizontal Layout
+                
                 configs = [
                     {"name": "VVIP", "price": 5000000, "rows": ["A", "B"], "seats_per_row": 10},
                     {"name": "VIP", "price": 2500000, "rows": ["C", "D", "E", "F"], "seats_per_row": 10},
@@ -726,7 +726,7 @@ class OrganizerController:
             if not ticket:
                 return {"status": "invalid", "message": "Vé giả hoặc không tồn tại"}, 404
 
-            # Joins to check event organizer
+            
             seat = Seat.query.get(ticket.seat_id)
             event = Event.query.get(seat.event_id)
 
@@ -780,7 +780,7 @@ class OrganizerController:
                 "revenue_by_event": []
             }
 
-            # Update revenue by event
+            
             for evt in events:
                 evt_orders = [o for o in orders if o.event_id == evt.id]
                 evt_revenue = sum(float(o.total_amount) for o in evt_orders)
@@ -806,22 +806,22 @@ class OrganizerController:
             import random
             import string
 
-            # Guest System customer
+            
             guest_customer = Customer.query.filter_by(username="guest_system").first()
 
-            # Find all available seats
+            
             available_seats = Seat.query.filter_by(event_id=event_id, status=SeatStatusEnum.AVAILABLE).all()
             if not available_seats:
                 return {"status": "success", "message": "Không có thêm ghế trống để bán"}, 200
 
-            # Calculate total amount
+            
             total_rev = 0
             for seat in available_seats:
                 tt = TicketType.query.get(seat.ticket_type_id)
                 if tt:
                     total_rev += float(tt.price)
 
-            # Create one order for all simulated sales
+            
             order = Order(
                 customer_id=guest_customer.id if guest_customer else 1,
                 event_id=event_id,
