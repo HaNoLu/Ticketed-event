@@ -1,0 +1,32 @@
+Giai đoạn 1: Đi lấy 2 cái chìa khóa (Token)
+1. Lấy khóa Ngrok (Đường hầm):
+
+Đăng ký một tài khoản trên ngrok.com.
+
+Vào Getting Started -> Your Authtoken, copy một đoạn mã dài ngoằng.
+
+Vào Cloud Edge -> Domains, bấm Create Domain (Nó sẽ cấp cho ông một cái link tĩnh vĩnh viễn, ví dụ: chimp-solid-locally.ngrok-free.app).
+
+2. Lấy khóa SePay (Ngân hàng):
+
+Tạo tài khoản sepay.vn.
+
+Chọn thêm ngân hàng (MB Bank) và đăng nhập để nó quét biến động số dư.
+
+Vào mục API Access, tạo một cái API Token và copy lại.
+
+# old
+
+SECRET_KEY=mixi_gaming
+JWT_SECRET_KEY=event_ticketing_super_secret
+DATABASE_URL=mysql+pymysql://root:08032005@localhost/event4
+MAIL_USERNAME=dephucau@gmail.com
+MAIL_PASSWORD=afew famg pggg emzh
+
+# new
+SEPAY_API_TOKEN=điền_api_của_sepay_vào_đây
+NGROK_TOKEN=điền_token_ngrok_vào_đây
+NGROK_DOMAIN=điền_domain_ngrok_vào_đây
+BANK_ID=MB
+BANK_ACCOUNT_NO=điền_số_tài_khoản_của_ông_hoặc_Ánh
+BANK_ACCOUNT_NAME=điền_tên_chủ_tài_khoản

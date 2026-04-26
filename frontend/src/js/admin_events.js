@@ -1,4 +1,4 @@
-
+// File: frontend/src/js/admin_events.js
 document.addEventListener("DOMContentLoaded", function() {
     loadEvents();
 
@@ -64,17 +64,16 @@ function renderEventTable() {
         const matchStatus = statusValue === 'all' || ev.status_value.toString() === statusValue;
         const matchSearch = searchText === '' ||
                             ev.title.toLowerCase().includes(searchText) ||
-                            ev.organizer_name.toLowerCase().includes(searchText);
+                            (ev.organizer_name && ev.organizer_name.toLowerCase().includes(searchText));
         return matchStatus && matchSearch;
     });
 
     if (filteredEvents.length === 0) {
-         tableBody.innerHTML = '<tr><td colspan="6" class="text-center p-5 text-muted">không tìm thấy sự kiện nào phù hợp</td></tr>';
-         renderPagination(0);
-         return;
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center p-5 text-muted">không tìm thấy sự kiện nào phù hợp</td></tr>';
+        renderPagination(0);
+        return;
     }
 
-    
     const totalPages = Math.ceil(filteredEvents.length / itemsPerPage);
     if (currentPage > totalPages) currentPage = totalPages;
 
@@ -82,7 +81,6 @@ function renderEventTable() {
     const endIndex = startIndex + itemsPerPage;
     const paginatedEvents = filteredEvents.slice(startIndex, endIndex);
 
-    
     paginatedEvents.forEach(event => {
         let statusBadge = '';
         let actionButtons = `<button class="btn btn-sm btn-outline-info me-1 view-event-btn" data-id="${event.id}" title="Xem chi tiết"><i class="fas fa-eye"></i></button>`;
@@ -106,7 +104,7 @@ function renderEventTable() {
                     <div class="fw-bold text-dark">${event.title}</div>
                     <div class="text-muted" style="font-size: 13px;"><i class="fas fa-map-marker-alt me-1"></i> ${event.location}</div>
                 </td>
-                <td><div class="fw-bold text-dark" style="font-size: 14px;">${event.organizer_name}</div></td>
+                <td><div class="fw-bold text-dark" style="font-size: 14px;">${event.organizer_name || 'Ban tổ chức'}</div></td>
                 <td><div class="text-dark">${event.start_time}</div></td>
                 <td>${statusBadge}</td>
                 <td>${actionButtons}</td>
@@ -115,10 +113,8 @@ function renderEventTable() {
         tableBody.insertAdjacentHTML('beforeend', rowHTML);
     });
 
-    
     renderPagination(totalPages);
 }
-
 
 function renderPagination(totalPages) {
     const paginationContainer = document.getElementById('paginationContainer');
@@ -164,21 +160,19 @@ function renderPagination(totalPages) {
     paginationContainer.innerHTML = html;
 }
 
-
 window.changePage = function(page, event) {
     event.preventDefault();
     currentPage = page;
     renderEventTable();
 }
 
-
 function openEventDetailModal(eventId) {
     const event = globalEvents.find(ev => ev.id == eventId);
     if (!event) return;
 
     document.getElementById('modalEventTitle').innerText = event.title;
-    document.getElementById('modalEventThumbnail').src = event.thumbnail || 'https:
-    document.getElementById('modalOrganizerName').innerText = event.organizer_name;
+    document.getElementById('modalEventThumbnail').src = event.thumbnail || 'https://placehold.co/600x400?text=Event';
+    document.getElementById('modalOrganizerName').innerText = event.organizer_name || 'Ban tổ chức';
     document.getElementById('modalLocation').innerText = event.location;
     document.getElementById('modalTime').innerText = event.start_time_full;
     document.getElementById('modalDescription').innerHTML = event.description || "chưa có mô tả";
@@ -208,7 +202,6 @@ function openEventDetailModal(eventId) {
     const modal = new bootstrap.Modal(document.getElementById('eventDetailModal'));
     modal.show();
 }
-
 
 async function updateEventStatus(eventId, action) {
     const isApprove = action === 'approve';

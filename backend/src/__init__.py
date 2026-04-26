@@ -1,11 +1,11 @@
-
+# File: backend/src/__init__.py
 import os
 from flask import Flask
 from flask_jwt_extended import JWTManager
-
-
 from models import db
+from dotenv import load_dotenv
 
+load_dotenv()
 jwt = JWTManager()
 
 def create_app():
@@ -19,13 +19,20 @@ def create_app():
         static_folder=STATIC_DIR,
         static_url_path=''
     )
-    app.secret_key = 'mixi_gaming'
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:Admin%40123@localhost/event'
+    app.secret_key = os.environ.get('SECRET_KEY', 'mixi_gaming')
+    app.config['JWT_IDENTITY_CLAIM'] = 'identity'
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'mysql+pymysql://root:08032005@localhost/event4')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    app.config['JWT_SECRET_KEY'] = 'event_ticketing_super_secret'
-
+    app.config['JWT_SECRET_KEY'] = os.environ.get('JWT_SECRET_KEY',
+                                                  'xinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchao')
     db.init_app(app)
     jwt.init_app(app)
+
+    @jwt.user_identity_loader
+    def user_identity_lookup(user_data):
+        if isinstance(user_data, dict):
+            return str(user_data.get('id'))
+        return str(user_data)
 
     with app.app_context():
         import models
@@ -37,6 +44,7 @@ def create_app():
         from routes.booking_routes import booking_bp
         from routes.customer_routes import customer_bp
         from routes.event_routes import event_bp
+        from routes.sepay_routes import sepay_bp
 
         try:
             app.register_blueprint(admin_bp)
@@ -47,7 +55,8 @@ def create_app():
             app.register_blueprint(booking_bp)
             app.register_blueprint(customer_bp)
             app.register_blueprint(event_bp)
+            app.register_blueprint(sepay_bp)
         except Exception as e:
-            pass 
+            print(f"Lỗi đăng ký blueprint: {e}")
 
     return app

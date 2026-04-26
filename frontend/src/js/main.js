@@ -1,3 +1,4 @@
+// File: frontend/src/js/main.js
 (function checkAccessLevel() {
     const currentPath = window.location.pathname;
     const userStr = localStorage.getItem('ticketHubUser');
@@ -12,22 +13,22 @@
     }
 
     const adminRoutes = ['/admin', '/manage-users', '/approve-events', '/revenue-report'];
-    const orgRoutes = ['/organizer', '/manage-events', '/create-event'];
+    const orgRoutes = [];
 
     if (adminRoutes.some(route => currentPath.startsWith(route)) && userRole !== 'admin') {
         alert("Bạn không có quyền truy cập trang quản trị.");
-        window.location.href = userRole === 'guest' ? '/login' : '/';
+        window.location.href = '/login';
         return;
     }
 
     if (orgRoutes.some(route => currentPath.startsWith(route)) && userRole !== 'organizer') {
         alert("Bạn không có quyền truy cập trang dành cho ban tổ chức.");
-        window.location.href = userRole === 'guest' ? '/login' : '/';
+        window.location.href = '/login';
         return;
     }
 })();
 
-function apiFetch(url, options = {}) {
+window.apiFetch = function(url, options = {}) {
     const token = localStorage.getItem('ticketHubToken');
     const headers = options.headers || {};
 
@@ -35,14 +36,27 @@ function apiFetch(url, options = {}) {
         headers['Authorization'] = `Bearer ${token}`;
     }
 
-    return fetch(url, {
+    if (options.body && !(options.body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+    }
+
+    const fetchOptions = {
         ...options,
         headers: headers
+    };
+
+    return fetch(url, fetchOptions).then(response => {
+        if (response.status === 401) {
+            console.warn("Phiên đăng nhập hết hạn!");
+            localStorage.removeItem('ticketHubToken');
+            localStorage.removeItem('ticketHubUser');
+            window.location.href = '/login';
+        }
+        return response;
     });
-}
+};
 
 document.addEventListener("DOMContentLoaded", function() {
-
     const loginForm = document.getElementById("loginForm");
     if (loginForm) {
         loginForm.addEventListener("submit", async function(e) {
@@ -95,23 +109,23 @@ document.addEventListener("DOMContentLoaded", function() {
     const registerForm = document.getElementById("registerForm");
     if (registerForm) {
         registerForm.addEventListener("submit", function(event) {
-             const passwordInputs = this.querySelectorAll("input[type='password']");
-             if (passwordInputs.length > 0) {
-                 const password = passwordInputs[0].value;
-                 if (password.length < 6) {
-                     alert("Mật khẩu phải từ 6 kí tự");
-                     event.preventDefault();
-                     event.stopImmediatePropagation();
-                     return;
-                 }
-             }
+            const passwordInputs = this.querySelectorAll("input[type='password']");
+            if (passwordInputs.length > 0) {
+                const password = passwordInputs[0].value;
+                if (password.length < 6) {
+                    alert("Mật khẩu phải từ 6 kí tự");
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    return;
+                }
+            }
         });
 
         const roleSelect = document.getElementById('roleSelect');
         const organizerFields = document.getElementById('organizerFields');
         const companyInput = document.getElementById('companyInput');
 
-        if(roleSelect && organizerFields) {
+        if (roleSelect && organizerFields) {
             roleSelect.addEventListener('change', function() {
                 if (this.value === 'organizer') {
                     organizerFields.style.display = 'block';
@@ -208,7 +222,6 @@ document.addEventListener("DOMContentLoaded", function() {
                     <img src="${user.avatar || '/images/default-avatar.png'}" class="rounded-circle me-2 bg-white" width="35" height="35" style="object-fit: cover;">
                     <span class="fw-bold">${user.name}</span>
                 </a>
-
                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="min-width: 220px; border-radius: 10px;">
                     <li class="px-3 py-2 text-center">
                         <div class="fw-bold fs-6 text-dark">${user.name}</div>
@@ -216,14 +229,10 @@ document.addEventListener("DOMContentLoaded", function() {
                         ${roleBadge}
                     </li>
                     <li><hr class="dropdown-divider"></li>
-
                     ${extraMenu}
-
                     <li><a class="dropdown-item py-2" href="/profile">Hồ sơ cá nhân</a></li>
                     <li><a class="dropdown-item py-2" href="/history">Lịch sử đặt vé</a></li>
-
                     <li><hr class="dropdown-divider"></li>
-
                     <li><a class="dropdown-item py-2 text-danger" href="#" id="btnLogout">Đăng xuất</a></li>
                 </ul>
             </div>

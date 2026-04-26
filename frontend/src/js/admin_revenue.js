@@ -1,5 +1,7 @@
+// File: frontend/src/js/admin_revenue.js
 document.addEventListener("DOMContentLoaded", function() {
     loadRevenueData();
+    loadEventsForFilter();
 });
 
 let barChartInstance = null;
@@ -13,6 +15,37 @@ const formatCurrency = (amount) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
 };
 
+async function loadEventsForFilter() {
+    try {
+        const response = await apiFetch('/api/v1/admin/events');
+        const result = await response.json();
+
+        let events = Array.isArray(result) ? result : (result.data || []);
+
+        const filterSelect = document.getElementById('eventFilter');
+
+        events.forEach(event => {
+            const option = document.createElement('option');
+            option.value = event.id;
+            option.textContent = event.title;
+            filterSelect.appendChild(option);
+        });
+    } catch (error) {
+        console.error("Lỗi tải danh sách sự kiện:", error);
+    }
+}
+
+function exportExcel() {
+    const eventId = document.getElementById('eventFilter').value;
+    let downloadUrl = '/api/v1/admin/export/revenue';
+
+    if (eventId !== "") {
+        downloadUrl += `?event_id=${eventId}`;
+    }
+
+    window.location.href = downloadUrl;
+}
+
 async function loadRevenueData() {
     try {
         const response = await apiFetch('/api/v1/admin/revenue');
@@ -21,17 +54,14 @@ async function loadRevenueData() {
         if (response.ok && result.status === 'success') {
             const data = result.data;
 
-            
             document.getElementById('totalRevenueEl').innerText = formatCurrency(data.summary.total_revenue);
             document.getElementById('profitEl').innerText = formatCurrency(data.summary.profit);
             document.getElementById('payoutPendingEl').innerText = formatCurrency(data.summary.payout_pending);
 
-            
             document.getElementById('report-total-tickets').innerText = data.summary.total_tickets;
             document.getElementById('report-paid-tickets').innerText = data.summary.paid_tickets;
             document.getElementById('report-guest-tickets').innerText = data.summary.guest_tickets;
 
-            
             const totalTix = data.summary.total_tickets || 1;
             const paidPercent = (data.summary.paid_tickets / totalTix) * 100;
             const guestPercent = (data.summary.guest_tickets / totalTix) * 100;
@@ -146,12 +176,12 @@ function renderTablePage(page) {
     paginatedItems.forEach(item => {
         let statusHtml = '';
         if (item.is_payout_completed) {
-            statusHtml = `<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1"><i class="fas fa-check me-1"></i>Đã thanh toán</span>`;
+            statusHtml = `<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">Đã thanh toán</span>`;
         } else {
             if (item.net_revenue > 0) {
-                statusHtml = `<button class="btn btn-warning btn-sm fw-bold shadow-sm" onclick="processPayout(${item.event_id})"><i class="fas fa-money-check-alt me-1"></i>Chốt đối soát</button>`;
+                statusHtml = `<button class="btn btn-warning btn-sm fw-bold shadow-sm" onclick="processPayout(${item.event_id})">Chốt đối soát</button>`;
             } else {
-                statusHtml = `<span class="text-muted small">Không có DT</span>`;
+                statusHtml = `<span class="text-muted small">Không có Doanh thu</span>`;
             }
         }
 

@@ -1,3 +1,4 @@
+# File: backend/src/routes/organizer_routes.py
 import os
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, jsonify, current_app
@@ -22,11 +23,10 @@ def login_required(f):
             try:
                 import jwt
                 from flask import current_app
-
                 secret_key = current_app.config.get('JWT_SECRET_KEY') or current_app.config.get('SECRET_KEY')
                 decoded_token = jwt.decode(token, secret_key, algorithms=["HS256"], options={"verify_sub": False})
 
-                raw_user_id = decoded_token.get('sub') or decoded_token.get('id') or decoded_token.get('user_id')
+                raw_user_id = decoded_token.get('identity') or decoded_token.get('sub') or decoded_token.get('id')
 
                 if isinstance(raw_user_id, dict):
                     user_id = raw_user_id.get('id') or raw_user_id.get('user_id')
@@ -36,10 +36,8 @@ def login_required(f):
                 if user_id:
                     session['user_id'] = int(user_id)
                     return f(*args, **kwargs)
-
             except Exception as e:
-                print(f"\n[DEBUG AUTH] Lỗi giải mã Token: {str(e)}\n")
-                pass
+                print(f"Lỗi giải mã Token: {str(e)}")
 
         if 'user_id' in session:
             return f(*args, **kwargs)
@@ -55,37 +53,25 @@ def login_required(f):
 @login_required
 def organizer_page():
     user_id = session.get('user_id')
-    from models import Organizer
-    org = Organizer.query.get(user_id)
-    company_name = org.company_name if org else "BTC"
-    
     rev_res, _ = OrganizerController.get_revenue(user_id)
     evt_res, _ = OrganizerController.get_my_events(user_id)
     revenue_data = rev_res.get('data', {}) if rev_res.get('status') == 'success' else {}
     events_data = evt_res.get('data', [])
     events_data = events_data[:5]
-    return render_template('organizer.html',
-                           active_nav='dashboard',
-                           company_name=company_name,
-                           revenue=revenue_data,
-                           events=events_data)
+    return render_template('organizer.html', active_nav='dashboard', revenue=revenue_data, events=events_data)
 
 
 @organizer_bp.route('/organizer/events', methods=['GET'])
 @login_required
 def organizer_events():
     user_id = session.get('user_id')
-    from models import Organizer
-    org = Organizer.query.get(user_id)
-    company_name = org.company_name if org else "BTC"
-
     evt_res, status_code = OrganizerController.get_my_events(user_id)
 
     if request.is_json or request.path.startswith('/api/'):
         return jsonify(evt_res), status_code
 
     events_data = evt_res.get('data', []) if evt_res.get('status') != 'error' else []
-    return render_template('organizer.html', page='event.html', active_nav='events', events=events_data, company_name=company_name)
+    return render_template('organizer.html', page='event.html', active_nav='events', events=events_data)
 
 
 @organizer_bp.route('/organizer/events/add', methods=['POST'])
@@ -171,10 +157,6 @@ def edit_event(event_id):
 @login_required
 def organizer_tickets():
     user_id = session.get('user_id')
-    from models import Organizer
-    org = Organizer.query.get(user_id)
-    company_name = org.company_name if org else "BTC"
-
     event_id = request.args.get('event_id')
     event_detail = None
     events_list = []
@@ -192,8 +174,7 @@ def organizer_tickets():
         all_events = res_events.get('data', [])
         events_list = [e for e in all_events if e.get('status') == 'PUBLISHED']
 
-    return render_template('organizer.html', page='ticket_layout.html', active_nav='tickets', event=event_detail,
-                           events=events_list, company_name=company_name)
+    return render_template('organizer.html', page='ticket_layout.html', active_nav='tickets', event=event_detail, events=events_list)
 
 
 @organizer_bp.route('/api/v1/organizer/events/<int:event_id>/seats', methods=['GET'])
@@ -292,10 +273,6 @@ def simulate_sales(event_id):
 @login_required
 def organizer_checkin():
     user_id = session.get('user_id')
-    from models import Organizer
-    org = Organizer.query.get(user_id)
-    company_name = org.company_name if org else "BTC"
-    
     checkin_res = None
 
     if request.method == 'POST':
@@ -309,21 +286,17 @@ def organizer_checkin():
             if request.is_json or request.path.startswith('/api/'):
                 return jsonify(checkin_res), status_code
 
-    return render_template('organizer.html', page='checkin.html', active_nav='checkin', checkin_res=checkin_res, company_name=company_name)
+    return render_template('organizer.html', page='checkin.html', active_nav='checkin', checkin_res=checkin_res)
 
 
 @organizer_bp.route('/organizer/revenue')
 @login_required
 def organizer_revenue():
     user_id = session.get('user_id')
-    from models import Organizer
-    org = Organizer.query.get(user_id)
-    company_name = org.company_name if org else "BTC"
-
     rev_res, status_code = OrganizerController.get_revenue(user_id)
 
     if request.is_json or request.path.startswith('/api/'):
         return jsonify(rev_res), status_code
 
     revenue_data = rev_res.get('data', {}) if rev_res.get('status') == 'success' else {}
-    return render_template('organizer.html', page='organizer_revenue.html', active_nav='revenue', revenue=revenue_data, company_name=company_name)
+    return render_template('organizer.html', page='organizer_revenue.html', active_nav='revenue', revenue=revenue_data)

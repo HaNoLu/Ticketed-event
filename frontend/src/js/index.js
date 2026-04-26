@@ -1,13 +1,21 @@
-const API_BASE_URL = '/api/v1';
-
-
+// File: frontend/src/js/index.js
 async function fetchBannerEvents() {
     try {
-        const response = await fetch(`${API_BASE_URL}/events/featured?limit=100`);
-
+        const response = await fetch(`${API_BASE_URL}/events/featured?limit=10`);
         if (!response.ok) throw new Error("Lỗi khi tải dữ liệu");
         const data = await response.json();
-        console.log(data.data)
+        return data.data || [];
+    } catch (error) {
+        console.error("Lỗi khi tải dữ liệu:", error);
+        return [];
+    }
+}
+
+async function fetchEventByCategory(category) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/events/category/${category}`);
+        if (!response.ok) throw new Error("Lỗi khi tải dữ liệu");
+        const data = await response.json();
         return data.data || [];
     } catch (error) {
         console.error("Lỗi khi tải dữ liệu:", error);
@@ -19,15 +27,10 @@ function renderBannerEvents(events) {
     const bannerContainer = document.querySelector('.banner-swiper .swiper-wrapper');
     if (!bannerContainer) return;
 
-    
     const bannerItems = events.slice(0, 4);
     bannerContainer.innerHTML = bannerItems.map(event => `
         <div class="swiper-slide" onclick="goToEventDetail(${event.id})" style="cursor: pointer;" title="${event.title}">
-                <img src="${event.thumbnail}" 
-                     class="w-100 rounded shadow-sm" 
-                     style="aspect-ratio: 21/9; object-fit: cover;" 
-                     alt="${event.title}">
-            </a>
+            <img src="${event.thumbnail}" class="w-100 rounded shadow-sm" style="aspect-ratio: 21/9; object-fit: cover;" alt="${event.title}">
         </div>
     `).join('');
 }
@@ -36,8 +39,8 @@ function renderEventCardList(containerSelector, eventsItems) {
     const container = document.querySelector(containerSelector);
     if (!container) return;
 
-    if (eventsItems.length === 0) {
-        container.innerHTML = `<div class="p-3 text-muted">Chưa có sự kiện nào.</div>`;
+    if (!eventsItems || eventsItems.length === 0) {
+        container.innerHTML = `<div class="swiper-slide w-100"><div class="p-3 text-muted">Chưa có sự kiện nào.</div></div>`;
         return;
     }
 
@@ -46,10 +49,11 @@ function renderEventCardList(containerSelector, eventsItems) {
             day: '2-digit', month: 'long', year: 'numeric'
         });
         const priceStr = event.min_price > 0 ? `Từ ${event.min_price.toLocaleString('vi-VN')}đ` : 'Miễn phí';
-        
+        const eventId = event.event_id || event.id;
+
         return `
             <div class="swiper-slide">
-                <div class="card h-100 w-100 border-0 shadow-sm" style="cursor:pointer;" onclick="goToEventDetail(${event.id})">
+                <div class="card h-100 w-100 border-0 shadow-sm" style="cursor:pointer;" onclick="goToEventDetail(${eventId})">
                     <img src="${event.thumbnail}" class="card-img-top" style="aspect-ratio:4/3; object-fit:cover;" alt="${event.title}">
                     <div class="card-body d-flex flex-column">
                         <h6 class="card-title fw-bold text-dark text-truncate">${event.title}</h6>
@@ -67,162 +71,44 @@ function renderEventCardList(containerSelector, eventsItems) {
     }).join('');
 }
 
-window.goToEventDetail = function (eventId) {
-    window.location.href = `/event-detail?id=${eventId}`;
-}
-
-window.goToPage = function (pageUrl){
-    window.location.href = pageUrl;
-}
-
 document.addEventListener('DOMContentLoaded', async () => {
     const allEvents = await fetchBannerEvents();
     renderBannerEvents(allEvents);
 
-    const workshopEvents = allEvents.filter(e => e.category === 'WORKSHOP');
-    const musicEvents = allEvents.filter(e => e.category === 'MUSIC');
-    const entertainmentEvents = allEvents.filter(e => e.category === 'ENTERTAINMENT');
+    const [workshopEvents, musicEvents, entertainmentEvents] = await Promise.all([
+        fetchEventByCategory('WORKSHOP'),
+        fetchEventByCategory('MUSIC'),
+        fetchEventByCategory('ENTERTAINMENT')
+    ]);
 
-    renderEventCardList('.special-swiper .swiper-wrapper', entertainmentEvents.length ? entertainmentEvents : allEvents);
-    renderEventCardList('.fu-swiper .swiper-wrapper', allEvents);
+    renderEventCardList('.entertainment-swiper .swiper-wrapper', entertainmentEvents);
     renderEventCardList('.workshop-swiper .swiper-wrapper', workshopEvents);
-    renderEventCardList('.concert-swiper .swiper-wrapper', musicEvents);
+    renderEventCardList('.music-swiper .swiper-wrapper', musicEvents);
 
-    const loginItem = document.getElementById('nav-login-item');
-    const registerItem = document.getElementById('nav-register-item');
-    const authMenu = document.getElementById('auth-menu');
-    const userNameEl = document.getElementById('header-username');
+    const specialEvents = [...musicEvents, ...entertainmentEvents, ...allEvents];
+    renderEventCardList('.special-swiper .swiper-wrapper', specialEvents);
 
-    
-    const loggedInUser = localStorage.getItem('ticketHubUser');
-
-    if (loggedInUser) {
-        
-        
-        if (loginItem) loginItem.classList.add('d-none');
-        if (registerItem) registerItem.classList.add('d-none');
-
-        
-        if (authMenu) {
-            authMenu.classList.remove('d-none');
-            authMenu.classList.add('d-flex');
-        }
-
-        
-        const userData = JSON.parse(loggedInUser);
-        if (userNameEl && userData.name) {
-            userNameEl.textContent = userData.name;
-        }
-        
-        const avatarEl = document.getElementById('header-avatar');
-        if (avatarEl && userData.avatar) {
-            avatarEl.src = userData.avatar;
-        }
-        
-        const fullNameEl = document.getElementById('header-user-fullname');
-        if (fullNameEl && userData.name) {
-            fullNameEl.textContent = userData.name;
-        }
-        
-        const usernameEl = document.getElementById('header-user-username');
-        if (usernameEl && userData.username) {
-            usernameEl.textContent = '@' + userData.username;
-        }
-        
-        const typeEl = document.getElementById('header-user-type');
-        if (typeEl && userData.role) {
-            const roleMap = {
-                'customer': 'Khách Hàng',
-                'organizer': 'Ban Tổ Chức',
-                'admin': 'Quản Trị Viên'
-            };
-            typeEl.textContent = roleMap[userData.role] || userData.role.toUpperCase();
-        }
-    } else {
-        
-        
-        if (loginItem) loginItem.classList.remove('d-none');
-        if (registerItem) registerItem.classList.remove('d-none');
-
-        
-        if (authMenu) {
-            authMenu.classList.remove('d-flex');
-            authMenu.classList.add('d-none');
-        }
-    }
-
-    
-    const btnLogout = document.getElementById('btn-logout');
-    if (btnLogout) {
-        btnLogout.addEventListener('click', (e) => {
-            e.preventDefault();
-            localStorage.removeItem('ticketHubUser');
-            localStorage.removeItem('ticketHubToken');
-            window.location.reload();
-        });
-    }
-
-    const swiper = new Swiper('.banner-swiper', {
+    new Swiper('.banner-swiper', {
         slidesPerView: 2,
-        spaceBetween: 5,
-
-        pagination: {
-            el: '.swiper-pagination',
-            clickable: true,
-        },
-
-        navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-        },
-
-
+        spaceBetween: 10,
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
     });
-    const specialSwiper = new Swiper('.special-swiper', {
-        slidesPerView: 4,
-        spaceBetween: 20,
-        pagination: {
-            el: '.swiper-pagination',
-            clickable: true,
-        },
 
-        navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-        },
-
+    const categorySwipers = document.querySelectorAll('.category-swiper');
+    categorySwipers.forEach(swiperEl => {
+        new Swiper(swiperEl, {
+            slidesPerView: 1,
+            spaceBetween: 15,
+            breakpoints: {
+                576: { slidesPerView: 2 },
+                768: { slidesPerView: 3 },
+                992: { slidesPerView: 4, spaceBetween: 20 }
+            },
+            navigation: {
+                nextEl: swiperEl.querySelector('.swiper-button-next'),
+                prevEl: swiperEl.querySelector('.swiper-button-prev')
+            },
+        });
     });
-    const fuSwiper = new Swiper('.fu-swiper', {
-        slidesPerView: 4,
-        spaceBetween: 10,
-
-
-        navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-        },
-    })
-    const workshopSwiper = new Swiper('.workshop-swiper', {
-        slidesPerView: 4,
-        spaceBetween: 10,
-
-
-        navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-        },
-    })
-    const concertSwiper = new Swiper('.concert-swiper', {
-        slidesPerView: 4,
-        spaceBetween: 10,
-
-
-        navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-        },
-    })
-
-})
-
-
+});

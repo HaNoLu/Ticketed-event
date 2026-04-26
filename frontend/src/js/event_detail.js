@@ -1,4 +1,5 @@
-const API_BASE_URL = 'http:
+// File: frontend/src/js/event_detail.js
+const API_BASE_URL = '/api/v1';
 
 let selectedSeats = [];
 let eventId = null;
@@ -35,7 +36,7 @@ function renderSeats(seatData) {
     const container = document.getElementById('seat-map-container');
     if (!container || !seatData || !seatData.seats) return;
 
-    
+    // Phân tích hàng và loại vé
     const rows = {};
     seatData.seats.forEach(seat => {
         const rowName = seat.seat_name.match(/^[A-Z]+/)[0];
@@ -43,7 +44,7 @@ function renderSeats(seatData) {
         rows[rowName].seats.push(seat);
     });
 
-    
+    // Xác định layout dựa trên dữ liệu hàng A (Logic của người dùng)
     let layoutType = 'horizontal';
     if (rows['A']) {
         const count = rows['A'].seats.length;
@@ -51,20 +52,17 @@ function renderSeats(seatData) {
         if (count === 14) layoutType = 'hybrid';
     }
 
-    
     container.innerHTML = '';
     container.style.maxWidth = '100%';
     container.style.overflowX = 'auto';
     container.style.padding = '20px';
 
-    
     const createSeatBtn = (seat) => {
         const btn = document.createElement('button');
         const isSelected = selectedSeats.some(s => s.id === seat.seat_id);
-        const isSold = seat.seat_status === 'SOLD';
+        const isSold = seat.seat_status === 'SOLD' || seat.seat_status === 'LOCKED';
         const isLocked = seat.seat_status === 'LOCKED';
 
-        
         btn.className = 'btn p-0 d-flex align-items-center justify-content-center fw-bold shadow-sm';
         btn.style.width = '32px';
         btn.style.height = '32px';
@@ -73,8 +71,7 @@ function renderSeats(seatData) {
         btn.style.flexShrink = '0';
         btn.innerText = seat.seat_name;
 
-        
-        if (isSold) {
+        if (seat.seat_status === 'SOLD') {
             btn.style.backgroundColor = '#6c757d';
             btn.style.color = '#fff';
             btn.style.cursor = 'not-allowed';
@@ -94,20 +91,18 @@ function renderSeats(seatData) {
             btn.style.border = '1px solid #198754';
         }
 
-        
-        if (!isSold && !isLocked && !isSelected) {
+        if (!isSold && !isSelected) {
             if (seat.ticket_type_name.includes('VVIP')) btn.style.border = '2px solid #dc3545';
             else if (seat.ticket_type_name.includes('VIP')) btn.style.border = '2px solid #ffc107';
         }
 
-        if (!isSold && !isLocked) {
+        if (!isSold) {
             btn.onclick = () => toggleSeat(seat, btn);
         }
 
         return btn;
     };
 
-    
     if (layoutType === 'horizontal') {
         container.style.display = 'block';
         Object.keys(rows).sort().forEach(rowKey => {
@@ -212,10 +207,7 @@ function toggleSeat(seat, btn) {
         });
     }
 
-    
     updateTicketList();
-    
-    fetchSeats(); 
 }
 
 function updateTicketList() {
@@ -233,18 +225,24 @@ function updateTicketList() {
     list.innerHTML = selectedSeats.map(s => `
         <li class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center">
             <span>Ghế <b>${s.name}</b></span>
-            <span class="fw-bold">${new Intl.NumberFormat('vi-VN').format(s.price)} đ</span>
+            <span class="fw-bold">${formatVND(s.price)}</span>
         </li>
     `).join('');
 
     const total = selectedSeats.reduce((sum, s) => sum + s.price, 0);
-    totalEl.innerText = new Intl.NumberFormat('vi-VN').format(total) + ' đ';
+    totalEl.innerText = formatVND(total);
     checkoutBtn.disabled = false;
 }
 
 function renderEventInfo(event) {
-    if (!event) return;
-    document.getElementById('event-detail-image').src = event.thumbnail || '../images/default-event.png';
+    if (!event) {
+        document.getElementById('event-detail-title').textContent = "Lỗi tải dữ liệu!";
+        return;
+    }
+
+    const imgEl = document.getElementById('event-detail-image');
+    if (imgEl) imgEl.src = event.thumbnail || '/images/default-event.png';
+
     document.getElementById('event-detail-title').textContent = event.title;
     document.getElementById('event-detail-location').textContent = event.location;
 
@@ -256,11 +254,12 @@ function renderEventInfo(event) {
     if (event.ticket_types && event.ticket_types.length > 0) {
         minPrice = Math.min(...event.ticket_types.map(t => t.price));
     }
-    document.getElementById('event-detail-price').textContent = 
-        new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(minPrice);
-
+    
+    document.getElementById('event-detail-price').textContent = formatVND(minPrice);
     document.getElementById('event-detail-description').innerHTML = event.description || "Đang cập nhật...";
-    if (event.organizer) document.getElementById('organizer-name').textContent = event.organizer.company_name;
+    
+    const orgName = event.organizer_name || (event.organizer ? event.organizer.company_name : "Ban tổ chức");
+    document.getElementById('organizer-name').textContent = orgName;
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -269,20 +268,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!eventId) {
         alert("ID sự kiện không hợp lệ!");
-        window.location.href = 'index.html';
+        window.location.href = '/';
         return;
     }
 
     const eventData = await getEventData(eventId);
     renderEventInfo(eventData);
     
-    
     await fetchSeats();
-    
     
     setInterval(fetchSeats, 5000);
 
-    document.getElementById('btn-checkout').addEventListener('click', () => {
+    document.getElementById('btn-checkout').onclick = () => {
         const checkoutData = {
             eventId: parseInt(eventId),
             seats: selectedSeats,
@@ -290,26 +287,5 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
         sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData));
         window.location.href = '/booking-detail';
-    });
-
-    
-    const loggedInUser = localStorage.getItem('ticketHubUser');
-    if (loggedInUser) {
-        document.getElementById('nav-login-item')?.classList.add('d-none');
-        document.getElementById('nav-register-item')?.classList.add('d-none');
-        const authMenu = document.getElementById('auth-menu');
-        if (authMenu) {
-            authMenu.classList.remove('d-none');
-            authMenu.classList.add('d-flex');
-            const userData = JSON.parse(loggedInUser);
-            document.getElementById('header-username').textContent = userData.name;
-        }
-    }
-    
-    document.getElementById('btn-logout')?.addEventListener('click', () => {
-        localStorage.removeItem('ticketHubUser');
-        localStorage.removeItem('ticketHubToken');
-        window.location.reload();
-    });
+    };
 });
-
