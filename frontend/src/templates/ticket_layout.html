@@ -31,18 +31,33 @@
             </ul>
             <hr>
             <div class="d-grid gap-2">
-                <form action="{{ url_for('organizer.generate_default_tickets', event_id=event.id) }}" method="POST">
-                    <button type="submit" class="btn btn-primary w-100 mb-2" onclick="return confirm('Hành động này sẽ xóa cấu hình hiện tại và tạo sơ đồ 100 ghế TIÊU CHUẨN (Khách mời, VVIP, VIP, Member). Bạn chắc chắn chứ?')">
-                        <i class="bi bi-magic me-2"></i>Thiết lập sơ đồ mặc định
+                <form id="generate-layout-form" action="{{ url_for('organizer.generate_default_tickets', event_id=event.id) }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Chọn mẫu sơ đồ:</label>
+                        <select name="layout_type" id="layout-template-select" class="form-select form-select-sm border-primary">
+                            <option value="arc">Mẫu 1: Vòng cung (VVIP trung tâm)</option>
+                            <option value="horizontal" selected>Mẫu 2: Hàng ngang (Đồng đều)</option>
+                            <option value="hybrid">Mẫu 3: Kết hợp (Cân bằng)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-2 shadow-sm" onclick="return confirmLayoutGenerate()">
+                        <i class="bi bi-magic me-2"></i>Thiết lập sơ đồ mẫu
                     </button>
                 </form>
                 <form action="{{ url_for('organizer.reset_tickets', event_id=event.id) }}" method="POST">
-                    <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Bạn có chắc chắn muốn xóa toàn bộ cấu hình vé và ghế?')">
+                    <button type="submit" class="btn btn-outline-danger w-100 shadow-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa toàn bộ cấu hình vé và ghế?')">
                         <i class="bi bi-trash me-2"></i>Xóa sạch sơ đồ
                     </button>
                 </form>
                 <a href="{{ url_for('organizer.organizer_tickets') }}" class="btn btn-link btn-sm text-muted mt-2">← Quay lại chọn sự kiện</a>
             </div>
+            <script>
+                function confirmLayoutGenerate() {
+                    const select = document.getElementById('layout-template-select');
+                    const templateName = select.options[select.selectedIndex].text;
+                    return confirm(`Hành động này sẽ xóa cấu hình hiện tại và tạo sơ đồ theo ${templateName}. Bạn chắc chắn chứ?`);
+                }
+            </script>
             {% else %}
             <h6 class="fw-bold mb-3">Chọn sự kiện để cấu hình:</h6>
             <div class="list-group list-group-flush">
@@ -68,18 +83,34 @@
         <div class="card p-4">
             <h5 class="fw-bold mb-3">Sơ đồ chỗ ngồi (Seat Map)</h5>
             {% if event %}
-            <div class="d-flex justify-content-center gap-3 mb-4">
-                <small><i class="bi bi-square-fill text-secondary"></i> Trống (Available)</small>
-                <small><i class="bi bi-square-fill text-warning"></i> Chờ (Locked)</small>
-                <small><i class="bi bi-square-fill text-danger"></i> Đã đặt (Sold)</small>
+            <div class="d-flex justify-content-center flex-wrap gap-4 mb-4 p-3 bg-light rounded-4">
+                <div class="d-flex align-items-center gap-2">
+                    <span style="display:inline-block; width:15px; height:15px; background-color:#28a745; border-radius:3px; box-shadow:0 0 5px rgba(40,167,69,0.3);"></span>
+                    <small class="fw-bold">Trống (Available)</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span style="display:inline-block; width:15px; height:15px; background-color:#ffc107; border-radius:3px; box-shadow:0 0 5px rgba(255,193,7,0.3);"></span>
+                    <small class="fw-bold">Đang giữ (Locked)</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span style="display:inline-block; width:15px; height:15px; background-color:#dc3545; border-radius:3px; box-shadow:0 0 5px rgba(220,53,69,0.3);"></span>
+                    <small class="fw-bold">Đã bán (Sold)</small>
+                </div>
             </div>
-            
+
+            <!-- Tier Legend -->
+            <div class="d-flex justify-content-center flex-wrap gap-3 mb-4">
+                <span class="badge rounded-pill border border-danger text-danger px-3 py-2" style="background: rgba(220,53,69,0.05);">Hạng: VVIP</span>
+                <span class="badge rounded-pill border border-warning text-warning px-3 py-2" style="background: rgba(255,193,7,0.05);">Hạng: VIP</span>
+                <span class="badge rounded-pill border border-primary text-primary px-3 py-2" style="background: rgba(13,110,253,0.05);">Hạng: Member</span>
+            </div>
+
             <div class="mb-4 bg-dark text-white text-center py-2 rounded-5 mx-auto shadow-sm" style="width: 70%; font-size: 0.9rem; letter-spacing: 5px;">SÂN KHẤU / STAGE</div>
 
-            <div id="seat-map-container" class="mx-auto" style="min-height: 200px; padding: 20px; background: #fff; border-radius: 15px; border: 1px solid #dee2e6; box-shadow: inset 0 0 10px rgba(0,0,0,0.05);">
+            <div id="seat-map-container" class="mx-auto" style="min-height: 200px; padding: 20px; background: #fff; border-radius: 15px; border: 1px solid #dee2e6; box-shadow: inset 0 0 10px rgba(0,0,0,0.05); max-width: 100%; box-sizing: border-box; overflow-x: auto;">
                 <!-- Ghế sẽ được fill bởi JS theo từng hàng -->
             </div>
-            
+
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
                     const eventTitle = {{ event.title|tojson }};
@@ -92,19 +123,19 @@
                         alert(info);
                     };
 
-                    const rowLabels = {
-                        "A": "A - KHÁCH MỜI",
-                        "B": "B - VVIP",
-                        "C": "C - VVIP",
-                        "D": "D - VIP",
-                        "E": "E - VIP",
-                        "F": "F - VIP",
-                        "G": "G - MEMBER",
-                        "H": "H - MEMBER",
-                        "I": "I - MEMBER",
-                        "J": "J - MEMBER"
+                    let currentSeatData = null; // Biến lưu trạng thái data hiện tại
+
+                    // YÊU CẦU: CƠ CHẾ RENDER DYNAMICAL
+                    window.changeLayout = function() {
+                        const selector = document.getElementById('layout-template-select');
+                        const selectedLayout = selector.value;
+                        if (currentSeatData) {
+                            renderSeatMap(currentSeatData, selectedLayout);
+                        }
                     };
 
+                    // Gắn sự kiện change cho selector để preview ngay lập tức
+                    document.getElementById('layout-template-select').addEventListener('change', window.changeLayout);
                     function fetchSeats() {
                         fetch("{{ url_for('organizer.get_seats', event_id=event.id) }}")
                             .then(response => response.json())
@@ -112,76 +143,222 @@
                                 const container = document.getElementById('seat-map-container');
                                 if(data.status === 'success' && data.seats.length > 0) {
                                     container.innerHTML = '';
-                                    
-                                    // Group 
+
+                                    // Group
                                     const rows = {};
                                     data.seats.forEach(seat => {
                                         const rowName = seat.seat_name.match(/^[A-Z]+/)[0];
-                                        if (!rows[rowName]) rows[rowName] = [];
-                                        rows[rowName].push(seat);
+                                        if (!rows[rowName]) rows[rowName] = { seats: [], type: seat.ticket_type_name };
+                                        rows[rowName].seats.push(seat);
                                     });
-                                    
-                                    // Row labels mapping
-                                    
-                                    // Render rows
-                                    Object.keys(rows).sort().forEach(rowKey => {
-                                        const rowDiv = document.createElement('div');
-                                        rowDiv.className = 'd-flex justify-content-center align-items-center gap-2 mb-3';
-                                        
-                                        // Row Label with Rank
-                                        const labelText = rowLabels[rowKey] || rowKey;
-                                        const label = document.createElement('div');
-                                        label.className = 'fw-bold me-3 text-muted text-end';
-                                        label.style.width = '120px'; // Wider for rank names
-                                        label.style.fontSize = '0.75rem';
-                                        label.innerText = labelText;
-                                        rowDiv.appendChild(label);
-                                        
-                                        rows[rowKey].forEach(seat => {
-                                            const seatDiv = document.createElement('div');
-                                            let bgClass = 'bg-secondary';
-                                            if (seat.status === 'LOCKED') bgClass = 'bg-warning text-dark';
-                                            if (seat.status === 'SOLD') {
-                                                bgClass = seat.is_checked_in ? 'bg-success' : 'bg-danger';
-                                            }
-                                            
-                                            seatDiv.className = `p-1 text-white rounded text-center fw-bold ${bgClass} shadow-sm`;
-                                            seatDiv.style.width = '35px';
-                                            seatDiv.style.height = '35px';
-                                            seatDiv.style.display = 'flex';
-                                            seatDiv.style.alignItems = 'center';
-                                            seatDiv.style.justifyContent = 'center';
-                                            seatDiv.style.fontSize = '0.65rem';
-                                            seatDiv.style.cursor = 'pointer';
-                                            seatDiv.innerText = seat.seat_name;
-                                            
-                                            seatDiv.onclick = function() {
-                                                let info = `Sự kiện: ${eventTitle}\nNgày giờ: ${eventTime}\nTrạng thái sự kiện: ${eventFinished ? 'Đã kết thúc' : eventStatus}\nGhế: ${seat.seat_name}\nTrạng thái ghế: ${seat.status}`;
-                                                if (seat.ticket_code) {
-                                                    info += `\nMã vé: ${seat.ticket_code}`;
-                                                    info += `\nCheck-in: ${seat.is_checked_in ? 'ĐÃ ĐẾN' : 'CHƯA ĐẾN'}`;
-                                                }
-                                                alert(info);
-                                            };
-                                            
-                                            rowDiv.appendChild(seatDiv);
-                                        });
-                                        
-                                        // Right side label for balance (Optional)
-                                        const labelRight = document.createElement('div');
-                                        labelRight.className = 'text-muted ms-3';
-                                        labelRight.style.width = '20px';
-                                        labelRight.style.fontSize = '0.7rem';
-                                        labelRight.innerText = rowKey;
-                                        rowDiv.appendChild(labelRight);
+                                    currentSeatData = rows;
 
-                                        container.appendChild(rowDiv);
-                                    });
+                                    // Deduce layout based on DB data
+                                    let actualLayout = 'horizontal';
+                                    if (rows['A']) {
+                                        const count = rows['A'].seats.length;
+                                        if (count === 12) actualLayout = 'arc';
+                                        if (count === 14) actualLayout = 'hybrid';
+                                    }
+
+                                    const selector = document.getElementById('layout-template-select');
+
+                                    // Nếu là lần đầu tiên load hoặc mới generate xong, đồng bộ selector với data thực tế
+                                    if (!window.hasInitializedSelector) {
+                                        if (selector) selector.value = actualLayout;
+                                        window.hasInitializedSelector = true;
+                                    }
+
+                                    const activeLayout = selector ? selector.value : actualLayout;
+                                    renderSeatMap(rows, activeLayout);
                                 } else if (data.status === 'success' && data.seats.length === 0) {
-                                    container.innerHTML = '<div class="text-center py-5"><p class="text-muted mb-0">Chưa có sơ đồ ghế.</p><small>Vui lòng nhấn <b>Thiết lập mặc định</b>.</small></div>';
+                                    const container = document.getElementById('seat-map-container');
+                                    container.innerHTML = '<div class="text-center py-5"><p class="text-muted mb-0">Chưa có sơ đồ ghế.</p><small>Vui lòng nhấn <b>Thiết lập sơ đồ mẫu</b>.</small></div>';
+                                    currentSeatData = null;
                                 }
                             })
                             .catch(err => console.error("Lỗi cập nhật ghế:", err));
+                    }
+
+                    // HÀM RENDER ĐỘC LẬP (CORE RENDER FUNCTION)
+                    function renderSeatMap(rows, layoutType) {
+                        const container = document.getElementById('seat-map-container');
+
+                        // YÊU CẦU: ĐỒNG BỘ HÓA LAYOUT (CLEAN RENDER) - Bắt buộc xóa sạch DOM cũ
+                        container.innerHTML = '';
+
+                        // Cấu hình CSS cho container để CHỐNG TRÀN TUYỆT ĐỐI
+                        container.style.maxWidth = '100%';
+                        container.style.boxSizing = 'border-box';
+                        container.style.overflowX = 'auto';
+
+                        // Helper function to create seat element
+                        const createSeatElement = (seat) => {
+                            const seatDiv = document.createElement('div');
+                            let bgStyle = 'background-color: #28a745;'; // Default Available
+                            if (seat.status === 'LOCKED') bgStyle = 'background-color: #ffc107; color: #000;';
+                            if (seat.status === 'SOLD') {
+                                bgStyle = seat.is_checked_in ? 'background-color: #198754;' : 'background-color: #dc3545;';
+                            }
+
+                            // Tier based border
+                            let borderStyle = 'border: 1px solid rgba(0,0,0,0.1);';
+                            const tierName = seat.ticket_type_name || "";
+                            if (tierName.includes('VVIP')) borderStyle = 'border: 2px solid #dc3545;';
+                            if (tierName.includes('VIP')) borderStyle = 'border: 2px solid #ffc107;';
+                            if (tierName.includes('MEMBER')) borderStyle = 'border: 2px solid #0d6efd;';
+
+                            seatDiv.className = `text-white rounded-2 text-center fw-bold shadow-sm transition-all`;
+                            seatDiv.style = `position: relative; z-index: 1; ${bgStyle} ${borderStyle} width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, z-index 0s; flex-shrink: 0;`;
+
+                            seatDiv.innerText = seat.seat_name;
+
+                            seatDiv.onclick = function() {
+                                let info = `Sự kiện: ${eventTitle}\nNgày giờ: ${eventTime}\nTrạng thái sự kiện: ${eventFinished ? 'Đã kết thúc' : eventStatus}\nGhế: ${seat.seat_name}\nHạng: ${tierName}\nTrạng thái ghế: ${seat.status}`;
+                                if (seat.ticket_code) {
+                                    info += `\nMã vé: ${seat.ticket_code}`;
+                                    info += `\nCheck-in: ${seat.is_checked_in ? 'ĐÃ ĐẾN' : 'CHƯA ĐẾN'}`;
+                                }
+                                alert(info);
+                            };
+                            return seatDiv;
+                        };
+
+                        // Render based on layout type
+                        if (layoutType === 'horizontal') {
+                            container.style.display = 'block';
+                            container.style.minWidth = 'max-content'; // Cho phép scroll ngang nếu grid quá dài
+
+                            Object.keys(rows).sort().forEach(rowKey => {
+                                const rowDiv = document.createElement('div');
+                                // TỐI ƯU GIAO DIỆN: Khoảng cách gap hợp lý
+                                rowDiv.className = 'd-flex justify-content-center align-items-center gap-1 mb-2';
+
+                                const tierName = rows[rowKey].type || "N/A";
+                                const labelText = `${rowKey} - ${tierName}`;
+                                const label = document.createElement('div');
+                                label.className = 'fw-bold me-2 text-end';
+                                label.style.width = '80px';
+                                label.style.fontSize = '0.7rem';
+                                label.style.flexShrink = '0';
+                                label.innerText = labelText;
+
+                                if (tierName.includes('VVIP')) label.style.color = '#dc3545';
+                                else if (tierName.includes('VIP')) label.style.color = '#ffc107';
+                                else if (tierName.includes('MEMBER')) label.style.color = '#0d6efd';
+                                else label.style.color = '#6c757d';
+
+                                rowDiv.appendChild(label);
+
+                                rows[rowKey].seats.forEach(seat => {
+                                    const seatEl = createSeatElement(seat);
+                                    seatEl.onmouseover = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '10'; seatEl.style.transform = 'scale(1.15) translateY(-2px)'; seatEl.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)'; } };
+                                    seatEl.onmouseout = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '1'; seatEl.style.transform = 'scale(1)'; seatEl.style.boxShadow = 'none'; } };
+                                    rowDiv.appendChild(seatEl);
+                                });
+
+                                const labelRight = document.createElement('div');
+                                labelRight.className = 'text-muted ms-3';
+                                labelRight.style.width = '20px';
+                                labelRight.style.fontSize = '0.7rem';
+                                labelRight.style.flexShrink = '0';
+                                labelRight.innerText = rowKey;
+                                rowDiv.appendChild(labelRight);
+
+                                container.appendChild(rowDiv);
+                            });
+                        }
+                        else if (layoutType === 'arc') {
+                            container.style.display = 'flex';
+                            container.style.flexDirection = 'column';
+                            container.style.alignItems = 'center';
+                            container.style.minWidth = 'max-content';
+                            container.style.paddingTop = '40px'; // Ngăn ghế cung đầu tiên đè lên SÂN KHẤU
+
+                            Object.keys(rows).sort().forEach(rowKey => {
+                                const rowDiv = document.createElement('div');
+                                // TỐI ƯU GIAO DIỆN: Thêm margin-top cho các hàng cung để bù đắp translateY
+                                rowDiv.className = 'd-flex justify-content-center align-items-center gap-1';
+                                rowDiv.style.marginBottom = '40px';
+
+                                const seatsInRow = rows[rowKey].seats;
+                                const middleIndex = (seatsInRow.length - 1) / 2;
+
+                                // Lable Left
+                                const tierName = rows[rowKey].type || "N/A";
+                                const label = document.createElement('div');
+                                label.className = 'fw-bold me-3 text-end';
+                                label.style.width = '70px';
+                                label.style.fontSize = '0.7rem';
+                                label.style.flexShrink = '0';
+                                label.innerText = `${rowKey} - ${tierName}`;
+                                if (tierName.includes('VVIP')) label.style.color = '#dc3545';
+                                else if (tierName.includes('VIP')) label.style.color = '#ffc107';
+                                else if (tierName.includes('MEMBER')) label.style.color = '#0d6efd';
+                                rowDiv.appendChild(label);
+
+                                seatsInRow.forEach((seat, index) => {
+                                    const seatEl = createSeatElement(seat);
+
+                                    const distanceToCenter = Math.abs(index - middleIndex);
+                                    const translateY = Math.pow(distanceToCenter, 2) * 1.2; // Parabola (Giảm độ vểnh)
+
+                                    seatEl.style.transform = `translateY(-${translateY}px)`;
+
+                                    seatEl.onmouseover = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '10'; seatEl.style.transform = `translateY(-${translateY + 5}px) scale(1.15)`; seatEl.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)'; } };
+                                    seatEl.onmouseout = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '1'; seatEl.style.transform = `translateY(-${translateY}px)`; seatEl.style.boxShadow = 'none'; } };
+
+                                    rowDiv.appendChild(seatEl);
+                                });
+
+                                container.appendChild(rowDiv);
+                            });
+                        }
+                        else if (layoutType === 'hybrid') {
+                            container.style.display = 'flex';
+                            container.style.justifyContent = 'center';
+                            container.style.gap = '25px'; // Giữ gap đủ lớn để 3 khối không đè nhau
+                            container.style.padding = '20px 20px';
+                            container.style.flexDirection = 'row';
+                            container.style.minWidth = 'max-content';
+
+                            // Xoay hướng VÀO TRONG sân khấu: Khối trái nghiêng sang phải (âm), khối phải nghiêng sang trái (dương)
+                            const leftBlock = document.createElement('div'); leftBlock.style.transform = 'rotate(-5deg)'; leftBlock.style.transformOrigin = 'bottom right'; leftBlock.className = 'd-flex flex-column gap-2';
+                            const centerBlock = document.createElement('div'); centerBlock.className = 'd-flex flex-column gap-2';
+                            const rightBlock = document.createElement('div'); rightBlock.style.transform = 'rotate(5deg)'; rightBlock.style.transformOrigin = 'bottom left'; rightBlock.className = 'd-flex flex-column gap-2';
+
+                            Object.keys(rows).sort().forEach(rowKey => {
+                                const seatsInRow = rows[rowKey].seats;
+                                const leftCount = Math.floor(seatsInRow.length * 0.3);
+                                const rightCount = leftCount;
+                                const centerCount = seatsInRow.length - leftCount - rightCount;
+
+                                const leftSeats = seatsInRow.slice(0, leftCount);
+                                const centerSeats = seatsInRow.slice(leftCount, leftCount + centerCount);
+                                const rightSeats = seatsInRow.slice(leftCount + centerCount);
+
+                                const addRowToBlock = (block, seats, align) => {
+                                    if(seats.length === 0) return;
+                                    const rowDiv = document.createElement('div');
+                                    rowDiv.className = `d-flex justify-content-${align} gap-1`;
+                                    seats.forEach(seat => {
+                                        const seatEl = createSeatElement(seat);
+                                        seatEl.onmouseover = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '10'; seatEl.style.transform = 'scale(1.15)'; seatEl.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)'; } };
+                                        seatEl.onmouseout = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '1'; seatEl.style.transform = 'scale(1)'; seatEl.style.boxShadow = 'none'; } };
+                                        rowDiv.appendChild(seatEl);
+                                    });
+                                    block.appendChild(rowDiv);
+                                };
+
+                                addRowToBlock(leftBlock, leftSeats, 'end');
+                                addRowToBlock(centerBlock, centerSeats, 'center');
+                                addRowToBlock(rightBlock, rightSeats, 'start');
+                            });
+
+                            container.appendChild(leftBlock);
+                            container.appendChild(centerBlock);
+                            container.appendChild(rightBlock);
+                        }
                     }
                     
                     fetchSeats();

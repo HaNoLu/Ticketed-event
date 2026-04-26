@@ -48,6 +48,7 @@ def login_required(f):
 
     return decorated_function
 
+
 @organizer_bp.route('/organizer')
 @login_required
 def organizer_page():
@@ -246,7 +247,8 @@ def reset_tickets(event_id):
 @login_required
 def generate_default_tickets(event_id):
     user_id = session.get('user_id')
-    res, status_code = OrganizerController.generate_default_layout(event_id, user_id)
+    layout_type = request.form.get('layout_type', 'horizontal')
+    res, status_code = OrganizerController.generate_default_layout(event_id, user_id, layout_type)
     if res.get('status') == 'success':
         flash(res.get('message'), 'success')
     else:

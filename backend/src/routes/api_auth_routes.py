@@ -52,7 +52,11 @@ def api_login():
 def get_my_profile():
     from models import User
 
-    current_user_id = get_jwt_identity().get('id')
+    identity = get_jwt_identity()
+    if isinstance(identity, dict):
+        current_user_id = identity.get('id')
+    else:
+        current_user_id = identity
     user = User.query.get(current_user_id)
 
     if not user:
