@@ -72,7 +72,7 @@ window.renderHistoryList = function(orders, container) {
     }
 
     container.innerHTML = orders.map(order => {
-        const priceFmt = window.formatVND(order.total_amount);
+        const priceFmt = window.formatVND(order.total_amount || 0);
         const dateObj = new Date(order.created_at || order.booking_date || new Date());
         const dateFmt = dateObj.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}) + ' - ' + dateObj.toLocaleDateString('vi-VN');
 
@@ -85,6 +85,9 @@ window.renderHistoryList = function(orders, container) {
             statusHtml = `<span class="badge bg-danger status-badge">Đã hủy</span>`;
         }
 
+        const eventTitle = order.event?.title || 'Sự kiện đã xóa';
+        const ticketCount = order.tickets?.length || 0;
+
         return `
             <div class="card history-card border-0 shadow-sm mb-3" onclick="window.handleOrderClick(${order.order_id}, '${order.status}')">
                 <div class="card-body">
@@ -94,9 +97,9 @@ window.renderHistoryList = function(orders, container) {
                     </div>
                     <div class="row align-items-center">
                         <div class="col-md-8 mb-2 mb-md-0">
-                            <h5 class="fw-bold mb-1 text-truncate text-primary">${order.event?.title || 'Sự kiện đã xóa'}</h5>
+                            <h5 class="fw-bold mb-1 text-truncate text-primary">${eventTitle}</h5>
                             <p class="text-muted mb-1 small"><i class="bi bi-calendar3 me-2"></i>Ngày đặt: ${dateFmt}</p>
-                            <p class="text-muted mb-0 small"><i class="bi bi-ticket-detailed me-2"></i>Số lượng: <b class="text-dark">${order.tickets?.length || 0} vé</b></p>
+                            <p class="text-muted mb-0 small"><i class="bi bi-ticket-detailed me-2"></i>Số lượng: <b class="text-dark">${ticketCount} vé</b></p>
                         </div>
                         <div class="col-md-4 text-md-end">
                             <span class="text-muted small d-block mb-1">Tổng thanh toán</span>

@@ -135,6 +135,7 @@ class Seat(db.Model):
     seat_name = Column(String(10), nullable=False)
     status = Column(SAEnum(SeatStatusEnum), default=SeatStatusEnum.AVAILABLE)
     locked_until = Column(DateTime)
+    ticket_type = db.relationship('TicketType', backref='seats', lazy=True)
 
     __table_args__ = (
         db.UniqueConstraint('event_id', 'seat_name'),
@@ -153,6 +154,8 @@ class Order(db.Model):
     updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
     tickets = db.relationship('Ticket', backref='order', lazy=True)
+    event = db.relationship('Event', backref='orders', lazy=True)
+
 
 
 class Ticket(db.Model):
@@ -163,6 +166,7 @@ class Ticket(db.Model):
     seat_id = Column(Integer, ForeignKey('seats.id'), nullable=False, unique=True)
     ticket_code = Column(String(100), nullable=False, unique=True)
     is_checked_in = Column(Boolean, default=False)
+    seat = db.relationship('Seat', backref='tickets', lazy=True)
 
 
 def create_db():

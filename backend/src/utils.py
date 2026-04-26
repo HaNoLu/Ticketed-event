@@ -223,6 +223,7 @@ class CustomerController:
                     order_data["tickets"].append({
                         "ticket_id": ticket.id,
                         "ticket_type": ticket.seat.ticket_type.name if ticket.seat and ticket.seat.ticket_type else "Normal",
+                        "seat_name": ticket.seat.seat_name if ticket.seat else "Unknown",
                         "ticket_code": ticket.ticket_code,
                     })
                 booking_history.append(order_data)
