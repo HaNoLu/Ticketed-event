@@ -88,7 +88,7 @@ def send_approval_email_task(organizer_email, event_name, status):
         msg['To'] = organizer_email
 
         if status == 'approved':
-            msg['Subject'] = f"Sự kiện '{event_name}' đã được duyệt"
+            msg['Subject'] = f"SỰ KIỆN '{event_name}' ĐÃ ĐƯỢC DUYỆT"
             body = f"Chào Ban tổ chức,\n\nSự kiện '{event_name}' của bạn đã được Admin phê duyệt và chính thức mở bán trên TicketHub.\n\nChúc bạn bán được nhiều vé!\nĐội ngũ TicketHub."
         else:
             msg['Subject'] = f"Rất tiếc! Sự kiện '{event_name}' đã bị từ chối"
