@@ -36,7 +36,7 @@
                             <button class="btn btn-sm btn-outline-secondary border-0" disabled title="Chỉ sự kiện đã PUBLISHED mới cấu hình vé được"><i class="bi bi-ticket-perforated"></i></button>
                             {% endif %}
                             
-                            <!-- Delete form -->
+                            
                             <form action="{{ url_for('organizer.delete_event', event_id=evt.id) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa/hủy sự kiện này?');">
                                 <button type="submit" class="btn btn-sm btn-outline-danger border-0"><i class="bi bi-trash"></i></button>
                             </form>
@@ -51,7 +51,7 @@
     </div>
 </div>
 
-<!-- Modal Tạo / Cập nhật sự kiện -->
+
 <div class="modal fade" id="eventModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">

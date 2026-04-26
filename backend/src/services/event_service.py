@@ -40,15 +40,21 @@ def update_event_status_by_id(event_id, action):
             event.status = EventStatusEnum.PUBLISHED
             message_success = "Đã DUYỆT sự kiện và gửi email thông báo!"
             if organizer_email:
-                from tasks import send_approval_email_task
-                send_approval_email_task.delay(organizer_email=organizer_email, event_name=event.title, status='approved')
+                try:
+                    from tasks import send_approval_email_task
+                    send_approval_email_task.delay(organizer_email=organizer_email, event_name=event.title, status='approved')
+                except Exception as e:
+                    print(f"Lỗi gửi mail phê duyệt: {e}")
 
         elif action == 'reject':
             event.status = EventStatusEnum.CANCELLED
             message_success = "Đã TỪ CHỐI sự kiện và gửi email thông báo!"
             if organizer_email:
-                from tasks import send_approval_email_task
-                send_approval_email_task.delay(organizer_email=organizer_email, event_name=event.title, status='rejected')
+                try:
+                    from tasks import send_approval_email_task
+                    send_approval_email_task.delay(organizer_email=organizer_email, event_name=event.title, status='rejected')
+                except Exception as e:
+                    print(f"Lỗi gửi mail từ chối: {e}")
         else:
             return {"status": "error", "message": "Hành động không hợp lệ"}, 400
 

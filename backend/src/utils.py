@@ -19,7 +19,7 @@ def upload_avatar_to_cloudinary(file):
         return upload_result.get("secure_url")
     except Exception as e:
         print("Lỗi up ảnh:", e)
-        return "https://default-avatar.com/user.png"
+        return "https://ui-avatars.com/api/?name=User&background=random"
 
 
 from models import db, Event, TicketType, Seat, Ticket, Order, EventStatusEnum, SeatStatusEnum, OrderStatusEnum, User, EventCategoryEnum
@@ -35,10 +35,11 @@ class BookingController:
                 return {"status": "error", "message": "Đơn hàng không tồn tại"}, 404
 
             import os
-            BANK_ID = os.environ.get("BANK_ID")
-            ACCOUNT_NO = os.environ.get("BANK_ACCOUNT_NO")
-            ACCOUNT_NAME = os.environ.get("BANK_ACCOUNT_NAME")
-            TRANSFER_CONTENT = f"DH{order.id}"
+            from urllib.parse import quote
+            BANK_ID = os.environ.get("BANK_ID", "MB")
+            ACCOUNT_NO = os.environ.get("BANK_ACCOUNT_NO", "")
+            ACCOUNT_NAME = quote(os.environ.get("BANK_ACCOUNT_NAME", ""))
+            TRANSFER_CONTENT = quote(f"DH{order.id}")
 
             qr_url = f"https://img.vietqr.io/image/{BANK_ID}-{ACCOUNT_NO}-compact2.png?amount={int(order.total_amount)}&addInfo={TRANSFER_CONTENT}&accountName={ACCOUNT_NAME}"
 
@@ -148,7 +149,6 @@ class BookingController:
             )
 
             db.session.add(new_order)
-            db.session.commit()
 
             for seat in seats:
                 tt = tt_map.get(seat.ticket_type_id)
@@ -773,14 +773,17 @@ class OrganizerController:
             if not event:
                 return {"status": "error", "message": "Không tìm thấy sự kiện"}, 404
 
-            from models import Ticket
+            from models import Ticket, TicketType
             seats_data = []
             for seat in event.seats:
                 ticket = Ticket.query.filter_by(seat_id=seat.id).first()
+                # Fetch ticket type name to restore frontend rendering
+                tt = TicketType.query.get(seat.ticket_type_id)
                 seats_data.append({
                     "id": seat.id, "seat_name": seat.seat_name,
                     "status": seat.status.name if seat.status else "AVAILABLE",
                     "ticket_type_id": seat.ticket_type_id,
+                    "ticket_type_name": tt.name if tt else "N/A",
                     "ticket_code": ticket.ticket_code if ticket else None,
                     "is_checked_in": ticket.is_checked_in if ticket else False
                 })

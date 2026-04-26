@@ -10,8 +10,11 @@ sepay_bp = Blueprint('sepay', __name__)
 
 @sepay_bp.route('/api/webhook/sepay', methods=['POST'])
 def sepay_webhook():
+    token = os.environ.get("SEPAY_API_TOKEN", "hanolu")
     auth_header = request.headers.get('Authorization')
-    if auth_header != f"Bearer {SEPAY_API_TOKEN}":
+    
+    if auth_header != f"Bearer {token}":
+        print(f"DEBUG: Auth failed. Expected: Bearer {token}, Got: {auth_header}")
         return jsonify({"status": "error", "message": "Unauthorized"}), 401
 
     data = request.json

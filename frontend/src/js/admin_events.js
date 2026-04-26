@@ -59,11 +59,12 @@ function renderEventTable() {
 
     const statusValue = document.getElementById('statusFilter').value;
     const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
+    
     const filteredEvents = globalEvents.filter(ev => {
         const matchStatus = statusValue === 'all' || ev.status_value.toString() === statusValue;
         const matchSearch = searchText === '' ||
                             ev.title.toLowerCase().includes(searchText) ||
-                            ev.organizer_name.toLowerCase().includes(searchText);
+                            (ev.organizer_name && ev.organizer_name.toLowerCase().includes(searchText));
         return matchStatus && matchSearch;
     });
 
@@ -103,7 +104,7 @@ function renderEventTable() {
                     <div class="fw-bold text-dark">${event.title}</div>
                     <div class="text-muted" style="font-size: 13px;"><i class="fas fa-map-marker-alt me-1"></i> ${event.location}</div>
                 </td>
-                <td><div class="fw-bold text-dark" style="font-size: 14px;">${event.organizer_name}</div></td>
+                <td><div class="fw-bold text-dark" style="font-size: 14px;">${event.organizer_name || 'Ban tổ chức'}</div></td>
                 <td><div class="text-dark">${event.start_time}</div></td>
                 <td>${statusBadge}</td>
                 <td>${actionButtons}</td>
@@ -170,8 +171,8 @@ function openEventDetailModal(eventId) {
     if (!event) return;
 
     document.getElementById('modalEventTitle').innerText = event.title;
-    document.getElementById('modalEventThumbnail').src = event.thumbnail || 'https://via.placeholder.com/400x300?text=No+Image';
-    document.getElementById('modalOrganizerName').innerText = event.organizer_name;
+    document.getElementById('modalEventThumbnail').src = event.thumbnail || 'https://placehold.co/600x400?text=Event';
+    document.getElementById('modalOrganizerName').innerText = event.organizer_name || 'Ban tổ chức';
     document.getElementById('modalLocation').innerText = event.location;
     document.getElementById('modalTime').innerText = event.start_time_full;
     document.getElementById('modalDescription').innerHTML = event.description || "chưa có mô tả";

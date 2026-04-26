@@ -1,5 +1,11 @@
-// File: frontend/src/js/booking_detail.js
+// API_BASE_URL is already defined in common.js
+
 let currentCheckoutData = null;
+
+function getLoggedInUser() {
+    const userStr = localStorage.getItem('ticketHubUser');
+    return userStr ? JSON.parse(userStr) : null;
+}
 
 async function loadEventInfo(eventId) {
     try {
@@ -17,7 +23,7 @@ async function loadEventInfo(eventId) {
             if (imgEl) imgEl.src = event.thumbnail || '../images/default-event.png';
             if (titleEl) titleEl.innerText = event.title;
             if (locationEl) locationEl.innerText = event.location;
-
+            
             const dateObj = new Date(event.start_time);
             if (timeEl) {
                 timeEl.innerText = dateObj.toLocaleTimeString('vi-VN', {
@@ -47,7 +53,7 @@ function loadCheckoutData() {
     if (listEl) {
         if (currentCheckoutData.seats && currentCheckoutData.seats.length > 0) {
             listEl.innerHTML = currentCheckoutData.seats.map(s => `
-                <li class="list-group-item d-flex justify-content-between align-items-center">
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent border-bottom">
                     <span>Ghế: <b>${s.name}</b></span>
                     <span class="fw-bold">${formatVND(s.price)}</span>
                 </li>`).join('');

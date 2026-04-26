@@ -38,3 +38,8 @@ instance/
 
 # Logs
 *.log
+
+# Documentation files to ignore
+organizer_explanation.md
+session_history.md
+

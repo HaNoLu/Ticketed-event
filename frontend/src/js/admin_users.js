@@ -236,7 +236,7 @@ async function submitchangerole() {
         } else alert("Lỗi:ĐÃ CÓ GIAO DỊCH HOẶC SỰ KIỆN PHÁT SINH TRÊN TÀI KHOẢN NÀY,KHÔNG THỂ THAY ĐỔI VAI TRÒ! " );
     } catch (e) { console.error(e); }
 }
-//error?
+
 async function addnewuser() {
     const formData = new FormData();
     formData.append('name', document.getElementById('addName').value);
