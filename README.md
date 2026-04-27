@@ -65,36 +65,14 @@ docker-compose up -d --build
 docker exec -it tickethub_backend python models.py (Create tables)
 Get-Content database/migrations/init.sql | docker exec -i tickethub_db mysql -uroot -pyour_password event4 (Insert sample data if needed)
 ```
-
-### Cấu trúc thư mục
 EventTicketing_A3/
-├── backend/             
-│   ├── Dockerfile
-│   └── src/
-│       ├── routes/         # API Routes (Flask Blueprints)
-│       ├── services/       # Business Logic Layer
-│       ├── models.py       # Database Models (SQLAlchemy)
-│       ├── tasks.py        # Celery Tasks
-│       └── utils.py        # Controllers
-├── frontend/               # HTML/CSS/JS Templates
-│   └── src/
-│       ├── css/
-│       ├── js/
-│       └── templates/
-├── database/
-│   └── migrations/
-│       └── init.sql        # Dữ liệu mẫu
-├── docs/                   # Tài liệu kiến trúc
-│   ├── adrs/
-│   ├── api/
-│   │   └── openapi.yaml    # OpenAPI Specification
-│   ├── architecture/       # C4 Diagrams
-│   └── sequence diagram/   # Sequence Diagrams
-├── tests/                  # Unit Tests
-├── useCases/               # Use Case Diagrams
-├── weekly-reports/         # Báo cáo tiến độ
+├── backend/ (routes, services, models, tasks)
+├── frontend/ (css, js, templates)
+├── database/ (migrations)
+├── docs/ (adrs, api, architecture, sequence)
+├── tests/
+├── useCases/
 ├── docker-compose.yml
-├── requirements.txt
 └── README.md
 ### Truy cập
 http://localhost:8000 - Trang chủ
@@ -105,7 +83,7 @@ http://localhost:15672 - RabbitMQ Management
 ### Demo
 waiting...
 ### Tài liệu 
--[ADRs](docs/adrs/)
--[API Documents](docs/api/)
--Toàn bộ API được mô tả chi tiết theo chuẩn OpenAPI 3.0.3 trong file `docs/api/openapi.yaml`. Có thể xem bằng cách import file openapi.yaml vào https://editor.swagger.io/.
+- [ADRs](docs/adrs/)
+- [API Documents](docs/api/)
+- Toàn bộ API được mô tả chi tiết theo chuẩn OpenAPI 3.0.3 trong file `docs/api/openapi.yaml`. Có thể xem bằng cách import file openapi.yaml vào https://editor.swagger.io/.
 
