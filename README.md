@@ -65,15 +65,14 @@ docker-compose up -d --build
 docker exec -it tickethub_backend python models.py (Create tables)
 Get-Content database/migrations/init.sql | docker exec -i tickethub_db mysql -uroot -pyour_password event4 (Insert sample data if needed)
 ```
-EventTicketing_A3/
-├── backend/ (routes, services, models, tasks)
-├── frontend/ (css, js, templates)
-├── database/ (migrations)
-├── docs/ (adrs, api, architecture, sequence)
-├── tests/
-├── useCases/
-├── docker-compose.yml
-└── README.md
+### Cấu trúc thư mục 
+backend/ (routes, services, models, tasks)
+frontend/ (css, js, templates)
+database/ (migrations)
+docs/ (adrs, api, architecture, sequence)
+tests/
+useCases/
+docker-compose.yml
 ### Truy cập
 http://localhost:8000 - Trang chủ
 http://localhost:8000/admin - Admin Dashboard
