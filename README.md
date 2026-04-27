@@ -10,8 +10,8 @@ Hệ thống bán vé sự kiện trực tuyến cho phép:
 | MSSV | Họ tên | Vai trò |
 |------|--------|---------|
 | 2351050100 | Nguyễn Thanh Mẫn | Trưởng nhóm - Backend-Frontend, Admin Services, Docker, DevOps,CI GITHUB ACTION,Documents |
-| 2351010012 | Trần Minh Ánh | Frontentend-Backend, Customers Services, Landing pages|
-| 2351010120 | Hoàng Ngọc Luyến | Frontend-Backend,Documents,Orgainizer Services |
+| 2351010012 | Trần Minh Ánh | Frontentend-Backend, Customers Services, Landing pages,Documents|
+| 2351010120 | Hoàng Ngọc Luyến | Frontend-Backend,Documents,Orgainizer Services,Documents |
 
 ## Công nghệ sử dụng
 | Thành phần | Công nghệ |
@@ -63,4 +63,17 @@ cd EventTicketing_A3
 docker-compose up -d --build
 docker exec -it tickethub_backend python models.py (Create tables)
 Get-Content database/migrations/init.sql | docker exec -i tickethub_db mysql -uroot -pyour_password event4 (Insert sample data if needed)
+```
+### Truy cập
+http://localhost:8000 - Trang chủ
+http://localhost:8000/admin - Admin Dashboard
+http://localhost:8000/organizer - Organizer Dashboard
+http://localhost:15672 - RabbitMQ Management
+
+### Demo
+waiting...
+### Tài liệu 
+-[ADRs](docs/adrs/)
+-[API Documents](docs/api/)
+-Toàn bộ API được mô tả chi tiết theo chuẩn OpenAPI 3.0.3 trong file `docs/api/openapi.yaml`. Có thể xem bằng cách import file openapi.yaml vào https://editor.swagger.io/.
 
