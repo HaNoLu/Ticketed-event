@@ -45,10 +45,13 @@ PyMySQL==1.1.2
 pytest==9.0.3
 python-dateutil==2.9.0.post0
 python-dotenv==1.0.0
+python3-pika==0.9.14
 PyYAML==6.0.3
 redis==7.4.0
 referencing==0.37.0
+reindent==3.5.1
 rpds-py==0.30.0
+setuptools==82.0.1
 six==1.17.0
 SQLAlchemy==2.0.48
 tasks-py==1.0.3

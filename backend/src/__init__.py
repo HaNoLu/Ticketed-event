@@ -1,14 +1,15 @@
-# File: backend/src/__init__.py
 import os
 from flask import Flask
 from flask_jwt_extended import JWTManager
 from models import db
 from dotenv import load_dotenv
+from flasgger import Swagger
 
 load_dotenv()
 jwt = JWTManager()
 
-def create_app():
+
+def create_app(test_config=None):
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
     TEMPLATE_DIR = os.path.join(BASE_DIR, '../../frontend/src/templates')
     STATIC_DIR = os.path.join(BASE_DIR, '../../frontend/src')
@@ -19,12 +20,42 @@ def create_app():
         static_folder=STATIC_DIR,
         static_url_path=''
     )
+
+    swagger_config = {
+        "headers": [],
+        "specs": [{
+            "endpoint": 'apispec',
+            "route": '/apispec.json',
+            "rule_filter": lambda rule: True,
+            "model_filter": lambda tag: True,
+        }],
+        "static_url_path": "/flasgger_static",
+        "swagger_ui": True,
+        "specs_route": "/apidocs/"
+    }
+    swagger_template = {
+        "swagger": "2.0",
+        "info": {
+            "title": "TicketHub API",
+            "description": "RESTful API cho hệ thống đặt vé sự kiện TicketHub.",
+            "version": "1.0.0"
+        },
+        "basePath": "/api/v1",
+    }
+    Swagger(app, config=swagger_config, template=swagger_template)
+
     app.secret_key = os.environ.get('SECRET_KEY', 'mixi_gaming')
     app.config['JWT_IDENTITY_CLAIM'] = 'identity'
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'mysql+pymysql://root:08032005@localhost/event4')
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL',
+                                                           'mysql+pymysql://root:08032005@localhost/event4')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JWT_SECRET_KEY'] = os.environ.get('JWT_SECRET_KEY',
                                                   'xinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchao')
+
+    # Override với test_config nếu có
+    if test_config:
+        app.config.update(test_config)
+
     db.init_app(app)
     jwt.init_app(app)
 
@@ -36,7 +67,6 @@ def create_app():
 
     with app.app_context():
         import models
-
         from routes.admin_routes import admin_bp, admin_api_bp
         from routes.organizer_routes import organizer_bp
         from routes.api_auth_routes import api_auth_bp

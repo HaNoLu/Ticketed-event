@@ -1,6 +1,19 @@
 version: '3.8'
 
 services:
+  db:
+    image: mysql:8.0
+    container_name: tickethub_db
+    environment:
+      MYSQL_ROOT_PASSWORD: 08032005
+      MYSQL_DATABASE: event4
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/migrations/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: always
+
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: tickethub_rabbitmq
@@ -11,18 +24,40 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
     restart: always
 
-  ngrok:
-    image: ngrok/ngrok:latest
-    container_name: ticket_ngrok
+  backend:
+    build: ./backend
+    container_name: tickethub_backend
+    command: python app.py
     ports:
-      - "4040:4040"
+      - "8000:8000"
     environment:
-      - NGROK_AUTHTOKEN=${NGROK_TOKEN}
-    command:
-      - "http"
-      - "--url=${NGROK_DOMAIN}"
-      - "host.docker.internal:8000"
-    restart: unless-stopped
+      - DATABASE_URL=mysql+pymysql://root:08032005@db/event4
+      - SECRET_KEY=mixi_gaming
+      - JWT_SECRET_KEY=event_ticketing_super_secret
+      - MAIL_USERNAME=dephucau@gmail.com
+      - MAIL_PASSWORD=afew famg pggg emzh
+      - SEPA\Y_API_TOKEN=hanolu
+      - BANK_ID=MB
+      - BANK_ACCOUNT_NO=0168508418888
+      - BANK_ACCOUNT_NAME=Hoang Ngoc Luyen
+    depends_on:
+      - db
+      - rabbitmq
+    restart: always
+
+  worker:
+    build: ./backend
+    container_name: tickethub_worker
+    command: celery -A tasks.celery_app worker --loglevel=info --pool=solo
+    environment:
+      - DATABASE_URL=mysql+pymysql://root:08032005@db/event4
+      - MAIL_USERNAME=dephucau@gmail.com
+      - MAIL_PASSWORD=afew famg pggg emzh
+    depends_on:
+      - db
+      - rabbitmq
+    restart: always
 
 volumes:
+  mysql_data:
   rabbitmq_data:
