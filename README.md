@@ -89,5 +89,5 @@ demo
 ### Tài liệu 
 - [ADRs](docs/adrs/)
 - [API Documents](docs/api/)
-- Toàn bộ API được mô tả chi tiết theo chuẩn OpenAPI 3.0.3 trong file `docs/api/openapi.yaml`. Có thể xem bằng cách import file openapi.yaml vào https://editor.swagger.io/.
+- Toàn bộ API được mô tả chi tiết theo chuẩn OpenAPI 3.0.3 trong file (docs/api/openapi.yaml) . Có thể xem bằng cách import file openapi.yaml vào https://editor.swagger.io/.
 
