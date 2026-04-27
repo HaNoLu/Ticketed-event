@@ -27,7 +27,7 @@ Hệ thống bán vé sự kiện trực tuyến cho phép:
 
 ## Kiến trúc
 Hệ thống sử dụng kiến trúc **Layered + MVC**:
-- **Presentation Layer:** Flask Routes + HTML Templates
+- **Presentation Layer:** Flask Routes + Jinja2 Templates
 - **Business Logic Layer:** Python Services
 - **Data Access Layer:** SQLAlchemy Models
 - **Mô tả:** Hệ thống TicketHub được xây dựng theo kiến trúc Layered 3 tầng kết hợp MVC, trong đó Presentation Layer (Flask Routes + Jinja2 Templates) làm nhiệm vụ tiếp nhận HTTP request và render giao diện, Business Logic Layer (Python Services + Controllers) xử lý toàn bộ nghiệp vụ như đăng nhập, đặt vé, thanh toán, duyệt sự kiện và thống kê doanh thu, còn Data Access Layer (SQLAlchemy ORM Models) định nghĩa các thực thể và thao tác trực tiếp với MySQL. Các tầng giao tiếp theo nguyên tắc một chiều từ trên xuống giúp code rõ ràng, dễ bảo trì và thuận tiện cho phân công công việc trong nhóm.
