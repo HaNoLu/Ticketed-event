@@ -17,7 +17,7 @@ Hệ thống bán vé sự kiện trực tuyến cho phép:
 | Thành phần | Công nghệ |
 |-----------|-----------|
 | Backend | Python - Flask (RESTful API) |
-| Frontend | HTML/CSS/JS, Bootstrap 5, Swiper.js |
+| Frontend | HTML/CSS/JS, Bootstrap 5 |
 | Database | MySQL + SQLAlchemy ORM |
 | Message Queue | RabbitMQ + Celery |
 | Container | Docker + Docker Compose |
@@ -30,7 +30,12 @@ Hệ thống sử dụng kiến trúc **Layered + MVC**:
 - **Presentation Layer:** Flask Routes + HTML Templates
 - **Business Logic Layer:** Python Services
 - **Data Access Layer:** SQLAlchemy Models
+- **Mô tả:** Hệ thống TicketHub được xây dựng theo kiến trúc Layered 3 tầng kết hợp MVC, trong đó Presentation Layer (Flask Routes + Jinja2 Templates) làm nhiệm vụ tiếp nhận HTTP request và render giao diện, Business Logic Layer (Python Services + Controllers) xử lý toàn bộ nghiệp vụ như đăng nhập, đặt vé, thanh toán, duyệt sự kiện và thống kê doanh thu, còn Data Access Layer (SQLAlchemy ORM Models) định nghĩa các thực thể và thao tác trực tiếp với MySQL. Các tầng giao tiếp theo nguyên tắc một chiều từ trên xuống giúp code rõ ràng, dễ bảo trì và thuận tiện cho phân công công việc trong nhóm.
 
+
+---
+
+![C4 Container](docs/architecture/C4-Diagram/L3_Components.png)
 ## Trạng thái dự án
 
 | Tuần | Nội dung |
@@ -48,7 +53,6 @@ Hệ thống sử dụng kiến trúc **Layered + MVC**:
 
 ---
 
-![C4 Container](docs/architecture/C4-Diagram/L3_Components.png)
 
 ## Cài đặt và chạy
 
@@ -66,21 +70,22 @@ docker exec -it tickethub_backend python models.py (Create tables)
 Get-Content database/migrations/init.sql | docker exec -i tickethub_db mysql -uroot -pyour_password event4 (Insert sample data if needed)
 ```
 ### Cấu trúc thư mục 
-backend/ (routes, services, models, tasks)
-frontend/ (css, js, templates)
-database/ (migrations)
-docs/ (adrs, api, architecture, sequence)
-tests/
-useCases/
-docker-compose.yml
+- .github/workflows (Github CI)
+- backend/ (routes, services, models, tasks)
+- frontend/ (css, js, templates)
+- database/ (migrations)
+- docs/ (adrs, api, architecture, sequence)
+- tests/
+- useCases/
+- docker-compose.yml
 ### Truy cập
-http://localhost:8000 - Trang chủ
-http://localhost:8000/admin - Admin Dashboard
-http://localhost:8000/organizer - Organizer Dashboard
-http://localhost:15672 - RabbitMQ Management
+- http://localhost:8000 - Trang chủ
+- http://localhost:8000/admin - Admin Dashboard
+- http://localhost:8000/organizer - Organizer Dashboard
+- http://localhost:15672 - RabbitMQ Management
 
 ### Demo
-waiting...
+demo
 ### Tài liệu 
 - [ADRs](docs/adrs/)
 - [API Documents](docs/api/)
