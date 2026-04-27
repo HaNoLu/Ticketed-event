@@ -1,1 +1,0 @@
-ALTER TABLE events ADD COLUMN is_payout_completed TINYINT(1) DEFAULT 0;

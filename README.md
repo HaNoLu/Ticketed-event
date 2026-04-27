@@ -61,3 +61,6 @@ Hệ thống sử dụng kiến trúc **Layered + MVC**:
 git clone https://github.com/mantks0803/EventTicketing_A3.git
 cd EventTicketing_A3
 docker-compose up -d --build
+docker exec -it tickethub_backend python models.py (Create tables)
+Get-Content database/migrations/init.sql | docker exec -i tickethub_db mysql -uroot -pyour_password event4 (Insert sample data if needed)
+
