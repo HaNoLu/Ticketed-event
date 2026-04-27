@@ -1,5 +1,5 @@
 -- Đảm bảo sử dụng đúng database
-USE event3;
+USE event4;
 
 -- 1. Xóa data cũ (nếu có) để tránh lỗi
 SET FOREIGN_KEY_CHECKS = 0;
@@ -16,7 +16,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- ==========================================
 -- 2. TẠO USER (Mật khẩu mặc định: 123456)
--- Đã dùng mã hash Werkzeug chuẩn của ông
+-- Đã dùng mã hash Werkzeug chuẩn
 -- ==========================================
 INSERT INTO user (id, name, email, phone_number, username, password, status, avatar, dob, type) VALUES
 (1, 'Admin Khó Tính', 'admin@tickethub.com', '0901234567', 'admin01', 'scrypt:32768:8:1$CvPnwjsOo87bnIaY$cc8cc2dd4b31acd0931bd1a976bda8ab5f84ba47bf3d27571216bd78bc5234b1957a6cd0ccbe8659dcd186cef507c7bc6b1d5510078bde5fa8ef524bc6c31289', 1, 'https://ui-avatars.com/api/?name=Admin', '2000-01-01', 'admin'),

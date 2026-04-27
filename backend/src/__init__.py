@@ -21,10 +21,6 @@ def create_app(test_config=None):
         static_url_path=''
     )
 
-    # Nếu có test_config thì load vào app.config
-    if test_config:
-        app.config.update(test_config)
-
     swagger_config = {
         "headers": [],
         "specs": [{
@@ -55,6 +51,11 @@ def create_app(test_config=None):
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JWT_SECRET_KEY'] = os.environ.get('JWT_SECRET_KEY',
                                                   'xinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchao')
+
+    # Override với test_config nếu có
+    if test_config:
+        app.config.update(test_config)
+
     db.init_app(app)
     jwt.init_app(app)
 

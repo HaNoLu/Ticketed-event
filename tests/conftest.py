@@ -15,9 +15,13 @@ def app():
     app = create_app(test_config={
         "TESTING": True,
         "SQLALCHEMY_DATABASE_URI": db_url,
+        "SQLALCHEMY_TRACK_MODIFICATIONS": False,
         "SECRET_KEY": "test_secret",
         "JWT_SECRET_KEY": "test_jwt_secret"
     })
+
+    # Force override lại SQLALCHEMY_DATABASE_URI
+    app.config['SQLALCHEMY_DATABASE_URI'] = db_url
 
     with app.app_context():
         db.create_all()
@@ -29,5 +33,3 @@ def app():
 @pytest.fixture
 def client(app):
     return app.test_client()
-
-#python -m pytest tests/ -v
