@@ -58,12 +58,44 @@ Hệ thống sử dụng kiến trúc **Layered + MVC**:
 
 ### Chạy với Docker Compose
 ```bash
+-Lưu ý: Thiết lập môi trường trước khi chạy Docker Compose
 git clone https://github.com/mantks0803/EventTicketing_A3.git
 cd EventTicketing_A3
 docker-compose up -d --build
 docker exec -it tickethub_backend python models.py (Create tables)
 Get-Content database/migrations/init.sql | docker exec -i tickethub_db mysql -uroot -pyour_password event4 (Insert sample data if needed)
 ```
+
+### Cấu trúc thư mục
+EventTicketing_A3/
+├── backend/             
+│   ├── Dockerfile
+│   └── src/
+│       ├── routes/         # API Routes (Flask Blueprints)
+│       ├── services/       # Business Logic Layer
+│       ├── models.py       # Database Models (SQLAlchemy)
+│       ├── tasks.py        # Celery Tasks
+│       └── utils.py        # Controllers
+├── frontend/               # HTML/CSS/JS Templates
+│   └── src/
+│       ├── css/
+│       ├── js/
+│       └── templates/
+├── database/
+│   └── migrations/
+│       └── init.sql        # Dữ liệu mẫu
+├── docs/                   # Tài liệu kiến trúc
+│   ├── adrs/
+│   ├── api/
+│   │   └── openapi.yaml    # OpenAPI Specification
+│   ├── architecture/       # C4 Diagrams
+│   └── sequence diagram/   # Sequence Diagrams
+├── tests/                  # Unit Tests
+├── useCases/               # Use Case Diagrams
+├── weekly-reports/         # Báo cáo tiến độ
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
 ### Truy cập
 http://localhost:8000 - Trang chủ
 http://localhost:8000/admin - Admin Dashboard
