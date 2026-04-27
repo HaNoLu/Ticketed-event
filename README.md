@@ -68,6 +68,7 @@ cd EventTicketing_A3
 docker-compose up -d --build
 docker exec -it tickethub_backend python models.py (Create tables)
 Get-Content database/migrations/init.sql | docker exec -i tickethub_db mysql -uroot -pyour_password event4 (Insert sample data if needed)
+Power-Shell : type database\migrations\init.sql | docker exec -i tickethub_db mysql -uroot -p08032005 event4
 ```
 ### Cấu trúc thư mục 
 - .github/workflows (Github CI)

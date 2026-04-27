@@ -5,13 +5,12 @@ services:
     image: mysql:8.0
     container_name: tickethub_db
     environment:
-      MYSQL_ROOT_PASSWORD: 08032005
+      MYSQL_ROOT_PASSWORD: "08032005"
       MYSQL_DATABASE: event4
     ports:
       - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./database/migrations/init.sql:/docker-entrypoint-initdb.d/init.sql
     restart: always
 
   rabbitmq:
@@ -30,6 +29,8 @@ services:
     command: python app.py
     ports:
       - "8000:8000"
+    volumes:
+      - ./frontend/src:/frontend/src
     environment:
       - DATABASE_URL=mysql+pymysql://root:08032005@db/event4
       - SECRET_KEY=mixi_gaming
@@ -57,6 +58,21 @@ services:
       - db
       - rabbitmq
     restart: always
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ticket_ngrok
+    ports:
+      - "4040:4040"
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_TOKEN}
+    command:
+      - "http"
+      - "--url=immorally-trio-amaretto.ngrok-free.dev"
+      - "backend:8000"
+    depends_on:
+      - backend
+    restart: unless-stopped
 
 volumes:
   mysql_data:
