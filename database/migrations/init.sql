@@ -25,7 +25,7 @@ INSERT INTO user (id, name, email, phone_number, username, password, status, ava
 (4, 'Saigon Comedy', 'saigoncomedy@gmail.com', '0999888777', 'org_sgc', 'scrypt:32768:8:1$CvPnwjsOo87bnIaY$cc8cc2dd4b31acd0931bd1a976bda8ab5f84ba47bf3d27571216bd78bc5234b1957a6cd0ccbe8659dcd186cef507c7bc6b1d5510078bde5fa8ef524bc6c31289', 1, 'https://ui-avatars.com/api/?name=Comedy', '2015-01-01', 'organizer'),
 (5, 'Thanh Mẫn Customer', 'man@gmail.com', '0934567890', 'cus_man', 'scrypt:32768:8:1$CvPnwjsOo87bnIaY$cc8cc2dd4b31acd0931bd1a976bda8ab5f84ba47bf3d27571216bd78bc5234b1957a6cd0ccbe8659dcd186cef507c7bc6b1d5510078bde5fa8ef524bc6c31289', 1, 'https://ui-avatars.com/api/?name=Thanh+Man', '2005-03-08', 'customer'),
 (6, 'Đại Gia District 7', 'daigia@gmail.com', '0945678901', 'cus_vip', 'scrypt:32768:8:1$CvPnwjsOo87bnIaY$cc8cc2dd4b31acd0931bd1a976bda8ab5f84ba47bf3d27571216bd78bc5234b1957a6cd0ccbe8659dcd186cef507c7bc6b1d5510078bde5fa8ef524bc6c31289', 1, 'https://ui-avatars.com/api/?name=Dai+Gia', '1998-12-12', 'customer'),
-(7, 'Sinh Viên Nghèo', 'sinhvien@gmail.com', '0911222333', 'cus_sv', 'scrypt:32768:8:1$CvPnwjsOo87bnIaY$cc8cc2dd4b31acd0931bd1a976bda8ab5f84ba47bf3d27571216bd78bc5234b1957a6cd0ccbe8659dcd186cef507c7bc6b1d5510078bde5fa8ef524bc6c31289', 1, 'https://ui-avatars.com/api/?name=Sinh+Vien', '2004-05-05', 'customer');
+(7, 'Sinh Viên OU', 'sinhvien@gmail.com', '0911222333', 'cus_sv', 'scrypt:32768:8:1$CvPnwjsOo87bnIaY$cc8cc2dd4b31acd0931bd1a976bda8ab5f84ba47bf3d27571216bd78bc5234b1957a6cd0ccbe8659dcd186cef507c7bc6b1d5510078bde5fa8ef524bc6c31289', 1, 'https://ui-avatars.com/api/?name=Sinh+Vien', '2004-05-05', 'customer');
 
 -- Bơm dữ liệu vào các bảng kế thừa tương ứng
 INSERT INTO admin (id, access_level) VALUES (1, 99);
@@ -64,7 +64,7 @@ INSERT INTO ticket_types (id, event_id, name, price, total_quantity) VALUES
 
 -- ==========================================
 -- 5. TẠO GHẾ (Seats)
--- Tạo một ma trận ghế để Luyến test giao diện chọn ghế dễ hơn
+-- Tạo một ma trận ghế khác với code
 -- ==========================================
 INSERT INTO seats (id, event_id, ticket_type_id, seat_name, status, locked_until) VALUES
 -- Event 1: KOSMIK Concert (Ghế VVIP và VIP)
@@ -115,5 +115,5 @@ INSERT INTO tickets (id, order_id, seat_id, ticket_code, is_checked_in) VALUES
 -- 2 vé Early Bird của Sinh viên
 (4, 3, 10, 'TKT-EDM-EB01-5544', 0),
 (5, 3, 11, 'TKT-EDM-EB02-5555', 0),
--- 1 vé Hài của Mẫn
+-- 1 vé Hài 
 (6, 4, 13, 'TKT-CMD-A01-1122', 0);
