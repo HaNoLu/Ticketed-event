@@ -38,10 +38,11 @@ services:
       - JWT_SECRET_KEY=event_ticketing_super_secret
       - MAIL_USERNAME=dephucau@gmail.com
       - MAIL_PASSWORD=afew famg pggg emzh
-      - SEPA\Y_API_TOKEN=hanolu
+      - SEPAY_API_TOKEN=hanolu
       - BANK_ID=MB
       - BANK_ACCOUNT_NO=0168508418888
       - BANK_ACCOUNT_NAME=Hoang Ngoc Luyen
+      - RABBITMQ_HOST=rabbitmq
     depends_on:
       - db
       - rabbitmq
@@ -55,6 +56,7 @@ services:
       - DATABASE_URL=mysql+pymysql://root:08032005@db/event4
       - MAIL_USERNAME=dephucau@gmail.com
       - MAIL_PASSWORD=afew famg pggg emzh
+      - RABBITMQ_HOST=rabbitmq
     depends_on:
       - db
       - rabbitmq

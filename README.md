@@ -86,7 +86,7 @@ Power-Shell : type database\migrations\init.sql | docker exec -i tickethub_db my
 - http://localhost:15672 - RabbitMQ Management
 
 ### Demo
-demo
+- https://bit.ly/4t0NVLo
 ### Tài liệu 
 - [ADRs](docs/adrs/)
 - [API Documents](docs/api/)

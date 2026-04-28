@@ -8,9 +8,10 @@ from __init__ import create_app
 
 flask_app = create_app()
 
+RABBITMQ_HOST = os.environ.get('RABBITMQ_HOST', 'localhost')
 celery_app = Celery(
     'ticket_tasks',
-    broker='amqp://guest:guest@localhost:5672//'
+    broker=f'amqp://guest:guest@{RABBITMQ_HOST}:5672//'
 )
 
 SENDER_EMAIL = os.environ.get('MAIL_USERNAME')
@@ -110,3 +111,4 @@ def send_approval_email_task(organizer_email, event_name, status):
         return False
 
 #  cd backend/src  celery -A tasks.celery_app worker --loglevel=info --pool=solo
+#MAIL_USERNAME=dephucau@gmail.com;MAIL_PASSWORD=afew famg pggg emzh
