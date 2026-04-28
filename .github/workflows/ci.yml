@@ -2,7 +2,7 @@ name: TicketHub CI Pipeline
 
 on:
   push:
-    branches: [ "main", "main_merge_2", "final#1" ]
+    branches: [ "main", "main_merge_2", "final#2" ]
   pull_request:
     branches: [ "main" ]
 
