@@ -34,7 +34,7 @@
 
 ## 3. Kế hoạch tuần tới
 
-*Mục tiêu: Dự án đã hoàn thành 100%. Trọng tâm chuyển sang chuẩn bị cho buổi báo cáo và bảo vệ đồ án.*
+*Mục tiêu: Dự án đã hoàn thành 100%. Chuẩn bị nộp và vấn đáp.*
 
 | Thành viên | Công việc dự kiến |
 |------------|------------------|
