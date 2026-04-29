@@ -10,7 +10,8 @@
         }
     }
     const adminRoutes = ['/admin', '/manage-users', '/approve-events', '/revenue-report'];
-    const orgRoutes = [];
+    const orgRoutes = ['/organizer'];
+
     if (adminRoutes.some(route => currentPath.startsWith(route)) && userRole !== 'admin') {
         alert("Bạn không có quyền truy cập trang quản trị.");
         window.location.href = '/login';
