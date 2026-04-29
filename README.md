@@ -48,8 +48,8 @@ Hệ thống sử dụng kiến trúc **Layered + MVC**:
 | Tuần 6 | BACK-END   |
 | Tuần 7 | BACK-END   |
 | Tuần 8 | RabbitMQ,Messeage Queue |
-| Tuần 9 | Tổng hợp tại liệu, docker   |
-| Tuần 10 | Tổng hợp tại liệu, demo, hoàn thành dự án   |
+| Tuần 9 | Tổng hợp tài liệu, docker   |
+| Tuần 10 | Tổng hợp tài liệu, demo, hoàn thành dự án   |
 
 ---
 
