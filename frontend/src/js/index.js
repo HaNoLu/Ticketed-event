@@ -1,4 +1,3 @@
-// File: frontend/src/js/index.js
 async function fetchBannerEvents() {
     try {
         const response = await fetch(`${API_BASE_URL}/events/featured?limit=10`);
@@ -10,7 +9,6 @@ async function fetchBannerEvents() {
         return [];
     }
 }
-
 async function fetchEventByCategory(category) {
     try {
         const response = await fetch(`${API_BASE_URL}/events/category/${category}`);
@@ -22,11 +20,9 @@ async function fetchEventByCategory(category) {
         return [];
     }
 }
-
 function renderBannerEvents(events) {
     const bannerContainer = document.querySelector('.banner-swiper .swiper-wrapper');
     if (!bannerContainer) return;
-
     const bannerItems = events.slice(0, 4);
     bannerContainer.innerHTML = bannerItems.map(event => `
         <div class="swiper-slide" onclick="goToEventDetail(${event.id})" style="cursor: pointer;" title="${event.title}">
@@ -34,23 +30,19 @@ function renderBannerEvents(events) {
         </div>
     `).join('');
 }
-
 function renderEventCardList(containerSelector, eventsItems) {
     const container = document.querySelector(containerSelector);
     if (!container) return;
-
     if (!eventsItems || eventsItems.length === 0) {
         container.innerHTML = `<div class="swiper-slide w-100"><div class="p-3 text-muted">Chưa có sự kiện nào.</div></div>`;
         return;
     }
-
     container.innerHTML = eventsItems.map(event => {
         const formattedDate = new Date(event.start_time).toLocaleDateString('vi-VN', {
             day: '2-digit', month: 'long', year: 'numeric'
         });
         const priceStr = event.min_price > 0 ? `Từ ${event.min_price.toLocaleString('vi-VN')}đ` : 'Miễn phí';
         const eventId = event.event_id || event.id;
-
         return `
             <div class="swiper-slide">
                 <div class="card h-100 w-100 border-0 shadow-sm" style="cursor:pointer;" onclick="goToEventDetail(${eventId})">
@@ -70,31 +62,25 @@ function renderEventCardList(containerSelector, eventsItems) {
         `;
     }).join('');
 }
-
 document.addEventListener('DOMContentLoaded', async () => {
     const allEvents = await fetchBannerEvents();
     renderBannerEvents(allEvents);
-
     const [workshopEvents, musicEvents, entertainmentEvents] = await Promise.all([
         fetchEventByCategory('WORKSHOP'),
         fetchEventByCategory('MUSIC'),
         fetchEventByCategory('ENTERTAINMENT')
     ]);
-
     renderEventCardList('.entertainment-swiper .swiper-wrapper', entertainmentEvents);
     renderEventCardList('.workshop-swiper .swiper-wrapper', workshopEvents);
     renderEventCardList('.music-swiper .swiper-wrapper', musicEvents);
-
     const specialEvents = [...musicEvents, ...entertainmentEvents, ...allEvents];
     renderEventCardList('.special-swiper .swiper-wrapper', specialEvents);
-
     new Swiper('.banner-swiper', {
         slidesPerView: 2,
         spaceBetween: 10,
         pagination: { el: '.swiper-pagination', clickable: true },
         navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
     });
-
     const categorySwipers = document.querySelectorAll('.category-swiper');
     categorySwipers.forEach(swiperEl => {
         new Swiper(swiperEl, {

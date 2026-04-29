@@ -5,11 +5,9 @@ info:
   description: |
     RESTful API cho hệ thống đặt vé sự kiện TicketHub.
     Được xây dựng bằng Flask với kiến trúc Layered (Routes → Service → Model).
-
 servers:
   - url: /api/v1
     description: API v1
-
 components:
   securitySchemes:
     BearerAuth:
@@ -17,9 +15,7 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: JWT token lấy từ endpoint /auth/login
-
   schemas:
-    # ── Common ──────────────────────────────────────────────
     SuccessResponse:
       type: object
       properties:
@@ -29,7 +25,6 @@ components:
         message:
           type: string
           example: Thao tác thành công!
-
     ErrorResponse:
       type: object
       properties:
@@ -39,8 +34,6 @@ components:
         message:
           type: string
           example: Có lỗi xảy ra!
-
-    # ── Auth ─────────────────────────────────────────────────
     UserIdentity:
       type: object
       properties:
@@ -81,7 +74,6 @@ components:
           type: string
           description: Chỉ có với role=organizer
           example: "1234567890"
-
     LoginResponse:
       type: object
       properties:
@@ -96,8 +88,6 @@ components:
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
         user:
           $ref: "#/components/schemas/UserIdentity"
-
-    # ── Event ─────────────────────────────────────────────────
     EventSummary:
       type: object
       properties:
@@ -132,7 +122,6 @@ components:
           description: "0: Pending, 1: Published, 2: Cancelled"
           enum: [0, 1, 2]
           example: 1
-
     Seat:
       type: object
       properties:
@@ -148,8 +137,6 @@ components:
         status:
           type: string
           enum: [AVAILABLE, BOOKED, RESERVED]
-
-    # ── User (Admin view) ─────────────────────────────────────
     UserAdmin:
       type: object
       properties:
@@ -183,8 +170,6 @@ components:
         dob:
           type: string
           example: "15/01/2000"
-
-    # ── Dashboard ─────────────────────────────────────────────
     DashboardData:
       type: object
       properties:
@@ -226,8 +211,6 @@ components:
                 type: string
               net_revenue:
                 type: number
-
-    # ── Revenue ───────────────────────────────────────────────
     RevenueData:
       type: object
       properties:
@@ -292,8 +275,6 @@ components:
                 type: number
               is_payout_completed:
                 type: boolean
-
-    # ── Booking ───────────────────────────────────────────────
     BookingRequest:
       type: object
       required:
@@ -312,7 +293,6 @@ components:
           type: integer
           description: Có thể truyền hoặc lấy từ session
           example: 10000001
-
     TicketRequest:
       type: object
       required:
@@ -329,8 +309,6 @@ components:
           example: [101, 102]
         customer_id:
           type: integer
-
-    # ── Organizer Event ───────────────────────────────────────
     EventCreateRequest:
       type: object
       required:
@@ -352,7 +330,6 @@ components:
         thumbnail:
           type: string
           description: URL ảnh sau khi upload
-
     TicketTypeConfig:
       type: object
       required:
@@ -369,13 +346,7 @@ components:
         quantity:
           type: integer
           example: 100
-
-# ═══════════════════════════════════════════════════════════════
-# PATHS
-# ═══════════════════════════════════════════════════════════════
 paths:
-
-  # ─── AUTH ────────────────────────────────────────────────────
   /auth/register:
     post:
       tags: [Auth]
@@ -440,7 +411,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /auth/login:
     post:
       tags: [Auth]
@@ -493,7 +463,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /auth/me:
     get:
       tags: [Auth]
@@ -525,8 +494,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ─── EVENTS (Public) ─────────────────────────────────────────
   /events/:
     get:
       tags: [Events]
@@ -560,7 +527,6 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/EventSummary"
-
   /events/featured:
     get:
       tags: [Events]
@@ -587,7 +553,6 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/EventSummary"
-
   /events/{event_id}:
     get:
       tags: [Events]
@@ -618,7 +583,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /events/{event_id}/seats:
     get:
       tags: [Events]
@@ -645,8 +609,6 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/Seat"
-
-  # ─── BOOKINGS ─────────────────────────────────────────────────
   /bookings:
     post:
       tags: [Bookings]
@@ -676,7 +638,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /bookings/{booking_id}/pay:
     post:
       tags: [Bookings]
@@ -716,7 +677,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /bookings/{order_id}:
     get:
       tags: [Bookings]
@@ -752,7 +712,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /bookings/tickets:
     post:
       tags: [Bookings]
@@ -776,8 +735,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ─── CUSTOMER ─────────────────────────────────────────────────
   /customer/booking_history:
     get:
       tags: [Customer]
@@ -804,8 +761,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ─── ORGANIZER ───────────────────────────────────────────────
   /organizer/events:
     get:
       tags: [Organizer]
@@ -834,7 +789,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /organizer/events/add:
     post:
       tags: [Organizer]
@@ -870,7 +824,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /organizer/events/edit/{event_id}:
     post:
       tags: [Organizer]
@@ -912,7 +865,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /organizer/events/delete/{event_id}:
     delete:
       tags: [Organizer]
@@ -939,7 +891,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /organizer/events/{event_id}/seats:
     get:
       tags: [Organizer]
@@ -968,7 +919,6 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/Seat"
-
   /organizer/tickets/add:
     post:
       tags: [Organizer]
@@ -1003,7 +953,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /organizer/checkin:
     post:
       tags: [Organizer]
@@ -1035,7 +984,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /organizer/revenue:
     get:
       tags: [Organizer]
@@ -1055,8 +1003,6 @@ paths:
                     example: success
                   data:
                     type: object
-
-  # ─── ADMIN ───────────────────────────────────────────────────
   /admin/dashboard:
     get:
       tags: [Admin]
@@ -1080,7 +1026,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /admin/events:
     get:
       tags: [Admin]
@@ -1101,7 +1046,6 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/EventSummary"
-
   /admin/events/{event_id}/status:
     put:
       tags: [Admin]
@@ -1144,7 +1088,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /admin/events/{event_id}/payout:
     put:
       tags: [Admin]
@@ -1169,7 +1112,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /admin/users:
     get:
       tags: [Admin]
@@ -1189,7 +1131,6 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/UserAdmin"
-
     post:
       tags: [Admin]
       summary: Thêm người dùng mới (Admin)
@@ -1239,7 +1180,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /admin/users/{user_id}/status:
     put:
       tags: [Admin]
@@ -1264,7 +1204,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /admin/users/{user_id}/role:
     put:
       tags: [Admin]
@@ -1307,7 +1246,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /admin/users/{user_id}:
     delete:
       tags: [Admin]
@@ -1338,7 +1276,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
   /admin/revenue:
     get:
       tags: [Admin]
@@ -1362,7 +1299,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
 tags:
   - name: Auth
     description: Đăng ký, đăng nhập, thông tin người dùng

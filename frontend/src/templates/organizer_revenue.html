@@ -1,8 +1,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <div class="container-fluid mt-4">
     <div class="row mb-4">
-        
         <div class="col-md-3 mb-3">
             <div class="card shadow-sm h-100 border-start border-success border-4">
                 <div class="card-body">
@@ -36,9 +34,7 @@
             </div>
         </div>
     </div>
-
     <div class="row">
-        
         <div class="col-md-6 mb-4">
             <div class="card shadow-sm h-100">
                 <div class="card-header bg-white py-3 border-bottom">
@@ -51,8 +47,6 @@
                 </div>
             </div>
         </div>
-        
-        
         <div class="col-md-6 mb-4">
             <div class="card shadow-sm h-100">
                 <div class="card-header bg-white py-3 border-bottom">
@@ -71,12 +65,10 @@
         </div>
     </div>
 </div>
-
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const netRevenue = {{ revenue.net_revenue|default(0) }};
         const platformFee = {{ revenue.platform_fee|default(0) }};
-
         // Pie chart 1: Ratio between net revenue and platform fee
         const ctxRatio = document.getElementById('ratioPieChart');
         if(ctxRatio) {
@@ -99,27 +91,23 @@
                 }
             });
         }
-
         // Pie chart 2: Revenue by Event
         const ctxEvent = document.getElementById('eventPieChart');
         if(ctxEvent) {
             const eventLabels = [];
             const eventData = [];
-            
             {% if revenue.revenue_by_event %}
                 {% for evt in revenue.revenue_by_event %}
                     eventLabels.push("{{ evt.event_name }}");
                     eventData.push({{ evt.revenue }});
                 {% endfor %}
             {% endif %}
-
             if(eventData.length > 0) {
                 // Generate some distinct colors
                 const generateColors = (num) => {
                     const colors = ['#28a745', '#17a2b8', '#fd7e14', '#e83e8c', '#6f42c1', '#20c997', '#dc3545', '#6610f2'];
                     return eventData.map((_, i) => colors[i % colors.length]);
                 };
-
                 new Chart(ctxEvent, {
                     type: 'pie', // using doughnut or pie
                     data: {

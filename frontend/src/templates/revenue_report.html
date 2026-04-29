@@ -10,14 +10,12 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-
 <nav class="navbar navbar-expand-lg tickethub-header">
     <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
         <a class="navbar-brand tickethub-logo" href="/">ticketHub <span style="font-size: 14px; font-weight: 400; color: #ffeb3b;">| ADMIN</span></a>
         <div class="d-flex align-items-center" id="headerAuthAreaAdmin"></div>
     </div>
 </nav>
-
 <div class="admin-layout">
     <div class="admin-sidebar d-flex flex-column">
         <a href="/admin" class="nav-link"><span>Tổng Quan</span></a>
@@ -25,10 +23,8 @@
         <a href="/manage-users" class="nav-link"><span>Quản Lý Người Dùng</span></a>
         <a href="/revenue-report" class="nav-link active"><span>Báo Cáo Doanh Thu</span></a>
     </div>
-
     <div class="admin-main-content">
         <h3 class="fw-bold mb-4 text-dark">Thống Kê & Doanh Thu</h3>
-
         <div class="row mb-4">
             <div class="col-md-3">
                 <div class="card admin-card p-3 h-100 border-start border-success border-4">
@@ -70,7 +66,6 @@
                 </div>
             </div>
         </div>
-
         <div class="row mb-4">
             <div class="col-md-8">
                 <div class="card admin-card p-4">
@@ -89,7 +84,6 @@
                 </div>
             </div>
         </div>
-
         <div class="card admin-card p-4 mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
                 <div class="flex-grow-1" style="max-width: 400px;">
@@ -105,7 +99,6 @@
                 </div>
             </div>
         </div>
-
         <div class="card admin-card p-4">
             <h5 class="fw-bold mb-3">Chi tiết đối soát theo sự kiện</h5>
             <table class="table table-hover align-middle mb-0">
@@ -124,14 +117,12 @@
                     <tr><td colspan="7" class="text-center">Đang tải dữ liệu...</td></tr>
                 </tbody>
             </table>
-
             <nav class="mt-4">
                 <ul class="pagination justify-content-center mb-0" id="paginationContainer"></ul>
             </nav>
         </div>
     </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/main.js"></script>
 <script src="/js/admin_revenue.js"></script>

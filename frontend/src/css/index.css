@@ -1,64 +1,51 @@
-/* File: frontend/src/css/index.css */
 .header {
     background-color: #2dc275;
 }
-
 .header-search-form .form-control {
     background-color: #f4f4f4;
 }
-
 .header-search-btn {
     background-color: #dc3545;
     color: white;
     border: none;
     transition: background-color 0.2s ease-in-out;
 }
-
 .header-search-btn:hover {
     background-color: #c82333;
     color: white;
 }
-
 .header-nav-link {
     color: white;
     transition: color 0.2s ease-in-out;
 }
-
 .header-nav-link:hover {
     color: #dc3545;
 }
-
 .header-register-btn {
     border-color: white;
     color: white;
     transition: all 0.2s ease-in-out;
 }
-
 .header-register-btn:hover {
     border-color: #dc3545;
     color: #dc3545;
 }
-
 .opt {
     color: white;
 }
-
 .opt:hover {
     color: #2dc275;
 }
-
 .banner-swiper {
     width: 100%;
     height: 350px;
     overflow: hidden;
 }
-
 .swiper-slide a img {
     display: block;
     object-fit: cover;
     aspect-ratio: 3/4;
 }
-
 .button-swiper {
     background-color: rgba(0, 0, 0, 0.2);
     color: #fff;
@@ -66,18 +53,15 @@
     height: 30px;
     border-radius: 10%;
 }
-
 .button-swiper:hover {
     background-color: rgba(0, 0, 0, 0.6);
 }
-
 .special-event {
     width: 100%;
     height: 480px;
     overflow: hidden;
     margin-top: 10px;
 }
-
 div h5 {
     color: black;
     font-weight: bold;
@@ -85,42 +69,33 @@ div h5 {
     margin-left: 5px;
     margin-top: 5px;
 }
-
 .event-poster {
     height: auto;
     width: 100%;
 }
-
 .event-price {
     color: #00b14f;
     font-size: 15px;
 }
-
 .event-date {
     font-size: 14px;
     color: black;
 }
-
 .workshop {
     margin-top: 20px;
 }
-
 .concert {
     margin-top: 20px;
 }
-
-/* CSS CHO SPECIAL SWIPER - POSTER DỌC */
 .special-swiper .card-body {
     display: none !important;
 }
-
 .special-swiper .card {
     background: transparent !important;
     border-radius: 16px !important;
     overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-
 .special-swiper .card-img-top {
     aspect-ratio: 2/3 !important;
     height: 100%;

@@ -1,217 +1,204 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thanh Toán - TicketWeb</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="icon" href="https://res.cloudinary.com/dmhnfoc9i/image/upload/v1773765476/ticket_vxbm4a.png" type="image/png">
-
+    <link rel="icon" href="https://res.cloudinary.com/dmhnfoc9i/image/upload/v1773765476/ticket_vxbm4a.png"
+        type="image/png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../css/index.css">
 </head>
+
 <body class="bg-light">
-
-<header class="header py-2">
-    <nav class="navbar navbar-expand-lg navbar-light">
-        <div class="container">
-            <a class="navbar-brand text-light header-logo fw-bold fs-3" href="/">TICKETWEB</a>
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+    <header class="header py-2">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container">
+                <a class="navbar-brand text-light header-logo fw-bold fs-3" href="/">TICKETWEB</a>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
                     data-bs-target="#navbarContent">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarContent">
-                <form id="search-form" class="d-flex mx-auto w-50 my-3 my-lg-0 header-search-form">
-                    <div class="input-group">
-                        <input type="text" id="search-input" class="form-control rounded-start-pill ps-4 py-2 border-end-0" placeholder="Tìm kiếm sự kiện, địa điểm...">
-                        <button class="btn header-search-btn rounded-end-pill px-4 fw-semibold" type="submit"><i class="bi bi-search me-1"></i></button>
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <form id="search-form" class="d-flex mx-auto w-50 my-3 my-lg-0 header-search-form">
+                        <div class="input-group">
+                            <input type="text" id="search-input"
+                                class="form-control rounded-start-pill ps-4 py-2 border-end-0"
+                                placeholder="Tìm kiếm sự kiện, địa điểm...">
+                            <button class="btn header-search-btn rounded-end-pill px-4 fw-semibold" type="submit"><i
+                                    class="bi bi-search me-1"></i></button>
+                        </div>
+                    </form>
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        <li class="nav-item dropdown profile-hover-dropdown d-flex align-items-center" id="auth-menu">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center fw-semibold text-light"
+                                href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <img src="https://ui-avatars.com/api/?name=User&background=random" alt="Avatar"
+                                    class="rounded-circle me-2 border" width="38" height="38" id="header-avatar">
+                                <span id="header-username">Đang tải...</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-1">
+                                <li class="px-3 py-2 text-center border-bottom">
+                                    <div class="fw-bold text-dark" id="header-user-fullname">Đang tải...</div>
+                                    <div class="small text-muted" id="header-user-username">@username</div>
+                                </li>
+                                <li><a class="dropdown-item py-2 mt-1" style="cursor: pointer;"
+                                        onclick="goToPage('/profile')"><i class="bi bi-person me-2 text-primary"></i>Hồ
+                                        sơ cá nhân</a></li>
+                                <li><a class="dropdown-item py-2" style="cursor: pointer;"
+                                        onclick="goToPage('/history')"><i
+                                            class="bi bi-ticket-detailed me-2 text-success"></i>Lịch sử đặt vé</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item py-2 text-danger" href="#" id="btn-logout"><i
+                                            class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <div class="container my-5" style="max-width: 600px;">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-success">Thanh toán Đơn hàng</h2>
+                <p class="text-muted">Vui lòng hoàn tất thanh toán trong thời gian giữ ghế</p>
+            </div>
+            <div class="card border-0 shadow-sm mb-4" id="order-summary" style="display: none;">
+                <div class="card-body">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">Thông tin vé</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Mã đơn hàng:</span>
+                        <b id="pay-order-id">Đang tải...</b>
                     </div>
-                </form>
-                <ul class="navbar-nav ms-auto align-items-center">
-                    <li class="nav-item dropdown profile-hover-dropdown d-flex align-items-center" id="auth-menu">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center fw-semibold text-light" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                            <img src="https://ui-avatars.com/api/?name=User&background=random" alt="Avatar" class="rounded-circle me-2 border" width="38" height="38" id="header-avatar">
-                            <span id="header-username">Đang tải...</span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-1">
-                            <li class="px-3 py-2 text-center border-bottom">
-                                <div class="fw-bold text-dark" id="header-user-fullname">Đang tải...</div>
-                                <div class="small text-muted" id="header-user-username">@username</div>
-                            </li>
-                            <li><a class="dropdown-item py-2 mt-1" style="cursor: pointer;" onclick="goToPage('/profile')"><i class="bi bi-person me-2 text-primary"></i>Hồ sơ cá nhân</a></li>
-                            <li><a class="dropdown-item py-2" style="cursor: pointer;" onclick="goToPage('/history')"><i class="bi bi-ticket-detailed me-2 text-success"></i>Lịch sử đặt vé</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2 text-danger" href="#" id="btn-logout"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-</header>
-
-<main>
-    <div class="container my-5" style="max-width: 600px;">
-        <div class="text-center mb-4">
-            <h2 class="fw-bold text-success">Thanh toán Đơn hàng</h2>
-            <p class="text-muted">Vui lòng hoàn tất thanh toán trong thời gian giữ ghế</p>
-        </div>
-
-        <div class="card border-0 shadow-sm mb-4" id="order-summary" style="display: none;">
-            <div class="card-body">
-                <h5 class="fw-bold border-bottom pb-2 mb-3">Thông tin vé</h5>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Mã đơn hàng:</span>
-                    <b id="pay-order-id">Đang tải...</b>
-                </div>
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Danh sách ghế:</span>
-                    <b id="pay-seats">Đang tải...</b>
-                </div>
-                <div class="d-flex justify-content-between mb-2 mt-3 pt-2 border-top">
-                    <span class="text-muted fs-5">Tổng tiền:</span>
-                    <b class="text-danger fs-4" id="pay-total">0 đ</b>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Danh sách ghế:</span>
+                        <b id="pay-seats">Đang tải...</b>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 mt-3 pt-2 border-top">
+                        <span class="text-muted fs-5">Tổng tiền:</span>
+                        <b class="text-danger fs-4" id="pay-total">0 đ</b>
+                    </div>
                 </div>
             </div>
-        </div>
-
-        <div id="payment-zone">
-            <div class="text-center py-5">
-                <div class="spinner-border text-primary" role="status"></div>
-                <p class="mt-2 text-muted">Đang thiết lập cổng thanh toán...</p>
+            <div id="payment-zone">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Đang thiết lập cổng thanh toán...</p>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <a href="/history" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Quay lại
+                    lịch sử</a>
             </div>
         </div>
-
-        <div class="text-center mt-4">
-            <a href="/history" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Quay lại lịch sử</a>
-        </div>
-    </div>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../js/common.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', async () => {
-        const token = window.getAuthToken();
-        if (!token) {
-            alert("Vui lòng đăng nhập!");
-            window.location.href = '/login';
-            return;
-        }
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const orderId = urlParams.get('orderId');
-
-        if (!orderId) {
-            alert("Đơn hàng không hợp lệ!");
-            window.location.href = '/history';
-            return;
-        }
-
-        await loadPaymentDetails(orderId, token);
-    });
-
-    async function loadPaymentDetails(orderId, token) {
-        const paymentZone = document.getElementById('payment-zone');
-
-        try {
-            const res = await fetch(`${API_BASE_URL}/bookings/${orderId}`, {
-                headers: {'Authorization': `Bearer ${token}`}
-            });
-            const result = await res.json();
-
-            if (res.status === 401) {
-                localStorage.removeItem('ticketHubToken');
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = window.getAuthToken();
+            if (!token) {
+                alert("Vui lòng đăng nhập!");
                 window.location.href = '/login';
                 return;
             }
-
-            if (!res.ok || !result.data) {
-                throw new Error(result.message || "Không thể tải thông tin đơn hàng");
-            }
-
-            const orderData = result.data;
-
-            if (orderData.status !== 'PENDING') {
-                alert(`Đơn hàng này đang ở trạng thái: ${orderData.status}. Không thể thanh toán.`);
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('orderId');
+            if (!orderId) {
+                alert("Đơn hàng không hợp lệ!");
                 window.location.href = '/history';
                 return;
             }
-
-            document.getElementById('order-summary').style.display = 'block';
-            document.getElementById('pay-order-id').innerText = `#${orderData.order_id}`;
-
-            const seatNames = orderData.seats.map(s => s.seat_name).join(', ');
-            document.getElementById('pay-seats').innerText = seatNames;
-
-            const totalAmount = orderData.total_amount;
-            document.getElementById('pay-total').innerText = new Intl.NumberFormat('vi-VN').format(totalAmount) + ' đ';
-
-            const paymentInfo = await fetch(`${API_BASE_URL}/bookings/${orderId}/payment`, {
-                headers: {'Authorization': `Bearer ${token}`}
-            });
-            const paymentData = await paymentInfo.json();
-
-            if (!paymentInfo.ok) throw new Error(paymentData.message || "Không thể tải thông tin thanh toán");
-
-            paymentZone.innerHTML = `
+            await loadPaymentDetails(orderId, token);
+        });
+        async function loadPaymentDetails(orderId, token) {
+            const paymentZone = document.getElementById('payment-zone');
+            try {
+                const res = await fetch(`${API_BASE_URL}/bookings/${orderId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await res.json();
+                if (res.status === 401) {
+                    localStorage.removeItem('ticketHubToken');
+                    window.location.href = '/login';
+                    return;
+                }
+                if (!res.ok || !result.data) {
+                    throw new Error(result.message || "Không thể tải thông tin đơn hàng");
+                }
+                const orderData = result.data;
+                if (orderData.status !== 'PENDING') {
+                    alert(`Đơn hàng này đang ở trạng thái: ${orderData.status}. Không thể thanh toán.`);
+                    window.location.href = '/history';
+                    return;
+                }
+                document.getElementById('order-summary').style.display = 'block';
+                document.getElementById('pay-order-id').innerText = `#${orderData.order_id}`;
+                const seatNames = orderData.seats.map(s => s.seat_name).join(', ');
+                document.getElementById('pay-seats').innerText = seatNames;
+                const totalAmount = orderData.total_amount;
+                document.getElementById('pay-total').innerText = new Intl.NumberFormat('vi-VN').format(totalAmount) + ' đ';
+                const paymentInfo = await fetch(`${API_BASE_URL}/bookings/${orderId}/payment`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const paymentData = await paymentInfo.json();
+                if (!paymentInfo.ok) throw new Error(paymentData.message || "Không thể tải thông tin thanh toán");
+                paymentZone.innerHTML = `
             <div class="card border-success shadow text-center">
                 <div class="card-body py-4">
                     <h5 class="mb-3 text-success"><i class="bi bi-qr-code-scan"></i> Quét mã để thanh toán</h5>
                     <img src="${paymentData.data.qr_url}" alt="QR Code" class="img-fluid border rounded mb-3" style="max-width: 250px;" />
-                    <p class="mb-1 text-muted small">Nội dung chuyển khoản (Bắt buộc):</p>
                     <p class="mb-3"><b class="bg-warning px-3 py-1 rounded fs-5">${paymentData.data.transfer_content}</b></p>
                     <div class="d-flex justify-content-center align-items-center text-success mt-4">
                         <span class="ms-2 fw-medium">Hệ thống đang chờ nhận tiền... </span>
                     </div>
                 </div>
             </div>`;
-
-            startPaymentPolling(orderId, token);
-
-        } catch (error) {
-            paymentZone.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+                startPaymentPolling(orderId, token);
+            } catch (error) {
+                paymentZone.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+            }
         }
-    }
-
-    function startPaymentPolling(orderId, token) {
-        const checkInterval = setInterval(async () => {
-            try {
-                const res = await fetch(`${API_BASE_URL}/bookings/${orderId}/status`, {
-                    headers: {'Authorization': `Bearer ${token}`}
-                });
-                const result = await res.json();
-
-                if (result.status === 'success' && result.data.status === 'PAID') {
-                    clearInterval(checkInterval);
-                    document.getElementById('payment-zone').innerHTML = `
+        function startPaymentPolling(orderId, token) {
+            const checkInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`${API_BASE_URL}/bookings/${orderId}/status`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const result = await res.json();
+                    if (result.status === 'success' && result.data.status === 'PAID') {
+                        clearInterval(checkInterval);
+                        document.getElementById('payment-zone').innerHTML = `
                     <div class="alert alert-success text-center shadow-sm py-4">
                         <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
                         <h4 class="mt-3 fw-bold">Thanh toán thành công!</h4>
                         <p class="mb-0 text-muted">Đang chuyển hướng tới vé của bạn...</p>
                     </div>`;
-
-                    sessionStorage.setItem('ticketResult', JSON.stringify(result.data));
-                    sessionStorage.removeItem('checkoutData');
-                    sessionStorage.removeItem('pendingOrderId');
-
-                    setTimeout(() => { window.location.href = "/tickets"; }, 1500);
-                }
-                else if (result.status === 'success' && (result.data.status === 'FAILED' || result.data.status === 'CANCELLED')) {
-                    clearInterval(checkInterval);
-                    document.getElementById('payment-zone').innerHTML = `
+                        sessionStorage.setItem('ticketResult', JSON.stringify(result.data));
+                        sessionStorage.removeItem('checkoutData');
+                        setTimeout(() => { window.location.href = "/tickets"; }, 1500);
+                    }
+                    else if (result.status === 'success' && (result.data.status === 'FAILED' || result.data.status === 'CANCELLED')) {
+                        clearInterval(checkInterval);
+                        document.getElementById('payment-zone').innerHTML = `
                     <div class="alert alert-danger text-center shadow-sm py-4">
                         <i class="bi bi-x-circle-fill text-danger" style="font-size: 3rem;"></i>
                         <h4 class="mt-3 fw-bold">Đơn hàng đã hết hạn</h4>
                         <p class="mb-0">Đã quá thời gian giữ ghế. Vui lòng quay lại chọn ghế mới.</p>
                         <a href="/" class="btn btn-primary mt-3">Về trang chủ</a>
                     </div>`;
+                    }
+                } catch (error) {
+                    console.error("Lỗi khi kiểm tra trạng thái:", error);
                 }
-            } catch (error) {
-                console.error("Lỗi khi kiểm tra trạng thái:", error);
-            }
-        }, 5000);
-    }
-</script>
+            }, 5000);
+        }
+    </script>
 </body>
+
 </html>

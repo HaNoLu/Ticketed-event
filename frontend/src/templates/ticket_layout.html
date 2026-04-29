@@ -1,5 +1,4 @@
 <h3 class="fw-bold mb-3" style="color: var(--navy);">Cấu hình Vé & Sơ đồ {% if event %}(Sự kiện: {{ event.title }}){% endif %}</h3>
-
 {% if event %}
 <div class="alert {% if event.is_finished %}alert-secondary{% else %}alert-info{% endif %} py-2 mb-4">
     <div class="d-flex flex-wrap gap-3 align-items-center">
@@ -11,7 +10,6 @@
     </div>
 </div>
 {% endif %}
-
 <div class="row g-4">
     <div class="col-lg-4">
         <div class="card p-4">
@@ -97,34 +95,25 @@
                     <small class="fw-bold">Đã bán (Sold)</small>
                 </div>
             </div>
-
-            <!-- Tier Legend -->
             <div class="d-flex justify-content-center flex-wrap gap-3 mb-4">
                 <span class="badge rounded-pill border border-danger text-danger px-3 py-2" style="background: rgba(220,53,69,0.05);">Hạng: VVIP</span>
                 <span class="badge rounded-pill border border-warning text-warning px-3 py-2" style="background: rgba(255,193,7,0.05);">Hạng: VIP</span>
                 <span class="badge rounded-pill border border-primary text-primary px-3 py-2" style="background: rgba(13,110,253,0.05);">Hạng: Member</span>
             </div>
-
             <div class="mb-4 bg-dark text-white text-center py-2 rounded-5 mx-auto shadow-sm" style="width: 70%; font-size: 0.9rem; letter-spacing: 5px;">SÂN KHẤU / STAGE</div>
-
             <div id="seat-map-container" class="mx-auto" style="min-height: 200px; padding: 20px; background: #fff; border-radius: 15px; border: 1px solid #dee2e6; box-shadow: inset 0 0 10px rgba(0,0,0,0.05); max-width: 100%; box-sizing: border-box; overflow-x: auto;">
-                <!-- Ghế sẽ được fill bởi JS theo từng hàng -->
             </div>
-
             <script>
                 document.addEventListener('DOMContentLoaded', function() {
                     const eventTitle = {{ event.title|tojson }};
                     const eventTime = {{ (event.start_time_display or event.start_time)|tojson }};
                     const eventStatus = {{ (event.display_status or event.status)|tojson }};
                     const eventFinished = {{ 'true' if event.is_finished else 'false' }};
-
                     window.showTicketTypeInfo = function(name, price, quantity) {
                         const info = `Sự kiện: ${eventTitle}\nNgày giờ: ${eventTime}\nTrạng thái sự kiện: ${eventFinished ? 'Đã kết thúc' : eventStatus}\nHạng vé: ${name}\nGiá: ${price} VNĐ\nSố lượng: ${quantity} vé`;
                         alert(info);
                     };
-
                     let currentSeatData = null; // Biến lưu trạng thái data hiện tại
-
                     // YÊU CẦU: CƠ CHẾ RENDER DYNAMICAL
                     window.changeLayout = function() {
                         const selector = document.getElementById('layout-template-select');
@@ -133,7 +122,6 @@
                             renderSeatMap(currentSeatData, selectedLayout);
                         }
                     };
-
                     // Gắn sự kiện change cho selector để preview ngay lập tức
                     document.getElementById('layout-template-select').addEventListener('change', window.changeLayout);
                     function fetchSeats() {
@@ -143,7 +131,6 @@
                                 const container = document.getElementById('seat-map-container');
                                 if(data.status === 'success' && data.seats.length > 0) {
                                     container.innerHTML = '';
-
                                     // Group
                                     const rows = {};
                                     data.seats.forEach(seat => {
@@ -152,7 +139,6 @@
                                         rows[rowName].seats.push(seat);
                                     });
                                     currentSeatData = rows;
-
                                     // Deduce layout based on DB data
                                     let actualLayout = 'horizontal';
                                     if (rows['A']) {
@@ -160,15 +146,12 @@
                                         if (count === 12) actualLayout = 'arc';
                                         if (count === 14) actualLayout = 'hybrid';
                                     }
-
                                     const selector = document.getElementById('layout-template-select');
-
                                     // Nếu là lần đầu tiên load hoặc mới generate xong, đồng bộ selector với data thực tế
                                     if (!window.hasInitializedSelector) {
                                         if (selector) selector.value = actualLayout;
                                         window.hasInitializedSelector = true;
                                     }
-
                                     const activeLayout = selector ? selector.value : actualLayout;
                                     renderSeatMap(rows, activeLayout);
                                 } else if (data.status === 'success' && data.seats.length === 0) {
@@ -179,19 +162,15 @@
                             })
                             .catch(err => console.error("Lỗi cập nhật ghế:", err));
                     }
-
                     // HÀM RENDER ĐỘC LẬP (CORE RENDER FUNCTION)
                     function renderSeatMap(rows, layoutType) {
                         const container = document.getElementById('seat-map-container');
-
                         // YÊU CẦU: ĐỒNG BỘ HÓA LAYOUT (CLEAN RENDER) - Bắt buộc xóa sạch DOM cũ
                         container.innerHTML = '';
-
                         // Cấu hình CSS cho container để CHỐNG TRÀN TUYỆT ĐỐI
                         container.style.maxWidth = '100%';
                         container.style.boxSizing = 'border-box';
                         container.style.overflowX = 'auto';
-
                         // Helper function to create seat element
                         const createSeatElement = (seat) => {
                             const seatDiv = document.createElement('div');
@@ -200,19 +179,15 @@
                             if (seat.status === 'SOLD') {
                                 bgStyle = seat.is_checked_in ? 'background-color: #198754;' : 'background-color: #dc3545;';
                             }
-
                             // Tier based border
                             let borderStyle = 'border: 1px solid rgba(0,0,0,0.1);';
                             const tierName = seat.ticket_type_name || "";
                             if (tierName.includes('VVIP')) borderStyle = 'border: 2px solid #dc3545;';
                             if (tierName.includes('VIP')) borderStyle = 'border: 2px solid #ffc107;';
                             if (tierName.includes('MEMBER')) borderStyle = 'border: 2px solid #0d6efd;';
-
                             seatDiv.className = `text-white rounded-2 text-center fw-bold shadow-sm transition-all`;
                             seatDiv.style = `position: relative; z-index: 1; ${bgStyle} ${borderStyle} width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, z-index 0s; flex-shrink: 0;`;
-
                             seatDiv.innerText = seat.seat_name;
-
                             seatDiv.onclick = function() {
                                 let info = `Sự kiện: ${eventTitle}\nNgày giờ: ${eventTime}\nTrạng thái sự kiện: ${eventFinished ? 'Đã kết thúc' : eventStatus}\nGhế: ${seat.seat_name}\nHạng: ${tierName}\nTrạng thái ghế: ${seat.status}`;
                                 if (seat.ticket_code) {
@@ -223,17 +198,14 @@
                             };
                             return seatDiv;
                         };
-
                         // Render based on layout type
                         if (layoutType === 'horizontal') {
                             container.style.display = 'block';
                             container.style.minWidth = 'max-content'; // Cho phép scroll ngang nếu grid quá dài
-
                             Object.keys(rows).sort().forEach(rowKey => {
                                 const rowDiv = document.createElement('div');
                                 // TỐI ƯU GIAO DIỆN: Khoảng cách gap hợp lý
                                 rowDiv.className = 'd-flex justify-content-center align-items-center gap-1 mb-2';
-
                                 const tierName = rows[rowKey].type || "N/A";
                                 const labelText = `${rowKey} - ${tierName}`;
                                 const label = document.createElement('div');
@@ -242,21 +214,17 @@
                                 label.style.fontSize = '0.7rem';
                                 label.style.flexShrink = '0';
                                 label.innerText = labelText;
-
                                 if (tierName.includes('VVIP')) label.style.color = '#dc3545';
                                 else if (tierName.includes('VIP')) label.style.color = '#ffc107';
                                 else if (tierName.includes('MEMBER')) label.style.color = '#0d6efd';
                                 else label.style.color = '#6c757d';
-
                                 rowDiv.appendChild(label);
-
                                 rows[rowKey].seats.forEach(seat => {
                                     const seatEl = createSeatElement(seat);
                                     seatEl.onmouseover = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '10'; seatEl.style.transform = 'scale(1.15) translateY(-2px)'; seatEl.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)'; } };
                                     seatEl.onmouseout = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '1'; seatEl.style.transform = 'scale(1)'; seatEl.style.boxShadow = 'none'; } };
                                     rowDiv.appendChild(seatEl);
                                 });
-
                                 const labelRight = document.createElement('div');
                                 labelRight.className = 'text-muted ms-3';
                                 labelRight.style.width = '20px';
@@ -264,7 +232,6 @@
                                 labelRight.style.flexShrink = '0';
                                 labelRight.innerText = rowKey;
                                 rowDiv.appendChild(labelRight);
-
                                 container.appendChild(rowDiv);
                             });
                         }
@@ -274,16 +241,13 @@
                             container.style.alignItems = 'center';
                             container.style.minWidth = 'max-content';
                             container.style.paddingTop = '40px'; // Ngăn ghế cung đầu tiên đè lên SÂN KHẤU
-
                             Object.keys(rows).sort().forEach(rowKey => {
                                 const rowDiv = document.createElement('div');
                                 // TỐI ƯU GIAO DIỆN: Thêm margin-top cho các hàng cung để bù đắp translateY
                                 rowDiv.className = 'd-flex justify-content-center align-items-center gap-1';
                                 rowDiv.style.marginBottom = '40px';
-
                                 const seatsInRow = rows[rowKey].seats;
                                 const middleIndex = (seatsInRow.length - 1) / 2;
-
                                 // Lable Left
                                 const tierName = rows[rowKey].type || "N/A";
                                 const label = document.createElement('div');
@@ -296,21 +260,15 @@
                                 else if (tierName.includes('VIP')) label.style.color = '#ffc107';
                                 else if (tierName.includes('MEMBER')) label.style.color = '#0d6efd';
                                 rowDiv.appendChild(label);
-
                                 seatsInRow.forEach((seat, index) => {
                                     const seatEl = createSeatElement(seat);
-
                                     const distanceToCenter = Math.abs(index - middleIndex);
                                     const translateY = Math.pow(distanceToCenter, 2) * 1.2; // Parabola (Giảm độ vểnh)
-
                                     seatEl.style.transform = `translateY(-${translateY}px)`;
-
                                     seatEl.onmouseover = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '10'; seatEl.style.transform = `translateY(-${translateY + 5}px) scale(1.15)`; seatEl.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)'; } };
                                     seatEl.onmouseout = () => { if(seat.status !== 'SOLD') { seatEl.style.zIndex = '1'; seatEl.style.transform = `translateY(-${translateY}px)`; seatEl.style.boxShadow = 'none'; } };
-
                                     rowDiv.appendChild(seatEl);
                                 });
-
                                 container.appendChild(rowDiv);
                             });
                         }
@@ -321,22 +279,18 @@
                             container.style.padding = '20px 20px';
                             container.style.flexDirection = 'row';
                             container.style.minWidth = 'max-content';
-
                             // Xoay hướng VÀO TRONG sân khấu: Khối trái nghiêng sang phải (âm), khối phải nghiêng sang trái (dương)
                             const leftBlock = document.createElement('div'); leftBlock.style.transform = 'rotate(-5deg)'; leftBlock.style.transformOrigin = 'bottom right'; leftBlock.className = 'd-flex flex-column gap-2';
                             const centerBlock = document.createElement('div'); centerBlock.className = 'd-flex flex-column gap-2';
                             const rightBlock = document.createElement('div'); rightBlock.style.transform = 'rotate(5deg)'; rightBlock.style.transformOrigin = 'bottom left'; rightBlock.className = 'd-flex flex-column gap-2';
-
                             Object.keys(rows).sort().forEach(rowKey => {
                                 const seatsInRow = rows[rowKey].seats;
                                 const leftCount = Math.floor(seatsInRow.length * 0.3);
                                 const rightCount = leftCount;
                                 const centerCount = seatsInRow.length - leftCount - rightCount;
-
                                 const leftSeats = seatsInRow.slice(0, leftCount);
                                 const centerSeats = seatsInRow.slice(leftCount, leftCount + centerCount);
                                 const rightSeats = seatsInRow.slice(leftCount + centerCount);
-
                                 const addRowToBlock = (block, seats, align) => {
                                     if(seats.length === 0) return;
                                     const rowDiv = document.createElement('div');
@@ -349,18 +303,15 @@
                                     });
                                     block.appendChild(rowDiv);
                                 };
-
                                 addRowToBlock(leftBlock, leftSeats, 'end');
                                 addRowToBlock(centerBlock, centerSeats, 'center');
                                 addRowToBlock(rightBlock, rightSeats, 'start');
                             });
-
                             container.appendChild(leftBlock);
                             container.appendChild(centerBlock);
                             container.appendChild(rightBlock);
                         }
                     }
-                    
                     fetchSeats();
                     setInterval(fetchSeats, 5000); 
                 });
