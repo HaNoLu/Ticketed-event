@@ -193,7 +193,6 @@
 
                     sessionStorage.setItem('ticketResult', JSON.stringify(result.data));
                     sessionStorage.removeItem('checkoutData');
-                    sessionStorage.removeItem('pendingOrderId');
 
                     setTimeout(() => { window.location.href = "/tickets"; }, 1500);
                 }
