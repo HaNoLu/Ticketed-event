@@ -4,23 +4,18 @@ from flask_jwt_extended import JWTManager
 from models import db
 from dotenv import load_dotenv
 from flasgger import Swagger
-
 load_dotenv()
 jwt = JWTManager()
-
-
 def create_app(test_config=None):
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
     TEMPLATE_DIR = os.path.join(BASE_DIR, '../../frontend/src/templates')
     STATIC_DIR = os.path.join(BASE_DIR, '../../frontend/src')
-
     app = Flask(
         __name__,
         template_folder=TEMPLATE_DIR,
         static_folder=STATIC_DIR,
         static_url_path=''
     )
-
     swagger_config = {
         "headers": [],
         "specs": [{
@@ -43,7 +38,6 @@ def create_app(test_config=None):
         "basePath": "/api/v1",
     }
     Swagger(app, config=swagger_config, template=swagger_template)
-
     app.secret_key = os.environ.get('SECRET_KEY', 'mixi_gaming')
     app.config['JWT_IDENTITY_CLAIM'] = 'identity'
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL',
@@ -51,20 +45,15 @@ def create_app(test_config=None):
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JWT_SECRET_KEY'] = os.environ.get('JWT_SECRET_KEY',
                                                   'xinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchaoxinchao')
-
-    # Override với test_config nếu có
     if test_config:
         app.config.update(test_config)
-
     db.init_app(app)
     jwt.init_app(app)
-
     @jwt.user_identity_loader
     def user_identity_lookup(user_data):
         if isinstance(user_data, dict):
             return str(user_data.get('id'))
         return str(user_data)
-
     with app.app_context():
         import models
         from routes.admin_routes import admin_bp, admin_api_bp
@@ -75,7 +64,6 @@ def create_app(test_config=None):
         from routes.customer_routes import customer_bp
         from routes.event_routes import event_bp
         from routes.sepay_routes import sepay_bp
-
         try:
             app.register_blueprint(admin_bp)
             app.register_blueprint(organizer_bp)
@@ -88,5 +76,4 @@ def create_app(test_config=None):
             app.register_blueprint(sepay_bp)
         except Exception as e:
             print(f"Lỗi đăng ký blueprint: {e}")
-
     return app

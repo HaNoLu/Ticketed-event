@@ -1,10 +1,8 @@
-# File: backend/src/create_admin.py
 import datetime
 import traceback
 from werkzeug.security import generate_password_hash
 from app import create_app
 from models import db, Admin
-
 app = create_app()
 with app.app_context():
     try:

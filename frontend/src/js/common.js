@@ -1,14 +1,10 @@
-// File: frontend/src/js/common.js
 const API_BASE_URL = '/api/v1';
-
 window.goToPage = function (pageUrl) {
     window.location.href = pageUrl;
 }
-
 window.goToEventDetail = function (eventId) {
     window.location.href = `/event-detail?id=${eventId}`;
 }
-
 window.getAuthToken = function() {
     let token = localStorage.getItem('ticketHubToken');
     if (token) {
@@ -16,13 +12,10 @@ window.getAuthToken = function() {
     }
     return token;
 }
-
 window.formatVND = function(amount) {
     return new Intl.NumberFormat('vi-VN').format(amount || 0) + ' đ';
 }
-
 window.currentHistoryData = [];
-
 window.fetchBookingHistory = async function(token, container) {
     try {
         const response = await fetch(`${API_BASE_URL}/customer/booking_history`, {
@@ -32,7 +25,6 @@ window.fetchBookingHistory = async function(token, container) {
                 'Content-Type': 'application/json'
             }
         });
-
         if (response.status === 401) {
             alert("Phiên đăng nhập hết hạn, vui lòng đăng nhập lại.");
             localStorage.removeItem('ticketHubToken');
@@ -40,7 +32,6 @@ window.fetchBookingHistory = async function(token, container) {
             window.location.href = '/login';
             return;
         }
-
         const result = await response.json();
         let orders = [];
         if (result.status === 'success' && Array.isArray(result.data)) {
@@ -50,16 +41,13 @@ window.fetchBookingHistory = async function(token, container) {
         } else if (result.data && Array.isArray(result.data)) {
             orders = result.data;
         }
-
         window.currentHistoryData = orders;
         window.renderHistoryList(orders, container);
-
     } catch (error) {
         console.error("Lỗi khi tải lịch sử:", error);
         container.innerHTML = `<div class="alert alert-danger text-center shadow-sm">Không thể tải dữ liệu. Vui lòng thử lại sau.</div>`;
     }
 }
-
 window.renderHistoryList = function(orders, container) {
     if (!orders || orders.length === 0) {
         container.innerHTML = `
@@ -70,12 +58,10 @@ window.renderHistoryList = function(orders, container) {
             </div>`;
         return;
     }
-
     container.innerHTML = orders.map(order => {
         const priceFmt = window.formatVND(order.total_amount || 0);
         const dateObj = new Date(order.created_at || order.booking_date || new Date());
         const dateFmt = dateObj.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}) + ' - ' + dateObj.toLocaleDateString('vi-VN');
-
         let statusHtml = '';
         if (order.status === 'PAID') {
             statusHtml = `<span class="badge bg-success status-badge">Thành công</span>`;
@@ -84,10 +70,8 @@ window.renderHistoryList = function(orders, container) {
         } else {
             statusHtml = `<span class="badge bg-danger status-badge">Đã hủy</span>`;
         }
-
         const eventTitle = order.event?.title || 'Sự kiện đã xóa';
         const ticketCount = order.tickets?.length || 0;
-
         return `
             <div class="card history-card border-0 shadow-sm mb-3" onclick="window.handleOrderClick(${order.order_id}, '${order.status}')">
                 <div class="card-body">
@@ -111,34 +95,28 @@ window.renderHistoryList = function(orders, container) {
         `;
     }).join('');
 }
-
 window.handleOrderClick = function(orderId, status) {
     if (status === 'PENDING') {
         window.location.href = `/payment?orderId=${orderId}`;
         return;
     }
-
     if (status === 'CANCELLED' || status === 'FAILED') {
         alert("Đơn hàng này đã bị hủy.");
         return;
     }
-
     const order = window.currentHistoryData.find(o => o.order_id === orderId);
-
     if (order && order.tickets && order.tickets.length > 0) {
         const ticketDataToSave = {
             order_id: order.order_id,
             total_amount: order.total_amount || 0,
             tickets: order.tickets
         };
-
         sessionStorage.setItem('ticketResult', JSON.stringify(ticketDataToSave));
         window.location.href = '/tickets';
     } else {
         alert("Không tìm thấy thông tin vé hợp lệ cho đơn hàng này.");
     }
 }
-
 document.addEventListener('DOMContentLoaded', () => {
     const searchForm = document.getElementById('search-form');
     if (searchForm) {
@@ -153,37 +131,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
     const loginItem = document.getElementById('nav-login-item');
     const registerItem = document.getElementById('nav-register-item');
     const authMenu = document.getElementById('auth-menu');
-
     const avatarEl = document.getElementById('header-avatar');
     const usernameTopEl = document.getElementById('header-username');
     const fullnameEl = document.getElementById('header-user-fullname');
     const usernameDropdownEl = document.getElementById('header-user-username');
-
     const loggedInUserStr = localStorage.getItem('ticketHubUser');
-
     if (loggedInUserStr) {
         try {
             const userData = JSON.parse(loggedInUserStr);
-
             if (loginItem) loginItem.classList.add('d-none');
             if (registerItem) registerItem.classList.add('d-none');
-
             if (authMenu) {
                 authMenu.classList.remove('d-none');
                 authMenu.classList.add('d-flex');
             }
-
             if (avatarEl) avatarEl.src = userData.avatar || '/images/default-avatar.png';
-
             if (usernameTopEl) {
                 const nameParts = userData.name.split(' ');
                 usernameTopEl.textContent = "Chào, " + nameParts[nameParts.length - 1];
             }
-
             if (fullnameEl) fullnameEl.textContent = userData.name;
             if (usernameDropdownEl) usernameDropdownEl.textContent = "@" + userData.username;
         } catch (e) {
@@ -197,7 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
             authMenu.classList.add('d-none');
         }
     }
-
     const btnLogout = document.getElementById('btn-logout');
     if (btnLogout) {
         btnLogout.addEventListener('click', (e) => {
@@ -208,7 +176,6 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = '/';
         });
     }
-
     const historyContainer = document.getElementById('history-container');
     if (historyContainer) {
         const token = window.getAuthToken();

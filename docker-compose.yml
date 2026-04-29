@@ -1,19 +1,17 @@
 version: '3.8'
-
 services:
   db:
     image: mysql:8.0
     container_name: tickethub_db
     environment:
-      MYSQL_ROOT_PASSWORD: "08032005"
-      MYSQL_DATABASE: event4
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+      MYSQL_ROOT_PASSWORD: "Admin@123"
+      MYSQL_DATABASE: "event"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --skip-character-set-client-handshake
     ports:
       - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     restart: always
-
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: tickethub_rabbitmq
@@ -23,7 +21,6 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     restart: always
-
   backend:
     build: ./backend
     container_name: tickethub_backend
@@ -32,8 +29,9 @@ services:
       - "8000:8000"
     volumes:
       - ./frontend/src:/frontend/src
+      - ./database:/app/database
     environment:
-      - DATABASE_URL=mysql+pymysql://root:08032005@db/event4
+      - DATABASE_URL=mysql+pymysql://root:Admin%40123@db/event?charset=utf8mb4
       - SECRET_KEY=mixi_gaming
       - JWT_SECRET_KEY=event_ticketing_super_secret
       - MAIL_USERNAME=dephucau@gmail.com
@@ -43,25 +41,25 @@ services:
       - BANK_ACCOUNT_NO=0168508418888
       - BANK_ACCOUNT_NAME=Hoang Ngoc Luyen
       - RABBITMQ_HOST=rabbitmq
+      - PYTHONUTF8=1
     depends_on:
       - db
       - rabbitmq
     restart: always
-
   worker:
     build: ./backend
     container_name: tickethub_worker
     command: celery -A tasks.celery_app worker --loglevel=info --pool=solo
     environment:
-      - DATABASE_URL=mysql+pymysql://root:08032005@db/event4
+      - DATABASE_URL=mysql+pymysql://root:Admin%40123@db/event?charset=utf8mb4
       - MAIL_USERNAME=dephucau@gmail.com
       - MAIL_PASSWORD=afew famg pggg emzh
       - RABBITMQ_HOST=rabbitmq
+      - PYTHONUTF8=1
     depends_on:
       - db
       - rabbitmq
     restart: always
-
   ngrok:
     image: ngrok/ngrok:latest
     container_name: ticket_ngrok
@@ -76,7 +74,6 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
-
 volumes:
   mysql_data:
   rabbitmq_data:

@@ -1,9 +1,7 @@
-// File: frontend/src/js/main.js
 (function checkAccessLevel() {
     const currentPath = window.location.pathname;
     const userStr = localStorage.getItem('ticketHubUser');
     let userRole = 'guest';
-
     if (userStr) {
         try {
             userRole = JSON.parse(userStr).role;
@@ -11,7 +9,6 @@
             console.error("Lỗi đọc dữ liệu user");
         }
     }
-
     const adminRoutes = ['/admin', '/manage-users', '/approve-events', '/revenue-report'];
     const orgRoutes = ['/organizer'];
 
@@ -20,31 +17,25 @@
         window.location.href = '/login';
         return;
     }
-
     if (orgRoutes.some(route => currentPath.startsWith(route)) && userRole !== 'organizer') {
         alert("Bạn không có quyền truy cập trang dành cho ban tổ chức.");
         window.location.href = '/login';
         return;
     }
 })();
-
 window.apiFetch = function(url, options = {}) {
     const token = localStorage.getItem('ticketHubToken');
     const headers = options.headers || {};
-
     if (token) {
         headers['Authorization'] = `Bearer ${token}`;
     }
-
     if (options.body && !(options.body instanceof FormData)) {
         headers['Content-Type'] = 'application/json';
     }
-
     const fetchOptions = {
         ...options,
         headers: headers
     };
-
     return fetch(url, fetchOptions).then(response => {
         if (response.status === 401) {
             console.warn("Phiên đăng nhập hết hạn!");
@@ -55,7 +46,6 @@ window.apiFetch = function(url, options = {}) {
         return response;
     });
 };
-
 document.addEventListener("DOMContentLoaded", function() {
     const loginForm = document.getElementById("loginForm");
     if (loginForm) {
@@ -63,29 +53,22 @@ document.addEventListener("DOMContentLoaded", function() {
             e.preventDefault();
             const formData = new FormData(this);
             const data = Object.fromEntries(formData.entries());
-
             const btnSubmit = this.querySelector('button[type="submit"]');
             const originalText = btnSubmit.innerHTML;
             btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
             btnSubmit.disabled = true;
-
             try {
                 const response = await fetch('/api/v1/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
                 });
-
                 const result = await response.json();
-
                 if (response.ok) {
                     localStorage.setItem('ticketHubToken', result.access_token);
                     localStorage.setItem('ticketHubUser', JSON.stringify(result.user));
-
                     document.cookie = `ticketHubToken=${result.access_token}; path=/; max-age=86400`;
-
                     alert(result.message);
-
                     if (result.user.role === 'admin') {
                         window.location.href = '/admin';
                     } else if (result.user.role === 'organizer') {
@@ -105,7 +88,6 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     }
-
     const registerForm = document.getElementById("registerForm");
     if (registerForm) {
         registerForm.addEventListener("submit", function(event) {
@@ -120,11 +102,9 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
             }
         });
-
         const roleSelect = document.getElementById('roleSelect');
         const organizerFields = document.getElementById('organizerFields');
         const companyInput = document.getElementById('companyInput');
-
         if (roleSelect && organizerFields) {
             roleSelect.addEventListener('change', function() {
                 if (this.value === 'organizer') {
@@ -136,7 +116,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
             });
         }
-
         const avatarInput = document.getElementById('avatarInput');
         const avatarPreview = document.getElementById('avatarPreview');
         if (avatarInput && avatarPreview) {
@@ -147,32 +126,25 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
             });
         }
-
         registerForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-
             const pwd = document.getElementById('pwd').value;
             const confirmPwd = document.getElementById('confirm_pwd').value;
             if (pwd !== confirmPwd) {
                 alert("Mật khẩu xác nhận không khớp");
                 return;
             }
-
             const btnSubmit = document.getElementById('btnSubmit');
             const originalText = btnSubmit.innerHTML;
             btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
             btnSubmit.disabled = true;
-
             const formData = new FormData(this);
-
             try {
                 const response = await fetch('/api/v1/auth/register', {
                     method: 'POST',
                     body: formData
                 });
-
                 const result = await response.json();
-
                 if (response.ok) {
                     alert(result.message + "\nTạo tài khoản thành công!");
                     window.location.href = '/login';
@@ -188,18 +160,14 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     }
-
     const token = localStorage.getItem('ticketHubToken');
     const userDataStr = localStorage.getItem('ticketHubUser');
-
     const headerAuthArea = document.getElementById('headerAuthArea');
     const headerAdminArea = document.getElementById('headerAuthAreaAdmin');
-
     if (token && userDataStr) {
         const user = JSON.parse(userDataStr);
         let roleBadge = '';
         let extraMenu = '';
-
         if (user.role === 'admin') {
             roleBadge = '<span class="badge bg-danger">Quản trị viên</span>';
             extraMenu = `
@@ -215,7 +183,6 @@ document.addEventListener("DOMContentLoaded", function() {
         } else {
             roleBadge = '<span class="badge bg-success">Thành viên</span>';
         }
-
         const htmlContent = `
             <div class="dropdown">
                 <a class="nav-link dropdown-toggle d-flex align-items-center text-white text-decoration-none" href="#" role="button" data-bs-toggle="dropdown">
@@ -237,10 +204,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 </ul>
             </div>
         `;
-
         if (headerAuthArea) headerAuthArea.innerHTML = htmlContent;
         if (headerAdminArea) headerAdminArea.innerHTML = htmlContent;
-
         document.addEventListener('click', function(e) {
             if (e.target && e.target.id === 'btnLogout') {
                 localStorage.removeItem('ticketHubToken');

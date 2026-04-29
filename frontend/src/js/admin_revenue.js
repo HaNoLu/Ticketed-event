@@ -1,29 +1,21 @@
-// File: frontend/src/js/admin_revenue.js
 document.addEventListener("DOMContentLoaded", function() {
     loadRevenueData();
     loadEventsForFilter();
 });
-
 let barChartInstance = null;
 let pieChartInstance = null;
-
 let allEventsData = [];
 let currentPage = 1;
 const itemsPerPage = 5;
-
 const formatCurrency = (amount) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
 };
-
 async function loadEventsForFilter() {
     try {
         const response = await apiFetch('/api/v1/admin/events');
         const result = await response.json();
-
         let events = Array.isArray(result) ? result : (result.data || []);
-
         const filterSelect = document.getElementById('eventFilter');
-
         events.forEach(event => {
             const option = document.createElement('option');
             option.value = event.id;
@@ -34,43 +26,32 @@ async function loadEventsForFilter() {
         console.error("Lỗi tải danh sách sự kiện:", error);
     }
 }
-
 function exportExcel() {
     const eventId = document.getElementById('eventFilter').value;
     let downloadUrl = '/api/v1/admin/export/revenue';
-
     if (eventId !== "") {
         downloadUrl += `?event_id=${eventId}`;
     }
-
     window.location.href = downloadUrl;
 }
-
 async function loadRevenueData() {
     try {
         const response = await apiFetch('/api/v1/admin/revenue');
         const result = await response.json();
-
         if (response.ok && result.status === 'success') {
             const data = result.data;
-
             document.getElementById('totalRevenueEl').innerText = formatCurrency(data.summary.total_revenue);
             document.getElementById('profitEl').innerText = formatCurrency(data.summary.profit);
             document.getElementById('payoutPendingEl').innerText = formatCurrency(data.summary.payout_pending);
-
             document.getElementById('report-total-tickets').innerText = data.summary.total_tickets;
             document.getElementById('report-paid-tickets').innerText = data.summary.paid_tickets;
             document.getElementById('report-guest-tickets').innerText = data.summary.guest_tickets;
-
             const totalTix = data.summary.total_tickets || 1;
             const paidPercent = (data.summary.paid_tickets / totalTix) * 100;
             const guestPercent = (data.summary.guest_tickets / totalTix) * 100;
-
             document.getElementById('ticket-progress-paid').style.width = `${paidPercent}%`;
             document.getElementById('ticket-progress-guest').style.width = `${guestPercent}%`;
-
             renderCharts(data.charts);
-
             allEventsData = data.details;
             currentPage = 1;
             renderTablePage(currentPage);
@@ -79,14 +60,11 @@ async function loadRevenueData() {
         console.error("Lỗi lấy dữ liệu doanh thu:", error);
     }
 }
-
 function renderCharts(chartsData) {
     if (barChartInstance) barChartInstance.destroy();
     const ctxBar = document.getElementById('barChart').getContext('2d');
-
     const topLabels = chartsData.bar.labels.slice(0, 10);
     const topData = chartsData.bar.data.slice(0, 10);
-
     barChartInstance = new Chart(ctxBar, {
         type: 'bar',
         data: {
@@ -136,7 +114,6 @@ function renderCharts(chartsData) {
             }
         }
     });
-
     if (pieChartInstance) pieChartInstance.destroy();
     const ctxPie = document.getElementById('pieChart').getContext('2d');
     pieChartInstance = new Chart(ctxPie, {
@@ -158,21 +135,17 @@ function renderCharts(chartsData) {
         }
     });
 }
-
 function renderTablePage(page) {
     const tbody = document.getElementById('revenueTableBody');
     tbody.innerHTML = '';
-
     if (allEventsData.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Chưa có giao dịch nào</td></tr>';
         document.getElementById('paginationContainer').innerHTML = '';
         return;
     }
-
     const startIndex = (page - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
     const paginatedItems = allEventsData.slice(startIndex, endIndex);
-
     paginatedItems.forEach(item => {
         let statusHtml = '';
         if (item.is_payout_completed) {
@@ -184,7 +157,6 @@ function renderTablePage(page) {
                 statusHtml = `<span class="text-muted small">Không có Doanh thu</span>`;
             }
         }
-
         tbody.innerHTML += `
             <tr>
                 <td class="fw-bold">${item.title}</td>
@@ -197,27 +169,21 @@ function renderTablePage(page) {
             </tr>
         `;
     });
-
     renderPaginationControls();
 }
-
 function renderPaginationControls() {
     const paginationContainer = document.getElementById('paginationContainer');
     paginationContainer.innerHTML = '';
-
     const totalPages = Math.ceil(allEventsData.length / itemsPerPage);
     if (totalPages <= 1) return;
-
     let startPage = Math.max(1, currentPage - 2);
     let endPage = Math.min(totalPages, currentPage + 2);
-
     if (currentPage <= 2) {
         endPage = Math.min(totalPages, 5);
     }
     if (currentPage >= totalPages - 1) {
         startPage = Math.max(1, totalPages - 4);
     }
-
     paginationContainer.innerHTML += `
         <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
             <a class="page-link" href="#" onclick="changePage(1); return false;" title="Trang đầu">&laquo;</a>
@@ -226,7 +192,6 @@ function renderPaginationControls() {
             <a class="page-link" href="#" onclick="changePage(${currentPage - 1}); return false;">&lsaquo;</a>
         </li>
     `;
-
     for (let i = startPage; i <= endPage; i++) {
         paginationContainer.innerHTML += `
             <li class="page-item ${currentPage === i ? 'active' : ''}">
@@ -234,7 +199,6 @@ function renderPaginationControls() {
             </li>
         `;
     }
-
     paginationContainer.innerHTML += `
         <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
             <a class="page-link" href="#" onclick="changePage(${currentPage + 1}); return false;">&rsaquo;</a>
@@ -244,7 +208,6 @@ function renderPaginationControls() {
         </li>
     `;
 }
-
 function changePage(newPage) {
     const totalPages = Math.ceil(allEventsData.length / itemsPerPage);
     if (newPage >= 1 && newPage <= totalPages) {
@@ -252,16 +215,13 @@ function changePage(newPage) {
         renderTablePage(currentPage);
     }
 }
-
 async function processPayout(eventId) {
     if (!confirm("Bạn có chắc chắn đã chuyển khoản cho BTC và muốn chốt đối soát sự kiện này?")) return;
-
     try {
         const response = await apiFetch(`/api/v1/admin/events/${eventId}/payout`, {
             method: 'PUT'
         });
         const result = await response.json();
-
         if (response.ok) {
             alert(result.message);
             loadRevenueData();

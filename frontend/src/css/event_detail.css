@@ -1,52 +1,41 @@
-/* File: frontend/src/css/event_detail.css */
 .header {
     background-color: #2dc275;
 }
-
 .header-search-form .form-control {
     background-color: #f4f4f4;
 }
-
 .header-search-btn {
     background-color: #dc3545;
     color: white;
     border: none;
     transition: background-color 0.2s ease-in-out;
 }
-
 .header-search-btn:hover {
     background-color: #c82333;
     color: white;
 }
-
 .header-nav-link {
     color: white;
     transition: color 0.2s ease-in-out;
 }
-
 .header-nav-link:hover {
     color: #dc3545;
 }
-
 .header-register-btn {
     border-color: white;
     color: white;
     transition: all 0.2s ease-in-out;
 }
-
 .header-register-btn:hover {
     border-color: #dc3545;
     color: #dc3545;
 }
-
 .opt {
     color: white;
 }
-
 .opt:hover {
     color: #2dc275;
 }
-
 #seat-map-container {
     width: 100%;
     min-height: 300px;
@@ -55,11 +44,9 @@
     box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
     margin-top: 20px;
 }
-
 .seat-btn {
     border-radius: 6px !important;
 }
-
 .seat-btn.active {
     background-color: #198754 !important;
     color: white !important;
