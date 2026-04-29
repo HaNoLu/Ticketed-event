@@ -89,6 +89,8 @@ Power-Shell : type database\migrations\init.sql | docker exec -i tickethub_db my
 - https://bit.ly/4t0NVLo
 ### Tài liệu 
 - [ADRs](docs/adrs/)
+- [C4 DIAGRAMS](docs/architecture/C4-Diagram/)
 - [API Documents](docs/api/)
+- [SEQUENCE DIAGRAMS](docs/sequence%20diagram/)
 - Toàn bộ API được mô tả chi tiết theo chuẩn OpenAPI 3.0.3 trong file (docs/api/openapi.yaml) . Có thể xem bằng cách import file openapi.yaml vào https://editor.swagger.io/.
 
